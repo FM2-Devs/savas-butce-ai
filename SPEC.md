@@ -1,0 +1,504 @@
+# SPEC — `sbai`: War-data–driven enemy spending forecast & budget optimization
+
+Author: orchestrator. Audience: the coder agent (implements this to the letter) and the reviewer agent (audits against it).
+Project root: `/home/claude/savas_butce_ai`. Python package: `sbai` (in `src/sbai`).
+
+## 0. What the system does
+
+War: Russia–Ukraine (full-scale phase, from 2022-02-24). Enemy = RU, own side = UA (configurable labels only).
+One forecast period = one calendar month.
+
+1. Ingest REAL daily war data: (a) Ukrainian General Staff (GS) daily cumulative claims of Russian losses,
+   (b) Oryx visually-confirmed equipment losses of both sides (daily snapshots by equipment type).
+2. Build a monthly panel of loss/expenditure flows per (source, side, category).
+3. Train/evaluate forecasting models (baselines, ETS, a global LightGBM model) with rolling-origin backtests and
+   forecast each series 1..5 months ahead with prediction intervals.
+4. Convert forecast units into money with documented unit costs → "what the enemy will spend/lose on what,
+   and how much" for the next 1, 3 and 5 months.
+5. Budget planner: own required budget per own capability category = replacement of own forecast losses +
+   threat-response to the enemy's forecast spending (κ × mapped enemy value).
+6. Optimizer: given a budget B, allocate it optimally across own categories (convex piecewise-linear LP).
+7. Produce a Turkish HTML/Markdown report, CSV outputs, and a CLI.
+
+## 1. Hard rules (violating any of these is a critical defect)
+
+- **R1 — No synthetic data.** Never generate, simulate, sample, interpolate, impute or invent data values anywhere
+  (code, tests, fixtures, examples). Every number used for training, evaluation, costing or reporting must come from
+  (a) the two fetched raw sources, or (b) the curated reference files in `config/reference/`.
+  Tests must use the real fetched data (skip with a clear message if `data/raw` is missing). No `numpy.random`,
+  no `random` module, no `sklearn.datasets`, no faker in `src/`. (LightGBM's `random_state` parameter is allowed.)
+  Missing values stay missing (NaN) — they are never filled with made-up numbers.
+- **R2 — Provenance.** Every raw file is recorded in `data/raw/MANIFEST.json` with repo URL, commit SHA, commit date,
+  fetch time and sha256.
+- **R3 — Tools.** Do NOT use any memory tools (`mcp__memory__*`) or past-conversation tools (conversation search,
+  recent chats, read conversation). Do not do web research. Network use is limited to `git` against the two repos
+  below and `pip install`.
+- **R4 — Untrusted data.** Downloaded repos live only under `data/raw/<source_id>/`. Never execute, import or `cd`
+  into anything there to run tools. Run Python as `python -I -m sbai ...` (install the project in editable mode).
+- **R5 — Reference files are read-only.** `config/reference/*` and `SPEC.md` are owned by the orchestrator. If you
+  believe one is wrong, report it; do not edit it.
+- **R6 — Determinism.** Same inputs → same outputs. Fixed seeds via config; `deterministic: true` for LightGBM.
+- **R7 — Fail loudly.** Unknown category names, schema violations, missing month-ends inside a series, NaNs inside a
+  series range, solver failures → raise with a clear message. No silent drops.
+- **R8 — Follow the spec.** If something here is impossible or ambiguous, stop and report instead of improvising.
+
+## 2. Environment
+
+- Python 3.13. Installed: pandas, numpy, scipy, scikit-learn, matplotlib, pyyaml, statsmodels 0.15, lightgbm 4.7, pytest.
+  Install the project: `pip install --break-system-packages -e .` (setuptools, `src/` layout, `pyproject.toml`).
+- GitHub works through an anonymous git proxy: always prefix git with `GIT_LFS_SKIP_SMUDGE=1`, use generous timeouts
+  (600 s), never run two clones of the same repo in parallel; on HTTP 429 sleep 5 s and retry exactly once.
+  The GitHub REST API is NOT available for these repos — use git only.
+- Use `subprocess.run([...], check=True, timeout=..., capture_output=True, text=True)` (list args, never `shell=True`).
+
+## 3. Repository layout
+
+```
+savas_butce_ai/
+  pyproject.toml
+  README.md                      # Turkish (Stage 3)
+  SPEC.md                        # read-only
+  config/default.yaml            # provided; read-only
+  config/reference/              # provided; read-only
+      mappings.yaml  unit_costs.csv  minfin_cost_totals.csv  official_budgets.csv
+  src/sbai/
+      __init__.py  __main__.py  cli.py  config.py  utils.py
+      fetch.py  ingest_gs.py  ingest_oryx.py  panel.py
+      features.py  models.py  backtest.py  forecast.py
+      costing.py  planner.py  optimizer.py  report.py
+  tests/                         # pytest
+  data/raw/  data/interim/  data/processed/
+  outputs/  outputs/figures/
+```
+
+Month keys are strings `YYYY-MM` in all CSV outputs. Money is in **USD millions** (`usd_m`) everywhere.
+
+## 4. Stages
+
+- **Stage 1:** §5 fetch, §6 GS ingest, §7 Oryx ingest, §8 panel + quality report, CLI `fetch`, `build`; tests T1–T5.
+- **Stage 2:** §9 features, models, backtest, selection, intervals, final forecast; CLI `backtest`, `forecast`; tests T6–T7.
+- **Stage 3:** §10 costing, §11 planner, §12 optimizer, §13 report, §14 CLI `plan`, `optimize`, `report`, `all`,
+  README (Turkish); tests T8–T11.
+
+After each stage: run the commands, run `pytest -q`, return the stage report (§16), then STOP and wait.
+
+## 5. Fetch — `python -I -m sbai fetch [--latest] [--force]`
+
+Sources (from `config/default.yaml`):
+
+| id | repo | pinned commit | what |
+|---|---|---|---|
+| `gs_petroivaniuk` | https://github.com/PetroIvaniuk/2022-ukraine-russia-war-dataset | `470f2f77a4369c0e41120977bf853d931e7b1303` | 3 JSON files under `data/` |
+| `oryx_leedrake5` | https://github.com/leedrake5/russia-ukraine | `0156a54741dc097452d2a3037fe05705e3903a85` | `data/byType/*.csv` only (sparse) |
+
+Target dirs: `data/raw/gs_petroivaniuk/`, `data/raw/oryx_leedrake5/`. Default = pinned commit; `--latest` = remote HEAD.
+Idempotent: if the dir exists, its `remote.origin.url` matches (case-insensitive) and HEAD equals the wanted commit,
+reuse it. Otherwise fail with a message, unless `--force`, which deletes that dir and re-fetches.
+
+GS:
+1. `git clone --depth 1 <url> <dir>`
+2. if HEAD ≠ wanted: `git -C <dir> fetch --depth 1 origin <sha>` then `git -C <dir> checkout --detach <sha>`.
+
+Oryx (sparse, partial clone):
+1. `git clone --depth 1 --filter=blob:none --no-checkout <url> <dir>`
+2. `git -C <dir> sparse-checkout init --no-cone`; write exactly `/data/byType/\n` to `<dir>/.git/info/sparse-checkout`
+3. if wanted ≠ HEAD: `git -C <dir> fetch --depth 1 --filter=blob:none origin <sha>`
+4. `git -C <dir> checkout --detach <wanted>`
+5. if the number of `data/byType/*.csv` < `min_expected_files` (1700): run `git -C <dir> read-tree -mu HEAD`, re-count, fail if still short.
+
+Manifest `data/raw/MANIFEST.json`:
+```json
+{"generated_at_utc": "...",
+ "sources": [{"id": "...", "repo_url": "...", "commit_sha": "<40 hex>", "commit_date_iso": "...",
+              "fetched_at_utc": "...", "fetch_mode": "pinned|latest",
+              "files": [{"path": "data/raw/<id>/<relpath>", "sha256": "...", "bytes": 0}]}]}
+```
+GS: the 3 configured files. Oryx: every `data/byType/*.csv`, sorted by path.
+
+## 6. GS ingestion (part of `build`)
+
+Inputs: `russia_losses_equipment.json`, `russia_losses_personnel.json` (lists of daily cumulative records with key
+`date`), `russia_losses_equipment_correction.json` (list of dated correction deltas).
+Validate: dates parse as ISO, are unique and sorted; values are numbers or absent.
+
+Daily cumulative per canonical category `c` (`mappings.gs_fields`):
+- value(d) = sum of `primary` fields if **all** primary fields are present (non-null) on d;
+  else, if `fallback` is defined and all fallback fields are present, sum of fallback fields; else NaN.
+- `add_if_present` fields are added when present (treated as 0 when absent).
+- Personnel comes from the personnel file (field `personnel`); equipment from the equipment file.
+
+Month-end cumulative: for month M, `cum_end(M)` = value on the latest record date `d_M` with
+`month_end(M) − tolerance ≤ d_M ≤ month_end(M)` (tolerance = `panel.month_end_tolerance_days` = 3); NaN if none.
+
+Monthly flow for M (start_month ≤ M ≤ end_month):
+`raw_value(M) = cum_end(M) − cum_end(M−1) − Σ corrections[c] with d_{M−1} < correction_date ≤ d_M`
+(correction field names mapped by `mappings.gs_correction_fields`; several fields may map to one canonical category).
+If either cum_end is NaN → the flow is NaN (category not available yet). A series starts at its first non-NaN month.
+`value = max(raw_value, 0)`; every clipped month is recorded in the quality report.
+
+Output `data/interim/gs_monthly.csv`: `source,side,category,month,value,raw_value,corrections_applied`
+(`source=gs`, `side=RU`). Also save `data/interim/gs_daily_cumulative.csv` (date × category).
+
+Expected sanity values (pinned data): months 2022-03…2026-10 for most categories; `tank` 2022-03 = 464;
+`personnel` 2022-03 = 12200; `uav` 2026-10 = 50566; `cruise_missile` starts 2022-06; `special` starts 2022-04;
+`ugv` starts 2026-06.
+
+## 7. Oryx ingestion (part of `build`)
+
+For each file `data/byType/YYYY-MM-DD.csv` (date from the filename is authoritative; files must form a contiguous
+daily sequence — if a gap exists, the next day's diff spans the gap; log it):
+- Read as strings; required columns `country`, `equipment_type`, `type_total`. Normalise the type name:
+  lowercase, collapse whitespace runs (including newlines) to a single space, strip.
+- Skip (and count in the quality report): empty names; names starting with `losses`; names in `oryx_known_garbage`;
+  names mapped to `null` in `oryx_types`.
+- **Unknown names** (not in `oryx_types`, not skipped above) → collect (country, name, first/last date, n_days,
+  max total) and **raise**.
+- `type_total` → int (accept "12" or "12.0"); otherwise raise. Unknown country → raise.
+- Duplicate (country, name) inside one file → keep the **max** `type_total`; count duplicates.
+- side = `oryx_country_to_side[country]`.
+
+Daily canonical flow for side s, category c, day t (from the 2nd file on):
+- `types_t` = set of raw names of category c present on day t; `cum_c(t)` = Σ totals over `types_t`.
+- If `types_t == types_{t−1}`: `flow = cum_c(t) − cum_c(t−1)`.
+- Else (**taxonomy change**: renames, removals, new lists): `d_cont = Σ_{r ∈ types_t ∩ types_{t−1}} (total_r(t) − total_r(t−1))`
+  and **`flow = max(d_cont, 0)`** (rev. 2 — **superseded by §17.3 rev. 4**). Write an event row: `side,category,date,d_sum,d_cont,flow,new_types,gone_types`
+  where `d_sum = cum_c(t) − cum_c(t−1)`. (Rationale verified on the real data: on these days `d_sum` contains artifacts
+  such as −144 for RU uav on 2022-11-15 and +53 for a newly created list on 2022-08-13; a negative `d_cont` means items
+  were moved out of a continuing list into a new list of the same category (e.g. RU afv 2022-05-07: −13), which is a
+  reorganisation, not a negative loss — hence the floor at 0.)
+- Monthly `raw_value(M)` = Σ daily flows of days in M; `value = max(raw_value, 0)` (log clips).
+- Series start: the first month M ≥ start_month such that category c (side s) has ≥ 1 raw type present on the day
+  before the first day of M. Months before the start are absent (not 0).
+
+Outputs: `data/interim/oryx_daily_flows.csv` (`side,category,date,flow`), `data/interim/oryx_monthly.csv`
+(`source,side,category,month,value,raw_value`, `source=oryx`), `data/interim/oryx_taxonomy_events.csv`.
+
+## 8. Panel — `python -I -m sbai build`
+
+- `series_id = f"{source}:{side}:{category}"`, e.g. `gs:RU:tank`, `oryx:UA:afv`.
+- `end_month = auto` → min over sources of the source's last complete month. GS: latest M with a record within
+  tolerance of month_end(M). Oryx: latest M with a file for month_end(M). Expected: `2026-10`.
+- **Series start overrides (rev. 2):** `panel.series_start_overrides` (config) maps series_id → first month to keep.
+  Months before the override are dropped from the panel (and from everything downstream); log them in the quality
+  report. Reason: Oryx split its combined UAV list into reconnaissance (excluded) and combat lists on 2022-11-15 (RU)
+  and 2023-03-27 (UA), so earlier months of `oryx:*:uav` use a different definition.
+- Rows only for months in [series start, end_month]; any NaN inside that range → raise.
+- `eligible = n_months ≥ forecast.min_history_months` (24). Expected ineligible: `gs:RU:ugv`.
+- Write `data/processed/monthly_panel.csv`: `series_id,source,side,category,month,value,raw_value,eligible`.
+- Write `data/processed/partial_month.csv`: for the month after end_month (e.g. 2026-11), each series' flow so far
+  and the number of days covered (GS: cum at last record − cum_end(end_month) − corrections; Oryx: Σ daily flows).
+  Used only as a sanity check in the report — never for training or evaluation.
+- Write `data/processed/quality_report.json` and `.md`: per source (date range, n records, missing dates);
+  per series (start, end, n_months, eligible, n_clipped, total); taxonomy events (count + rows); duplicates;
+  skipped/garbage counts; corrections applied per category; and an informational "level shift" table:
+  ratio = mean(last 6 months) / mean(the same 6 calendar months one year earlier), NaN if undefined.
+
+## 9. Forecasting
+
+### 9.1 Notation
+Series i has months `start_i … end_month`; `y_{i,t} ≥ 0`. An origin T means: only data with month ≤ T may be used.
+`ma3_{i,t}` = mean of the available values among `y_{i,t−2..t}` (≥ 1 value).
+
+### 9.2 Candidates (forecast of `y_{i,T+h}`, h = 1..5)
+- `naive`: `y_{i,T}`
+- `ma3`: `ma3_{i,T}`
+- `snaive12`: `y_{i,T+h−12}` if that month ≥ start_i, else fall back to `naive` (flag `snaive_fallback`).
+- `ets`: statsmodels `ExponentialSmoothing(log1p(y_{start..T}), trend='add', damped_trend=True, seasonal=None,
+  initialization_method='estimated').fit(optimized=True)`; take the h-step forecast, `expm1`, clip at 0.
+  If the fit raises, or the result is non-finite, or it exceeds 10 × max(history) → use `ma3` (count fallbacks).
+  Suppress statsmodels warnings.
+- `lgbm`: global direct model per horizon h (§9.3).
+- `ens`: arithmetic mean of the `ets`, `lgbm` and `ma3` forecasts.
+
+### 9.3 LightGBM (one model per (origin T, horizon h))
+Training rows: every eligible series i and month t with `t ≥ start_i + 2` and `t + h ≤ T`.
+Target: `z = log1p(y_{i,t+h}) − log1p(ma3_{i,t})`. Prediction: `ŷ = clip0(expm1(ẑ + log1p(ma3_{i,T})))`.
+Features at (i, t), computed from data ≤ t only (NaN where unavailable):
+- `lag1..lag6` = `log1p(y_{i,t−k+1})`, k = 1..6
+- `ma3_l, ma6_l, ma12_l` = log1p(mean of the last 3/6/12 available values; needs ≥1/≥3/≥6 values)
+- `std6` = population std of log1p(y) over the last 6 months (≥ 3 values)
+- `mom1 = lag1 − lag2`, `mom3 = lag1 − lag4`, `dev6 = lag1 − ma6_l`
+- ~~`tgt_month_sin`, `tgt_month_cos`~~ — **removed in rev. 3.** Reason: on the selection window `snaive12` is ~3× worse
+  than `naive` for GS (no exploitable annual seasonality), and with < 5 annual cycles a tree model uses calendar
+  features to memorise one-off regime shifts that happened to fall in certain months (observed: the Feb–Mar 2026 GS
+  uav/vehicles surge produced spurious rising h = 4–5 forecasts for Feb–Mar 2027). Seasonality remains testable through
+  the `snaive12` candidate.
+- `category` (pandas Categorical with the fixed sorted list of all categories), `group` (Categorical:
+  `gs_RU`, `oryx_RU`, `oryx_UA`)
+- `x_gs_personnel_lag1`, `x_gs_personnel_mom3`, `x_gs_artillery_lag1`, `x_gs_uav_lag1` (from the GS series at t)
+- `x_pair_lag1`: for `oryx:RU:c` → log1p(`oryx:UA:c` at t); for `oryx:UA:c` → log1p(`oryx:RU:c` at t);
+  for `gs:RU:c` → log1p(`oryx:RU:c` at t) if that series exists, else NaN.
+Model: `lightgbm.LGBMRegressor(**config.forecast.lgbm)`. Ineligible series: excluded from training; forecast = `ma3`.
+
+### 9.4 Backtest — `python -I -m sbai backtest`
+- Origins: every month T from `start_month + min_history − 1` (2024-02) to `end_month − 1`.
+  For each T and h with `T + h ≤ end_month`, for every eligible series with `T − start_i + 1 ≥ min_history`:
+  compute all candidates. LightGBM is retrained for every (T, h).
+- `test_start = end_month − test_window_months + 1` (expected 2025-11). `window = 'test'` if target_month ≥ test_start,
+  else `'selection'`.
+- `outputs/backtest_predictions.csv`: `series_id,origin,h,target_month,model,pred,actual,window,scale,flags`.
+- Metrics per (series, h, model, window): n, MAE, RMSE, MASE, sMAPE, mean log error (`log1p(a) − log1p(p)`).
+  MASE: per point `|a − p| / scale`, `scale` = mean |y_t − y_{t−1}| over the series' months ≤ origin (1.0 if 0).
+  sMAPE per point `2|a−p|/(|a|+|p|)`, 0 when both are 0.
+- `outputs/backtest_metrics.csv` (per series) and `outputs/backtest_metrics_group.csv`
+  (mean of series MASE per (group, h, model, window)).
+- Runtime target: < 10 minutes.
+
+### 9.5 Model selection — `outputs/model_selection.csv`
+For each (series, h): among candidates with ≥ `min_selection_points` selection points, choose the lowest mean
+selection-window MASE; ties (|Δ| < 1e-12) broken by `tie_break_order`. If none qualifies → `ens`.
+Columns: `series_id,h,selected_model,sel_mase,test_mase_selected,test_mase_naive,test_mase_ma3,skill_vs_naive,
+test_coverage,q_lo,q_hi` where `skill_vs_naive = 1 − test_mase_selected / test_mase_naive`.
+
+### 9.6 Prediction intervals — online rolling-window split-conformal in log space (rev. 3)
+Residuals `e = log1p(actual) − log1p(pred)` of the selected model m for (i, h), ordered by target month.
+An interval issued at origin T uses the residual pool R(T) = the most recent `forecast.conformal_window` (24) residuals
+of (i, h, m) whose **target_month ≤ T** (already observed at T — no look-ahead).
+- If |R(T)| ≥ `min_residuals_for_series_interval` (8): (q_lo, q_hi) = `np.quantile(R(T), [0.1, 0.9])` (linear), basis `own`.
+- Else group pool: union over all series j of the same group (each with its own selected model for this h) of their most
+  recent 24 residuals with target_month ≤ T; if that pool has ≥ 8 residuals use it (basis `group`), else no interval
+  (NaN, flag `no_interval`).
+- Evaluation: every test point gets the interval issued at **its own origin** T (online; earlier test-window residuals
+  with target ≤ T may be used). Test coverage = share of test points with
+  `q_lo ≤ log1p(actual) − log1p(pred) ≤ q_hi`.
+- Production: T = end_month (all residuals observed) → the most recent 24.
+- `model_selection.csv`: `q_lo/q_hi` = production quantiles (+ `basis_prod`, `n_resid_prod`); `test_coverage` = online
+  test coverage; keep your extra diagnostic columns.
+- Rationale: the war has regime shifts (2026); a static pool from 2024–2025 under-covered (57–67 % vs 80 % in rev. 2).
+
+### 9.7 Final forecast — `python -I -m sbai forecast`
+Origin = end_month. For each eligible series and h = 1..5: selected model refit on all data ≤ end_month
+(LightGBM rows with `t + h ≤ end_month`). `p50` = point forecast; `p10 = clip0(expm1(log1p(p50)+q_lo))`,
+`p90 = expm1(log1p(p50)+q_hi)` (production quantiles). Ineligible series: `model = ma3_fallback`, `p50 = ma3`,
+`p10 = p90 = NaN`, flag `insufficient_history`.
+- `outputs/forecasts_monthly.csv`: `series_id,source,side,category,origin,h,target_month,model,p10,p50,p90,eligible,flags`
+- `outputs/forecasts_windows.csv`: for W in (1, 3, 5): `units_p10/p50/p90 = Σ_{h=1..W}` of the monthly values
+  (comonotone sum — conservative for P10/P90; state this in the report).
+
+## 10. Costing
+
+- Unit costs from `unit_costs.csv` (`unit_cost_usd_m`, `priced`). Unpriced categories → money NaN, excluded from
+  money totals and flagged.
+- For every forecast/window row: `value_p10/p50/p90 = units × unit_cost`; `value_p50_low/high = value_p50 × sensitivity_multipliers`.
+- `outputs/enemy_spending_forecast.csv`: for `gs:RU:*` and `oryx:RU:*`, per window W and category: units p10/p50/p90,
+  unit_cost_usd_m, value_p10/p50/p90, value_p50_low/high, priced, plus one `TOTAL` row per (source, W) summing priced rows.
+- `outputs/own_loss_forecast.csv`: same for `oryx:UA:*`.
+- `outputs/backtest_value.csv`: for each backtest (origin, h) where all priced `gs:RU` series have a prediction:
+  monetized total actual vs. predicted, for (a) each series' selected model for that h and (b) `naive`;
+  `ape = |pred − actual| / actual`. Summary: MAPE per h on the test window for both.
+
+## 11. Planner — `python -I -m sbai plan [--window W] [--scenario p50|p90]`
+
+- κ: if `auto` → `UKR sipri_milex(kappa_year) / RUS sipri_milex(kappa_year)` from `official_budgets.csv`
+  (expected 84.1 / 190 = 0.442632).
+- For W ∈ report_windows, s ∈ {p50, p90}:
+  - `enemy_value_c = Σ_{h=1..W} value_s` of enemy series (`planner.enemy_source`, default `gs`), priced only
+  - `own_value_c = Σ_{h=1..W} value_s` of `oryx:UA:c`, priced only
+  - `replacement_j = Σ_{c: replacement_map[c] = j} own_value_c`
+  - `threat_j = κ × Σ_c threat_map[c][j] × enemy_value_c`
+  - `need_j = replacement_j + threat_j`, `share_j = need_j / Σ_j need_j`
+- `outputs/budget_need.csv`: `window,scenario,category_id,name_tr,replacement_usd_m,threat_usd_m,need_usd_m,share,kappa,enemy_source`
+- `outputs/planner_context.json` (plausibility context only):
+  - enemy official budget per target month: RUS `national_defence` of the target month's year / 12
+    (2026 → 12121.0 bn RUB budget law; 2027 → 17100 bn RUB draft — mark the status), converted with FX 84.411 RUB/USD;
+    per window: official enemy budget for the window vs. forecast enemy value P50 (ratio);
+  - own official budget: UKR 2026 `defence_security_usd` 97.6 bn USD / 12 per month (2026 used as proxy for 2027 months,
+    flagged); ratio of own need P50 to it per window.
+
+## 12. Optimizer — `python -I -m sbai optimize --window W --budget-usd-m B [--scenario p50]`
+
+Active categories: `need_j > 1e-9` (others: allocation 0, status `no_need`).
+Criticality: `T_j = threat_j / Σ threat` (0 if Σ threat = 0); `c_j = (1 − β) + β · T_j / mean_active(T)` (c_j = 1 if the mean is 0).
+Bands k = 1..4 with widths `w_k` (0.1, 0.2, 0.3, 0.4) and penalties `p_k` (1, 2, 4, 8). Floors `f_j` (default 0;
+personnel 0.9). Cap multiplier `m` = 1.25. ε = 0.01.
+
+LP (scipy `linprog(method='highs')`), variables per active j: `x_j`, `s_{j,1..4}`, `u_j`:
+- minimise `Σ_j c_j Σ_k p_k s_{jk} − ε Σ_j c_j u_j`
+- `x_j + Σ_k s_{jk} − u_j = need_j`
+- `0 ≤ s_{jk} ≤ w_k need_j`; `0 ≤ u_j ≤ (m − 1) need_j`; `f_j need_j ≤ x_j ≤ m need_j`
+- `Σ_j x_j ≤ B`
+- If `Σ_j f_j need_j > B`: scale all floors by `φ = B / Σ f_j need_j`, solve, status `floors_relaxed` (report φ).
+- Solver status ≠ 0 → raise.
+Outputs per run: `outputs/allocation_W{W}_{s}_B{round(B)}.csv` with
+`category_id,name_tr,need_usd_m,allocation_usd_m,coverage,shortfall_usd_m,surplus_usd_m,criticality,floor`; and one
+row appended (no duplicates for identical (W, s, B)) to `outputs/allocations_summary.csv`:
+`window,scenario,budget_usd_m,allocated_usd_m,unallocated_usd_m,total_need_usd_m,total_shortfall_usd_m,objective,status,phi,shadow_value_per_usd_m`
+where `shadow_value_per_usd_m = −(dual of the budget constraint)` from `res.ineqlin.marginals` (≥ 0).
+Sweep: for each (W, s) and fraction f in `sweep_fractions`, B = f × Σ need → `outputs/budget_sweep.csv`
+(`window,scenario,fraction,budget_usd_m,total_shortfall_usd_m,objective` + `coverage_<category_id>` columns).
+Post-check: `Σ x ≤ B (1 + 1e-9) + 1e-9`.
+
+## 13. Report — `python -I -m sbai report`
+
+Turkish. Self-contained `outputs/report.html` (inline CSS, figures embedded as base64 PNG) and `outputs/report.md`
+(figures referenced from `outputs/figures/`). matplotlib Agg backend, DejaVu Sans. Turkish number format in the report
+(thousands `.`, decimal `,`); money as "milyon USD" with 1 decimal and totals also in "milyar USD".
+Sections, in this order:
+1. **Yönetici özeti** — for W = 1, 3, 5 (P50): enemy forecast total value and top-3 categories; own need total and
+   category shares; optimized allocation for B = 0.8 × need (W = 3, P50) with coverages; a short interpretation.
+2. **Veri kaynakları ve doğrulama** — table from MANIFEST (source, repo, commit, commit date, files, date range);
+   unit-cost table (category, cost, derivation, source); official budget rows used; the sentence
+   "Bu çalışmada sentetik, simüle edilmiş veya uydurulmuş veri kullanılmamıştır." plus how this is verified (T1, T11).
+3. **Veri kalitesi** — series table (start, months, eligible, clipped), taxonomy events (count + examples),
+   level-shift table (flag GS `uav` and `vehicles` increases in 2026), series-start overrides, and a partial-month
+   sanity check: for each GS series, `pace = flow_so_far / (p50(h=1) × days_covered / days_in_month)` (display only;
+   label it "Kasım ilk N gün temposu / tahmin").
+4. **Yöntem** — candidates, features, direct multi-horizon, rolling-origin backtest, selection/test split, conformal intervals.
+5. **Model başarımı** — test-window table per group and h: mean MASE (selected vs naive vs ma3), skill, coverage
+   (target 80%); selected-model frequency; monetized total backtest MAPE per h (selected vs naive).
+6. **Düşman harcama tahmini** — per W: table (category, units P50 [P10–P90], unit cost, value P50, low–high cost
+   sensitivity) for GS (primary) and a compact Oryx-RU comparison; mark rows where `p50(h=5) / y(end_month)` is > 1.5 or
+   < 0.67 as "güçlü değişim öngörüsü"; stacked-bar chart of P50 value by category for
+   W = 1, 3, 5; fan charts (last 24 months + P10/P50/P90 for h = 1..5) for the top-4 enemy categories by W = 5 value.
+7. **İhtiyaç bütçesi** — per W and scenario: replacement, threat, total, share by own category; stacked-bar chart;
+   plausibility context from `planner_context.json`.
+8. **Verilen bütçeyle optimal dağılım** — allocation tables for the example budgets (0.8 and 1.0 × need; W = 3; P50 and
+   P90) and the user budget if given; need-vs-allocation chart; budget-sweep chart (total shortfall vs budget fraction
+   and coverage per category).
+9. **Varsayımlar ve sınırlılıklar** — must include: GS numbers are Ukrainian official claims (likely overstated);
+   Oryx is a visually confirmed lower bound and reflects documentation dates (batch updates); unit costs are average
+   implied values from Forbes-Ukraine-based totals (minfin), the UAV cost is highly uncertain; personnel cost covers the
+   sign-on bonus only; `threat_map` and κ are policy assumptions; ammunition, fuel, salaries and aid are not modelled;
+   2026 structural shifts; comonotone interval sums; no causal claims.
+10. **Nasıl çalıştırılır** — CLI commands.
+Also write `outputs/run_summary.json` with the key numbers (end_month, n_series, test MASE per h selected vs naive,
+coverage, enemy totals per W (P50), own need per W and scenario, κ, example allocation).
+
+## 14. CLI — `python -I -m sbai <command> [--config config/default.yaml]`
+
+`fetch [--latest] [--force]`, `build`, `backtest`, `forecast`, `plan [--window W] [--scenario s]`,
+`optimize --window W --budget-usd-m B [--scenario s]`, `report`,
+`all [--budget-usd-m B] [--window W (default 3)] [--scenario s (default p50)] [--latest]` = fetch → build → backtest →
+forecast → plan → optimize (examples + sweep for W ∈ {1,3,5}, s ∈ {p50,p90}, plus the user budget if given) → report;
+finish with a short Turkish summary on stdout. Log to stdout and `outputs/run.log`. Each step reads earlier steps'
+files from disk and fails with a clear message if they are missing.
+
+## 15. Tests (pytest, in `tests/`, real data only; skip if `data/raw` is missing)
+
+- **T1** manifest integrity: every listed file's sha256 matches; commit SHAs are 40-hex; Oryx files ≥ 1700.
+- **T2** GS monthly reconciliation: recompute independently from the raw JSON (in the test) and check
+  `raw_value = cum_end(M) − cum_end(M−1) − corrections(M)` for every series/month.
+- **T3** Oryx name coverage: every normalised name in every file is mapped, garbage, empty, or starts with `losses`.
+- **T4** Oryx taxonomy rule: recompute daily flows independently for `RU uav`, `RU vehicles`, `UA special`, `RU afv`,
+  `UA uav`; equal to the ingest output; on non-event days the flow equals `d_sum`; on event days it equals `max(d_cont, 0)`.
+- **T5** panel integrity: contiguous months per series, no NaN in range, values ≥ 0, end_month recomputed from raw
+  matches, `gs:RU:ugv` ineligible, `oryx:RU:uav` starts 2022-12 and `oryx:UA:uav` starts 2023-04 (overrides).
+- **T6** no feature leakage: for origins {2024-02, 2025-06, end_month−1}: features at T from the full panel equal the
+  features from the panel truncated at T (NaN-aware exact equality); every LightGBM training row for (T, h) has t + h ≤ T.
+- **T7** backtest windows: `test_start = end_month − 11`; selection targets < test_start ≤ test targets;
+  no duplicate (series, origin, h, model); (rev. 3) for every test point, the residual pool used for its interval
+  contains only residuals with target_month ≤ that point's origin, and at most 24 per series; the LightGBM feature list
+  contains no calendar features.
+- **T8** costing: `value = units × unit_cost` for priced, NaN for unpriced; minfin 2026-11-24 totals / GS cumulative
+  (latest record ≤ 2026-11-24) within 0.5 % of `unit_costs.csv`.
+- **T9** planner: Σ threat = κ × Σ enemy priced value (rel. tol 1e-9); Σ replacement = Σ own priced value.
+- **T10** optimizer (real planner output, W = 3, P50, every sweep fraction): Σx ≤ B; x ≥ 0; floors met or
+  `floors_relaxed`; fraction ≥ 1 → total shortfall ≤ 1e-6 × total need; objective non-increasing in B;
+  coverage ≤ cap + 1e-9.
+- **T11** static scan of `src/sbai/*.py`: forbid `np.random`, `numpy.random`, `import random`, `from random`,
+  `sklearn.datasets`, `faker`.
+
+## 17. Rev. 4 — reviewer-driven fixes (these statements SUPERSEDE earlier sections where they conflict)
+
+17.1 **Fetch reuse (§5, R2).** Reusing an existing source dir additionally requires
+`git -C <dir> status --porcelain --untracked-files=all` to be empty, and — if a previous MANIFEST exists for the same
+commit — every file's sha256 to equal the previous MANIFEST entry. Otherwise fail with a clear message (unless `--force`).
+
+17.2 **GS fields (§6, R7).** Every field of every GS record must be `date`, a field used by `gs_fields`
+(primary/fallback/add_if_present), or listed in `mappings.gs_ignored_fields`; anything else → raise (list the fields,
+files and first/last dates).
+
+17.3 **Oryx daily flow rule (§7; replaces the rev. 2 rule).** For side s and day t, let `names_t(s)` = the set of all
+valid normalised type names of side s on day t (mapped names, including those mapped to `null`; excluding empty,
+`losses…` and garbage names). For category c:
+- If `types_t == types_{t−1}`: `d = cum_c(t) − cum_c(t−1)`.
+- Else: `d = Σ_{continuing r} (total_r(t) − total_r(t−1)) + Σ_{rename pairs} (total_new(t) − total_old(t−1))`, where a
+  rename pair is `old ∈ gone_types`, `new ∈ new_types` with `mappings.oryx_renames[old] == new`.
+- If `names_t(s) ≠ names_{t−1}(s)` (**side-level taxonomy change**, which includes every category-level change):
+  `flow = max(d, 0)` for **every** category of side s; otherwise `flow = d`.
+  (Evidence: on 2022-08-13 RU items moved from afv (−28) and vehicles (−11) into a new special list; on 2026-05-04,
+  the day recon-UAV/UGV lists disappeared, UA vehicles fell by 57. These are reorganisations, not negative losses.
+  Verified pure renames such as RU vehicles 2023-06-08 (+14) and RU naval 2023-09-13 (+2) are now counted.)
+- Events CSV: one row per (side, category, date) where the category's types changed, or where the side-level floor
+  changed the value; columns `side,category,date,side_level_change,d_sum,d_cont,d_rename,d,flow,new_types,gone_types`.
+
+17.4 **Oryx month-end files (§7, R7).** A file must exist for month_end(M) for every M in [start_month − 1, end_month];
+otherwise raise. Gaps between month ends are allowed: the next available day's diff spans the gap (log each gap).
+
+17.5 **Panel overrides (§8).** An override for an unknown series_id, earlier than the natural start, or after
+end_month → raise. Eligibility is computed **after** the overrides are applied.
+
+17.6 **Atomic build and hash chain (§8, R2, R7).**
+- `build` writes interim/processed outputs into temporary directories and replaces the old ones only after every
+  validation passed (a failed build leaves no mixed state; old outputs stay intact).
+- `build` writes `data/processed/build_meta.json` = {manifest_sha256 (of MANIFEST.json), panel_sha256, built_at_utc}.
+- `backtest`, `forecast`, `plan`, `optimize`, `report` each write `outputs/<step>_meta.json` holding the sha256 of the
+  inputs they consumed, and each step verifies before running that its inputs' hashes equal what their producers
+  recorded (manifest → build → backtest → forecast → plan → optimize/report). Mismatch → raise "stale outputs: re-run
+  `<step>`".
+
+17.7 **Tests (§15).**
+- **T4** recompute daily flows under 17.3 for **all** (side, category) pairs (22) and verify the duplicate rule (every
+  duplicate group keeps the max; counts equal the quality report).
+- **T5** additionally compares **every** panel series-month (`value`, `raw_value`) and every series start (incl.
+  overrides) with an independent recomputation from the raw files (GS and Oryx), and checks eligibility after overrides.
+- **T12 (new)** hash chain: copy the project's processed/output files into a temp dir, alter one byte of
+  `monthly_panel.csv` there, and check that the next step raises the "stale outputs" error.
+
+17.7b **threat_map revision (rev. 4b).** In `mappings.yaml`, enemy `vehicles` now maps to `{uas_ew: 0.5, fires: 0.5}`
+(interdiction by drones/EW and fires) instead of `{logistics: 1.0}`; the own logistics need now comes from replacement
+only. Mention this policy assumption in report section 9.
+
+17.8 **Report (§13) additions.**
+- Section 5: one-sided upper coverage of P90 on the test window = share of test points with `actual ≤ p90`, per h
+  (and in `run_summary.json`). Say clearly what the empirical coverage means for the P90 budget scenario.
+- Section 9: after the overrides, Oryx combat-UAV counts are tiny (RU 22 units in 47 months, UA 12 in 43), so the own
+  UAV replacement need is ≈ 0 and the UAV/EW budget comes almost entirely from the threat side.
+- Sections 3–4: describe the rev. 4 Oryx flow rule in one short paragraph.
+
+## 18. Rev. 5 — final-audit fixes (SUPERSEDE earlier sections where they conflict)
+
+18.1 **No look-ahead in the test evaluation (§9.4/§9.5).** Let `S = end_month − test_window_months` (= 2025-10).
+Selection window = backtest points with `target_month ≤ S`. **Test window = points with `origin ≥ S`** (so test targets
+start at S + h). Points with `origin < S < target_month` belong to neither window and are excluded from selection, test
+metrics, test coverage and the monetized backtest summary (they stay in `backtest_predictions.csv` with
+`window = 'excluded'`). Test points per series therefore are 12, 11, 10, 9, 8 for h = 1..5 — state this in the report.
+Conformal pools are unchanged (§9.6: residuals with target ≤ origin, any window).
+
+18.2 **Optimizer (§12).** In `solve`, set allocations, shortfalls and surpluses with |value| < 1e-9 to exactly 0.
+When `status = floors_relaxed`, the budget dual is not the marginal value of the budget: write
+`shadow_value_per_usd_m = NaN` and explain it in the report (§8) with the words "tabanlar gevşetildiği için tanımsız".
+
+18.3 **Hash chain covers configuration (§17.6).** Each step's `*_meta.json` also records the sha256 of every config and
+reference file the step reads (`config/default.yaml`, `config/reference/mappings.yaml`, `unit_costs.csv`,
+`official_budgets.csv`, `minfin_cost_totals.csv` — whichever that step reads), and every step verifies them like its
+other inputs: a changed config/reference file after a step ran → the next step that depends on it raises "stale outputs:
+re-run `<step>`" (`build` is the producer of the config hashes it reads; `plan` of unit costs/budgets/threat_map, etc.).
+Rewrite the report §2 sentence about T12 so it is exactly true.
+
+18.4 **Tests that can catch real bugs.**
+- **T13 (new)** independent recomputation from `monthly_panel.csv`: every backtest row's actual, window (18.1), scale
+  (months ≤ origin only), naive / ma3 / snaive12 (incl. fallback flags); per-(series, h, model, window) metrics; the
+  selection with tie-break order; the production quantiles; and every final p10/p50/p90 in `forecasts_monthly.csv`
+  plus the window sums. (Do not import sbai's model/backtest code in the test.)
+- **T10** additionally compares every allocation (summary runs and sweep) with an independently computed exact optimum:
+  the problem is separable convex piecewise-linear, so a greedy allocation by marginal value per USD
+  (`c_j · p_k` per band, then `ε · c_j` for surplus up to the cap, floors first) is exact; tolerance 1e-6 × max(1, B).
+- Float comparisons in tests use tolerances (or `float_precision='round_trip'`), never exact equality on parsed floats.
+- **T12** additionally: changing one config/reference file after `plan` makes `optimize` (or `report`) raise the stale error.
+
+18.5 **Report (§13).**
+- Section 1 (Yönetici özeti) adds one sentence: the need is ~97–98 % threat-driven and the UAV category is ~46 % of
+  the enemy value at a highly uncertain unit cost, so the budget split mainly reflects `threat_map`, κ and the UAV
+  unit cost (state the actual computed percentages).
+- Section 5 states the 18.1 test-window definition and the number of test points per h.
+
+## 16. Stage report (what you return after each stage)
+
+1. Stage N completed: yes/no
+2. Files created/modified
+3. Commands run and exit codes
+4. Key outputs with numbers (e.g. series count, month range, test MASE per h selected vs naive)
+5. `pytest -q` summary line
+6. Deviations from SPEC (should be none; explain any)
+7. Open issues / questions for the orchestrator

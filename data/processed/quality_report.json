@@ -1,0 +1,2917 @@
+{
+  "generated_at_utc": "2026-11-25T13:25:45Z",
+  "start_month": "2022-03",
+  "end_month": "2026-10",
+  "end_month_setting": "auto",
+  "month_end_tolerance_days": 3,
+  "min_history_months": 24,
+  "last_complete_month_by_source": {
+    "gs": "2026-10",
+    "oryx": "2026-10"
+  },
+  "manifest": {
+    "gs_petroivaniuk": {
+      "repo_url": "https://github.com/PetroIvaniuk/2022-ukraine-russia-war-dataset",
+      "commit_sha": "470f2f77a4369c0e41120977bf853d931e7b1303",
+      "commit_date_iso": "2026-11-22T14:18:50+02:00",
+      "fetched_at_utc": "2026-11-25T02:44:01Z",
+      "fetch_mode": "pinned",
+      "n_files": 3
+    },
+    "oryx_leedrake5": {
+      "repo_url": "https://github.com/leedrake5/russia-ukraine",
+      "commit_sha": "0156a54741dc097452d2a3037fe05705e3903a85",
+      "commit_date_iso": "2026-11-23T19:30:01-08:00",
+      "fetched_at_utc": "2026-11-25T02:44:03Z",
+      "fetch_mode": "pinned",
+      "n_files": 1734
+    }
+  },
+  "sources": {
+    "gs": {
+      "files": {
+        "russia_losses_equipment.json": {
+          "first_date": "2022-02-25",
+          "last_date": "2026-11-23",
+          "n_records": 1732,
+          "missing_dates": [
+            "2026-11-22"
+          ]
+        },
+        "russia_losses_personnel.json": {
+          "first_date": "2022-02-25",
+          "last_date": "2026-11-23",
+          "n_records": 1732,
+          "missing_dates": [
+            "2026-11-22"
+          ]
+        }
+      },
+      "ignored_fields": {
+        "russia_losses_equipment.json": {
+          "day": {
+            "n_records": 1732,
+            "first_date": "2022-02-25",
+            "last_date": "2026-11-23",
+            "value_types": [
+              "int"
+            ]
+          },
+          "mobile SRBM system": {
+            "n_records": 36,
+            "first_date": "2022-03-26",
+            "last_date": "2022-04-30",
+            "value_types": [
+              "int"
+            ]
+          },
+          "greatest losses direction": {
+            "n_records": 203,
+            "first_date": "2022-04-25",
+            "last_date": "2023-01-02",
+            "value_types": [
+              "str"
+            ]
+          }
+        },
+        "russia_losses_personnel.json": {
+          "day": {
+            "n_records": 1732,
+            "first_date": "2022-02-25",
+            "last_date": "2026-11-23",
+            "value_types": [
+              "int"
+            ]
+          },
+          "personnel*": {
+            "n_records": 1732,
+            "first_date": "2022-02-25",
+            "last_date": "2026-11-23",
+            "value_types": [
+              "str"
+            ]
+          },
+          "POW": {
+            "n_records": 62,
+            "first_date": "2022-02-25",
+            "last_date": "2022-04-27",
+            "value_types": [
+              "int"
+            ]
+          }
+        },
+        "russia_losses_equipment_correction.json": {
+          "day": {
+            "n_records": 28,
+            "first_date": "2022-10-13",
+            "last_date": "2025-12-31",
+            "value_types": [
+              "int"
+            ]
+          }
+        }
+      },
+      "n_correction_field_deltas": 392
+    },
+    "oryx": {
+      "first_date": "2022-02-24",
+      "last_date": "2026-11-23",
+      "n_files": 1734,
+      "n_rows": 89854,
+      "n_kept_rows": 79687,
+      "missing_dates": [],
+      "gaps": []
+    }
+  },
+  "n_series": 36,
+  "n_eligible": 35,
+  "ineligible_series": [
+    "gs:RU:ugv"
+  ],
+  "series": [
+    {
+      "series_id": "gs:RU:afv",
+      "source": "gs",
+      "side": "RU",
+      "category": "afv",
+      "start": "2022-03",
+      "end": "2026-10",
+      "n_months": 56,
+      "eligible": true,
+      "n_clipped": 0,
+      "total": 24778.0,
+      "total_raw": 24778.0
+    },
+    {
+      "series_id": "gs:RU:air_defense",
+      "source": "gs",
+      "side": "RU",
+      "category": "air_defense",
+      "start": "2022-03",
+      "end": "2026-10",
+      "n_months": 56,
+      "eligible": true,
+      "n_clipped": 0,
+      "total": 1711.0,
+      "total_raw": 1711.0
+    },
+    {
+      "series_id": "gs:RU:aircraft",
+      "source": "gs",
+      "side": "RU",
+      "category": "aircraft",
+      "start": "2022-03",
+      "end": "2026-10",
+      "n_months": 56,
+      "eligible": true,
+      "n_clipped": 0,
+      "total": 419.0,
+      "total_raw": 419.0
+    },
+    {
+      "series_id": "gs:RU:artillery",
+      "source": "gs",
+      "side": "RU",
+      "category": "artillery",
+      "start": "2022-03",
+      "end": "2026-10",
+      "n_months": 56,
+      "eligible": true,
+      "n_clipped": 0,
+      "total": 51415.0,
+      "total_raw": 51415.0
+    },
+    {
+      "series_id": "gs:RU:cruise_missile",
+      "source": "gs",
+      "side": "RU",
+      "category": "cruise_missile",
+      "start": "2022-06",
+      "end": "2026-10",
+      "n_months": 53,
+      "eligible": true,
+      "n_clipped": 0,
+      "total": 4832.0,
+      "total_raw": 4832.0
+    },
+    {
+      "series_id": "gs:RU:helicopter",
+      "source": "gs",
+      "side": "RU",
+      "category": "helicopter",
+      "start": "2022-03",
+      "end": "2026-10",
+      "n_months": 56,
+      "eligible": true,
+      "n_clipped": 0,
+      "total": 325.0,
+      "total_raw": 325.0
+    },
+    {
+      "series_id": "gs:RU:mrl",
+      "source": "gs",
+      "side": "RU",
+      "category": "mrl",
+      "start": "2022-03",
+      "end": "2026-10",
+      "n_months": 56,
+      "eligible": true,
+      "n_clipped": 0,
+      "total": 2216.0,
+      "total_raw": 2216.0
+    },
+    {
+      "series_id": "gs:RU:naval",
+      "source": "gs",
+      "side": "RU",
+      "category": "naval",
+      "start": "2022-03",
+      "end": "2026-10",
+      "n_months": 56,
+      "eligible": true,
+      "n_clipped": 0,
+      "total": 34.0,
+      "total_raw": 34.0
+    },
+    {
+      "series_id": "gs:RU:personnel",
+      "source": "gs",
+      "side": "RU",
+      "category": "personnel",
+      "start": "2022-03",
+      "end": "2026-10",
+      "n_months": 56,
+      "eligible": true,
+      "n_clipped": 0,
+      "total": 1581060.0,
+      "total_raw": 1581060.0
+    },
+    {
+      "series_id": "gs:RU:special",
+      "source": "gs",
+      "side": "RU",
+      "category": "special",
+      "start": "2022-04",
+      "end": "2026-10",
+      "n_months": 55,
+      "eligible": true,
+      "n_clipped": 0,
+      "total": 4933.0,
+      "total_raw": 4933.0
+    },
+    {
+      "series_id": "gs:RU:tank",
+      "source": "gs",
+      "side": "RU",
+      "category": "tank",
+      "start": "2022-03",
+      "end": "2026-10",
+      "n_months": 56,
+      "eligible": true,
+      "n_clipped": 0,
+      "total": 12298.0,
+      "total_raw": 12298.0
+    },
+    {
+      "series_id": "gs:RU:uav",
+      "source": "gs",
+      "side": "RU",
+      "category": "uav",
+      "start": "2022-03",
+      "end": "2026-10",
+      "n_months": 56,
+      "eligible": true,
+      "n_clipped": 0,
+      "total": 590321.0,
+      "total_raw": 590321.0
+    },
+    {
+      "series_id": "gs:RU:ugv",
+      "source": "gs",
+      "side": "RU",
+      "category": "ugv",
+      "start": "2026-06",
+      "end": "2026-10",
+      "n_months": 5,
+      "eligible": false,
+      "n_clipped": 0,
+      "total": 1526.0,
+      "total_raw": 1526.0
+    },
+    {
+      "series_id": "gs:RU:vehicles",
+      "source": "gs",
+      "side": "RU",
+      "category": "vehicles",
+      "start": "2022-03",
+      "end": "2026-10",
+      "n_months": 56,
+      "eligible": true,
+      "n_clipped": 0,
+      "total": 167844.0,
+      "total_raw": 167844.0
+    },
+    {
+      "series_id": "oryx:RU:afv",
+      "source": "oryx",
+      "side": "RU",
+      "category": "afv",
+      "start": "2022-03",
+      "end": "2026-10",
+      "n_months": 56,
+      "eligible": true,
+      "n_clipped": 0,
+      "total": 10178.0,
+      "total_raw": 10178.0
+    },
+    {
+      "series_id": "oryx:RU:air_defense",
+      "source": "oryx",
+      "side": "RU",
+      "category": "air_defense",
+      "start": "2022-03",
+      "end": "2026-10",
+      "n_months": 56,
+      "eligible": true,
+      "n_clipped": 0,
+      "total": 559.0,
+      "total_raw": 559.0
+    },
+    {
+      "series_id": "oryx:RU:aircraft",
+      "source": "oryx",
+      "side": "RU",
+      "category": "aircraft",
+      "start": "2022-03",
+      "end": "2026-10",
+      "n_months": 56,
+      "eligible": true,
+      "n_clipped": 0,
+      "total": 202.0,
+      "total_raw": 202.0
+    },
+    {
+      "series_id": "oryx:RU:artillery",
+      "source": "oryx",
+      "side": "RU",
+      "category": "artillery",
+      "start": "2022-03",
+      "end": "2026-10",
+      "n_months": 56,
+      "eligible": true,
+      "n_clipped": 0,
+      "total": 1700.0,
+      "total_raw": 1700.0
+    },
+    {
+      "series_id": "oryx:RU:helicopter",
+      "source": "oryx",
+      "side": "RU",
+      "category": "helicopter",
+      "start": "2022-03",
+      "end": "2026-10",
+      "n_months": 56,
+      "eligible": true,
+      "n_clipped": 1,
+      "total": 182.0,
+      "total_raw": 181.0
+    },
+    {
+      "series_id": "oryx:RU:mrl",
+      "source": "oryx",
+      "side": "RU",
+      "category": "mrl",
+      "start": "2022-03",
+      "end": "2026-10",
+      "n_months": 56,
+      "eligible": true,
+      "n_clipped": 1,
+      "total": 640.0,
+      "total_raw": 636.0
+    },
+    {
+      "series_id": "oryx:RU:naval",
+      "source": "oryx",
+      "side": "RU",
+      "category": "naval",
+      "start": "2022-04",
+      "end": "2026-10",
+      "n_months": 55,
+      "eligible": true,
+      "n_clipped": 1,
+      "total": 38.0,
+      "total_raw": 37.0
+    },
+    {
+      "series_id": "oryx:RU:special",
+      "source": "oryx",
+      "side": "RU",
+      "category": "special",
+      "start": "2022-03",
+      "end": "2026-10",
+      "n_months": 56,
+      "eligible": true,
+      "n_clipped": 0,
+      "total": 1423.0,
+      "total_raw": 1423.0
+    },
+    {
+      "series_id": "oryx:RU:tank",
+      "source": "oryx",
+      "side": "RU",
+      "category": "tank",
+      "start": "2022-03",
+      "end": "2026-10",
+      "n_months": 56,
+      "eligible": true,
+      "n_clipped": 0,
+      "total": 4418.0,
+      "total_raw": 4418.0
+    },
+    {
+      "series_id": "oryx:RU:uav",
+      "source": "oryx",
+      "side": "RU",
+      "category": "uav",
+      "start": "2022-12",
+      "end": "2026-10",
+      "n_months": 47,
+      "eligible": true,
+      "n_clipped": 0,
+      "total": 22.0,
+      "total_raw": 22.0
+    },
+    {
+      "series_id": "oryx:RU:vehicles",
+      "source": "oryx",
+      "side": "RU",
+      "category": "vehicles",
+      "start": "2022-03",
+      "end": "2026-10",
+      "n_months": 56,
+      "eligible": true,
+      "n_clipped": 0,
+      "total": 4866.0,
+      "total_raw": 4866.0
+    },
+    {
+      "series_id": "oryx:UA:afv",
+      "source": "oryx",
+      "side": "UA",
+      "category": "afv",
+      "start": "2022-03",
+      "end": "2026-10",
+      "n_months": 56,
+      "eligible": true,
+      "n_clipped": 0,
+      "total": 6836.0,
+      "total_raw": 6836.0
+    },
+    {
+      "series_id": "oryx:UA:air_defense",
+      "source": "oryx",
+      "side": "UA",
+      "category": "air_defense",
+      "start": "2022-03",
+      "end": "2026-10",
+      "n_months": 56,
+      "eligible": true,
+      "n_clipped": 2,
+      "total": 243.0,
+      "total_raw": 241.0
+    },
+    {
+      "series_id": "oryx:UA:aircraft",
+      "source": "oryx",
+      "side": "UA",
+      "category": "aircraft",
+      "start": "2022-03",
+      "end": "2026-10",
+      "n_months": 56,
+      "eligible": true,
+      "n_clipped": 1,
+      "total": 119.0,
+      "total_raw": 118.0
+    },
+    {
+      "series_id": "oryx:UA:artillery",
+      "source": "oryx",
+      "side": "UA",
+      "category": "artillery",
+      "start": "2022-03",
+      "end": "2026-10",
+      "n_months": 56,
+      "eligible": true,
+      "n_clipped": 0,
+      "total": 1295.0,
+      "total_raw": 1295.0
+    },
+    {
+      "series_id": "oryx:UA:helicopter",
+      "source": "oryx",
+      "side": "UA",
+      "category": "helicopter",
+      "start": "2022-04",
+      "end": "2026-10",
+      "n_months": 55,
+      "eligible": true,
+      "n_clipped": 4,
+      "total": 61.0,
+      "total_raw": 57.0
+    },
+    {
+      "series_id": "oryx:UA:mrl",
+      "source": "oryx",
+      "side": "UA",
+      "category": "mrl",
+      "start": "2022-04",
+      "end": "2026-10",
+      "n_months": 55,
+      "eligible": true,
+      "n_clipped": 2,
+      "total": 127.0,
+      "total_raw": 125.0
+    },
+    {
+      "series_id": "oryx:UA:naval",
+      "source": "oryx",
+      "side": "UA",
+      "category": "naval",
+      "start": "2022-04",
+      "end": "2026-10",
+      "n_months": 55,
+      "eligible": true,
+      "n_clipped": 0,
+      "total": 30.0,
+      "total_raw": 30.0
+    },
+    {
+      "series_id": "oryx:UA:special",
+      "source": "oryx",
+      "side": "UA",
+      "category": "special",
+      "start": "2022-03",
+      "end": "2026-10",
+      "n_months": 56,
+      "eligible": true,
+      "n_clipped": 0,
+      "total": 624.0,
+      "total_raw": 624.0
+    },
+    {
+      "series_id": "oryx:UA:tank",
+      "source": "oryx",
+      "side": "UA",
+      "category": "tank",
+      "start": "2022-03",
+      "end": "2026-10",
+      "n_months": 56,
+      "eligible": true,
+      "n_clipped": 0,
+      "total": 1461.0,
+      "total_raw": 1461.0
+    },
+    {
+      "series_id": "oryx:UA:uav",
+      "source": "oryx",
+      "side": "UA",
+      "category": "uav",
+      "start": "2023-04",
+      "end": "2026-10",
+      "n_months": 43,
+      "eligible": true,
+      "n_clipped": 0,
+      "total": 12.0,
+      "total_raw": 12.0
+    },
+    {
+      "series_id": "oryx:UA:vehicles",
+      "source": "oryx",
+      "side": "UA",
+      "category": "vehicles",
+      "start": "2022-03",
+      "end": "2026-10",
+      "n_months": 56,
+      "eligible": true,
+      "n_clipped": 1,
+      "total": 1429.0,
+      "total_raw": 1428.0
+    }
+  ],
+  "series_start_overrides": [
+    {
+      "series_id": "oryx:RU:uav",
+      "natural_start": "2022-04",
+      "override_start": "2022-12",
+      "n_dropped_months": 8,
+      "dropped": [
+        {
+          "month": "2022-04",
+          "value": 31.0,
+          "raw_value": 31.0
+        },
+        {
+          "month": "2022-05",
+          "value": 27.0,
+          "raw_value": 27.0
+        },
+        {
+          "month": "2022-06",
+          "value": 15.0,
+          "raw_value": 15.0
+        },
+        {
+          "month": "2022-07",
+          "value": 11.0,
+          "raw_value": 11.0
+        },
+        {
+          "month": "2022-08",
+          "value": 19.0,
+          "raw_value": 19.0
+        },
+        {
+          "month": "2022-09",
+          "value": 12.0,
+          "raw_value": 12.0
+        },
+        {
+          "month": "2022-10",
+          "value": 8.0,
+          "raw_value": 8.0
+        },
+        {
+          "month": "2022-11",
+          "value": 7.0,
+          "raw_value": 7.0
+        }
+      ]
+    },
+    {
+      "series_id": "oryx:UA:uav",
+      "natural_start": "2022-04",
+      "override_start": "2023-04",
+      "n_dropped_months": 12,
+      "dropped": [
+        {
+          "month": "2022-04",
+          "value": 8.0,
+          "raw_value": 8.0
+        },
+        {
+          "month": "2022-05",
+          "value": 0.0,
+          "raw_value": -1.0
+        },
+        {
+          "month": "2022-06",
+          "value": 6.0,
+          "raw_value": 6.0
+        },
+        {
+          "month": "2022-07",
+          "value": 4.0,
+          "raw_value": 4.0
+        },
+        {
+          "month": "2022-08",
+          "value": 4.0,
+          "raw_value": 4.0
+        },
+        {
+          "month": "2022-09",
+          "value": 3.0,
+          "raw_value": 3.0
+        },
+        {
+          "month": "2022-10",
+          "value": 11.0,
+          "raw_value": 11.0
+        },
+        {
+          "month": "2022-11",
+          "value": 6.0,
+          "raw_value": 6.0
+        },
+        {
+          "month": "2022-12",
+          "value": 4.0,
+          "raw_value": 4.0
+        },
+        {
+          "month": "2023-01",
+          "value": 12.0,
+          "raw_value": 12.0
+        },
+        {
+          "month": "2023-02",
+          "value": 16.0,
+          "raw_value": 16.0
+        },
+        {
+          "month": "2023-03",
+          "value": 7.0,
+          "raw_value": 7.0
+        }
+      ]
+    }
+  ],
+  "clipped_months": [
+    {
+      "series_id": "oryx:RU:helicopter",
+      "month": "2025-04",
+      "raw_value": -1.0,
+      "in_panel": true
+    },
+    {
+      "series_id": "oryx:RU:mrl",
+      "month": "2022-08",
+      "raw_value": -4.0,
+      "in_panel": true
+    },
+    {
+      "series_id": "oryx:RU:naval",
+      "month": "2022-11",
+      "raw_value": -1.0,
+      "in_panel": true
+    },
+    {
+      "series_id": "oryx:UA:air_defense",
+      "month": "2022-07",
+      "raw_value": -1.0,
+      "in_panel": true
+    },
+    {
+      "series_id": "oryx:UA:air_defense",
+      "month": "2023-11",
+      "raw_value": -1.0,
+      "in_panel": true
+    },
+    {
+      "series_id": "oryx:UA:aircraft",
+      "month": "2023-12",
+      "raw_value": -1.0,
+      "in_panel": true
+    },
+    {
+      "series_id": "oryx:UA:helicopter",
+      "month": "2023-03",
+      "raw_value": -1.0,
+      "in_panel": true
+    },
+    {
+      "series_id": "oryx:UA:helicopter",
+      "month": "2023-04",
+      "raw_value": -1.0,
+      "in_panel": true
+    },
+    {
+      "series_id": "oryx:UA:helicopter",
+      "month": "2023-11",
+      "raw_value": -1.0,
+      "in_panel": true
+    },
+    {
+      "series_id": "oryx:UA:helicopter",
+      "month": "2025-03",
+      "raw_value": -1.0,
+      "in_panel": true
+    },
+    {
+      "series_id": "oryx:UA:mrl",
+      "month": "2023-10",
+      "raw_value": -1.0,
+      "in_panel": true
+    },
+    {
+      "series_id": "oryx:UA:mrl",
+      "month": "2024-04",
+      "raw_value": -1.0,
+      "in_panel": true
+    },
+    {
+      "series_id": "oryx:UA:uav",
+      "month": "2022-05",
+      "raw_value": -1.0,
+      "in_panel": false
+    },
+    {
+      "series_id": "oryx:UA:vehicles",
+      "month": "2023-11",
+      "raw_value": -1.0,
+      "in_panel": true
+    }
+  ],
+  "taxonomy_events": {
+    "count": 77,
+    "n_side_level_change": 77,
+    "n_floored": 28,
+    "by_side_category": {
+      "RU:afv": 5,
+      "RU:air_defense": 6,
+      "RU:artillery": 3,
+      "RU:mrl": 3,
+      "RU:naval": 2,
+      "RU:special": 12,
+      "RU:tank": 4,
+      "RU:uav": 2,
+      "RU:vehicles": 8,
+      "UA:afv": 4,
+      "UA:air_defense": 5,
+      "UA:aircraft": 1,
+      "UA:artillery": 1,
+      "UA:helicopter": 1,
+      "UA:mrl": 2,
+      "UA:naval": 1,
+      "UA:special": 8,
+      "UA:tank": 2,
+      "UA:uav": 3,
+      "UA:vehicles": 4
+    },
+    "rows": [
+      {
+        "side": "RU",
+        "category": "afv",
+        "date": "2022-02-27",
+        "side_level_change": true,
+        "d_sum": 18,
+        "d_cont": 12,
+        "d_rename": 0,
+        "d": 12,
+        "flow": 12,
+        "new_types": "armoured personnel carriers",
+        "gone_types": ""
+      },
+      {
+        "side": "RU",
+        "category": "afv",
+        "date": "2022-04-10",
+        "side_level_change": true,
+        "d_sum": -29,
+        "d_cont": -29,
+        "d_rename": 0,
+        "d": -29,
+        "flow": 0,
+        "new_types": "",
+        "gone_types": ""
+      },
+      {
+        "side": "RU",
+        "category": "afv",
+        "date": "2022-05-07",
+        "side_level_change": true,
+        "d_sum": 1,
+        "d_cont": -13,
+        "d_rename": 0,
+        "d": -13,
+        "flow": 0,
+        "new_types": "self-propelled anti-tank missile systems",
+        "gone_types": ""
+      },
+      {
+        "side": "RU",
+        "category": "afv",
+        "date": "2022-08-13",
+        "side_level_change": true,
+        "d_sum": -28,
+        "d_cont": -28,
+        "d_rename": 0,
+        "d": -28,
+        "flow": 0,
+        "new_types": "",
+        "gone_types": ""
+      },
+      {
+        "side": "RU",
+        "category": "afv",
+        "date": "2026-05-10",
+        "side_level_change": true,
+        "d_sum": -6,
+        "d_cont": -6,
+        "d_rename": 0,
+        "d": -6,
+        "flow": 0,
+        "new_types": "",
+        "gone_types": ""
+      },
+      {
+        "side": "RU",
+        "category": "air_defense",
+        "date": "2022-02-28",
+        "side_level_change": true,
+        "d_sum": 12,
+        "d_cont": 9,
+        "d_rename": 0,
+        "d": 9,
+        "flow": 9,
+        "new_types": "man-portable air defence systems|self-propelled anti-aircraft guns",
+        "gone_types": ""
+      },
+      {
+        "side": "RU",
+        "category": "air_defense",
+        "date": "2022-03-11",
+        "side_level_change": true,
+        "d_sum": 3,
+        "d_cont": 2,
+        "d_rename": 0,
+        "d": 2,
+        "flow": 2,
+        "new_types": "anti-aircraft guns",
+        "gone_types": ""
+      },
+      {
+        "side": "RU",
+        "category": "air_defense",
+        "date": "2022-04-03",
+        "side_level_change": true,
+        "d_sum": -23,
+        "d_cont": 1,
+        "d_rename": 0,
+        "d": 1,
+        "flow": 1,
+        "new_types": "",
+        "gone_types": "man-portable air defence systems"
+      },
+      {
+        "side": "RU",
+        "category": "air_defense",
+        "date": "2022-12-10",
+        "side_level_change": true,
+        "d_sum": -1,
+        "d_cont": -1,
+        "d_rename": 0,
+        "d": -1,
+        "flow": 0,
+        "new_types": "",
+        "gone_types": ""
+      },
+      {
+        "side": "RU",
+        "category": "air_defense",
+        "date": "2023-09-13",
+        "side_level_change": true,
+        "d_sum": -1,
+        "d_cont": -1,
+        "d_rename": 0,
+        "d": -1,
+        "flow": 0,
+        "new_types": "",
+        "gone_types": ""
+      },
+      {
+        "side": "RU",
+        "category": "air_defense",
+        "date": "2025-09-23",
+        "side_level_change": true,
+        "d_sum": -1,
+        "d_cont": -1,
+        "d_rename": 0,
+        "d": -1,
+        "flow": 0,
+        "new_types": "",
+        "gone_types": ""
+      },
+      {
+        "side": "RU",
+        "category": "artillery",
+        "date": "2022-02-25",
+        "side_level_change": true,
+        "d_sum": 5,
+        "d_cont": 0,
+        "d_rename": 0,
+        "d": 0,
+        "flow": 0,
+        "new_types": "artillery|mortars",
+        "gone_types": ""
+      },
+      {
+        "side": "RU",
+        "category": "artillery",
+        "date": "2022-02-28",
+        "side_level_change": true,
+        "d_sum": 5,
+        "d_cont": 0,
+        "d_rename": 0,
+        "d": 0,
+        "flow": 0,
+        "new_types": "heavy mortars|self-propelled artillery|towed artillery",
+        "gone_types": "artillery|mortars"
+      },
+      {
+        "side": "RU",
+        "category": "artillery",
+        "date": "2022-12-10",
+        "side_level_change": true,
+        "d_sum": -20,
+        "d_cont": 5,
+        "d_rename": 0,
+        "d": 5,
+        "flow": 5,
+        "new_types": "",
+        "gone_types": "heavy mortars"
+      },
+      {
+        "side": "RU",
+        "category": "mrl",
+        "date": "2022-02-25",
+        "side_level_change": true,
+        "d_sum": 4,
+        "d_cont": 0,
+        "d_rename": 0,
+        "d": 0,
+        "flow": 0,
+        "new_types": "multiple rocket launchers",
+        "gone_types": ""
+      },
+      {
+        "side": "RU",
+        "category": "mrl",
+        "date": "2022-04-10",
+        "side_level_change": true,
+        "d_sum": -1,
+        "d_cont": -1,
+        "d_rename": 0,
+        "d": -1,
+        "flow": 0,
+        "new_types": "",
+        "gone_types": ""
+      },
+      {
+        "side": "RU",
+        "category": "mrl",
+        "date": "2025-06-22",
+        "side_level_change": true,
+        "d_sum": 0,
+        "d_cont": 0,
+        "d_rename": 0,
+        "d": 0,
+        "flow": 0,
+        "new_types": "rocket and missile artillery",
+        "gone_types": "multiple rocket launchers"
+      },
+      {
+        "side": "RU",
+        "category": "naval",
+        "date": "2022-03-22",
+        "side_level_change": true,
+        "d_sum": 1,
+        "d_cont": 0,
+        "d_rename": 0,
+        "d": 0,
+        "flow": 0,
+        "new_types": "naval ships",
+        "gone_types": ""
+      },
+      {
+        "side": "RU",
+        "category": "naval",
+        "date": "2023-09-13",
+        "side_level_change": true,
+        "d_sum": 2,
+        "d_cont": 0,
+        "d_rename": 2,
+        "d": 2,
+        "flow": 2,
+        "new_types": "naval ships and submarines",
+        "gone_types": "naval ships"
+      },
+      {
+        "side": "RU",
+        "category": "special",
+        "date": "2022-02-26",
+        "side_level_change": true,
+        "d_sum": 14,
+        "d_cont": 9,
+        "d_rename": 0,
+        "d": 9,
+        "flow": 9,
+        "new_types": "anti-tank guided missiles|communications vehicles",
+        "gone_types": ""
+      },
+      {
+        "side": "RU",
+        "category": "special",
+        "date": "2022-02-28",
+        "side_level_change": true,
+        "d_sum": 6,
+        "d_cont": 5,
+        "d_rename": 0,
+        "d": 5,
+        "flow": 5,
+        "new_types": "jammers and deception systems",
+        "gone_types": ""
+      },
+      {
+        "side": "RU",
+        "category": "special",
+        "date": "2022-03-01",
+        "side_level_change": true,
+        "d_sum": 3,
+        "d_cont": 2,
+        "d_rename": 1,
+        "d": 3,
+        "flow": 3,
+        "new_types": "communications station",
+        "gone_types": "communications vehicles"
+      },
+      {
+        "side": "RU",
+        "category": "special",
+        "date": "2022-03-05",
+        "side_level_change": true,
+        "d_sum": 10,
+        "d_cont": 10,
+        "d_rename": 0,
+        "d": 10,
+        "flow": 10,
+        "new_types": "communications stations",
+        "gone_types": "communications station"
+      },
+      {
+        "side": "RU",
+        "category": "special",
+        "date": "2022-03-06",
+        "side_level_change": true,
+        "d_sum": 21,
+        "d_cont": 20,
+        "d_rename": 0,
+        "d": 20,
+        "flow": 20,
+        "new_types": "radars",
+        "gone_types": ""
+      },
+      {
+        "side": "RU",
+        "category": "special",
+        "date": "2022-03-25",
+        "side_level_change": true,
+        "d_sum": 5,
+        "d_cont": 0,
+        "d_rename": 5,
+        "d": 5,
+        "flow": 5,
+        "new_types": "engineering vehicles and equipment",
+        "gone_types": "engineering vehicles"
+      },
+      {
+        "side": "RU",
+        "category": "special",
+        "date": "2022-04-03",
+        "side_level_change": true,
+        "d_sum": -73,
+        "d_cont": 3,
+        "d_rename": 0,
+        "d": 3,
+        "flow": 3,
+        "new_types": "",
+        "gone_types": "anti-tank guided missiles"
+      },
+      {
+        "side": "RU",
+        "category": "special",
+        "date": "2022-04-10",
+        "side_level_change": true,
+        "d_sum": 48,
+        "d_cont": 7,
+        "d_rename": 0,
+        "d": 7,
+        "flow": 7,
+        "new_types": "command posts and communications stations",
+        "gone_types": "communications stations"
+      },
+      {
+        "side": "RU",
+        "category": "special",
+        "date": "2022-05-07",
+        "side_level_change": true,
+        "d_sum": -1,
+        "d_cont": -1,
+        "d_rename": 0,
+        "d": -1,
+        "flow": 0,
+        "new_types": "",
+        "gone_types": ""
+      },
+      {
+        "side": "RU",
+        "category": "special",
+        "date": "2022-08-13",
+        "side_level_change": true,
+        "d_sum": 53,
+        "d_cont": 0,
+        "d_rename": 0,
+        "d": 0,
+        "flow": 0,
+        "new_types": "artillery support vehicles and equipment",
+        "gone_types": ""
+      },
+      {
+        "side": "RU",
+        "category": "special",
+        "date": "2024-04-21",
+        "side_level_change": true,
+        "d_sum": -3,
+        "d_cont": -3,
+        "d_rename": 0,
+        "d": -3,
+        "flow": 0,
+        "new_types": "",
+        "gone_types": ""
+      },
+      {
+        "side": "RU",
+        "category": "special",
+        "date": "2025-09-23",
+        "side_level_change": true,
+        "d_sum": 25,
+        "d_cont": 1,
+        "d_rename": 0,
+        "d": 1,
+        "flow": 1,
+        "new_types": "artillery and missile support vehicles and equipment",
+        "gone_types": "artillery support vehicles and equipment"
+      },
+      {
+        "side": "RU",
+        "category": "tank",
+        "date": "2022-05-07",
+        "side_level_change": true,
+        "d_sum": -2,
+        "d_cont": -2,
+        "d_rename": 0,
+        "d": -2,
+        "flow": 0,
+        "new_types": "",
+        "gone_types": ""
+      },
+      {
+        "side": "RU",
+        "category": "tank",
+        "date": "2022-11-21",
+        "side_level_change": true,
+        "d_sum": -1,
+        "d_cont": -1,
+        "d_rename": 0,
+        "d": -1,
+        "flow": 0,
+        "new_types": "",
+        "gone_types": ""
+      },
+      {
+        "side": "RU",
+        "category": "tank",
+        "date": "2025-05-26",
+        "side_level_change": true,
+        "d_sum": -1,
+        "d_cont": -1,
+        "d_rename": 0,
+        "d": -1,
+        "flow": 0,
+        "new_types": "",
+        "gone_types": ""
+      },
+      {
+        "side": "RU",
+        "category": "tank",
+        "date": "2026-05-10",
+        "side_level_change": true,
+        "d_sum": -4,
+        "d_cont": -4,
+        "d_rename": 0,
+        "d": -4,
+        "flow": 0,
+        "new_types": "",
+        "gone_types": ""
+      },
+      {
+        "side": "RU",
+        "category": "uav",
+        "date": "2022-03-02",
+        "side_level_change": true,
+        "d_sum": 1,
+        "d_cont": 0,
+        "d_rename": 0,
+        "d": 0,
+        "flow": 0,
+        "new_types": "unmanned aerial vehicles",
+        "gone_types": ""
+      },
+      {
+        "side": "RU",
+        "category": "uav",
+        "date": "2022-11-15",
+        "side_level_change": true,
+        "d_sum": -144,
+        "d_cont": 0,
+        "d_rename": 0,
+        "d": 0,
+        "flow": 0,
+        "new_types": "unmanned combat aerial vehicles",
+        "gone_types": "unmanned aerial vehicles"
+      },
+      {
+        "side": "RU",
+        "category": "vehicles",
+        "date": "2022-03-01",
+        "side_level_change": true,
+        "d_sum": 11,
+        "d_cont": 9,
+        "d_rename": 0,
+        "d": 9,
+        "flow": 9,
+        "new_types": "logistics trains",
+        "gone_types": ""
+      },
+      {
+        "side": "RU",
+        "category": "vehicles",
+        "date": "2022-08-13",
+        "side_level_change": true,
+        "d_sum": -11,
+        "d_cont": -11,
+        "d_rename": 0,
+        "d": -11,
+        "flow": 0,
+        "new_types": "",
+        "gone_types": ""
+      },
+      {
+        "side": "RU",
+        "category": "vehicles",
+        "date": "2022-11-21",
+        "side_level_change": true,
+        "d_sum": -4,
+        "d_cont": 2,
+        "d_rename": 0,
+        "d": 2,
+        "flow": 2,
+        "new_types": "",
+        "gone_types": "logistics trains"
+      },
+      {
+        "side": "RU",
+        "category": "vehicles",
+        "date": "2023-06-08",
+        "side_level_change": true,
+        "d_sum": 14,
+        "d_cont": 0,
+        "d_rename": 14,
+        "d": 14,
+        "flow": 14,
+        "new_types": "trucks, vehicles, and jeeps",
+        "gone_types": "trucks, vehicles and jeeps"
+      },
+      {
+        "side": "RU",
+        "category": "vehicles",
+        "date": "2025-05-26",
+        "side_level_change": true,
+        "d_sum": 14,
+        "d_cont": 0,
+        "d_rename": 14,
+        "d": 14,
+        "flow": 14,
+        "new_types": "trucks, vehicles, jeeps, and trains",
+        "gone_types": "trucks, vehicles, and jeeps"
+      },
+      {
+        "side": "RU",
+        "category": "vehicles",
+        "date": "2025-06-22",
+        "side_level_change": true,
+        "d_sum": -1,
+        "d_cont": -1,
+        "d_rename": 0,
+        "d": -1,
+        "flow": 0,
+        "new_types": "",
+        "gone_types": ""
+      },
+      {
+        "side": "RU",
+        "category": "vehicles",
+        "date": "2025-09-23",
+        "side_level_change": true,
+        "d_sum": -5,
+        "d_cont": -5,
+        "d_rename": 0,
+        "d": -5,
+        "flow": 0,
+        "new_types": "",
+        "gone_types": ""
+      },
+      {
+        "side": "RU",
+        "category": "vehicles",
+        "date": "2026-05-10",
+        "side_level_change": true,
+        "d_sum": -215,
+        "d_cont": 0,
+        "d_rename": 0,
+        "d": 0,
+        "flow": 0,
+        "new_types": "trucks and similar vehicles",
+        "gone_types": "trucks, vehicles, jeeps, and trains"
+      },
+      {
+        "side": "UA",
+        "category": "afv",
+        "date": "2022-05-13",
+        "side_level_change": true,
+        "d_sum": 12,
+        "d_cont": 2,
+        "d_rename": 0,
+        "d": 2,
+        "flow": 2,
+        "new_types": "self-propelled anti-tank missile systems",
+        "gone_types": ""
+      },
+      {
+        "side": "UA",
+        "category": "afv",
+        "date": "2022-06-16",
+        "side_level_change": true,
+        "d_sum": 3,
+        "d_cont": 0,
+        "d_rename": 0,
+        "d": 0,
+        "flow": 0,
+        "new_types": "mine-resistant ambush protected",
+        "gone_types": ""
+      },
+      {
+        "side": "UA",
+        "category": "afv",
+        "date": "2023-03-27",
+        "side_level_change": true,
+        "d_sum": -1,
+        "d_cont": -1,
+        "d_rename": 0,
+        "d": -1,
+        "flow": 0,
+        "new_types": "",
+        "gone_types": ""
+      },
+      {
+        "side": "UA",
+        "category": "afv",
+        "date": "2023-04-04",
+        "side_level_change": true,
+        "d_sum": -7,
+        "d_cont": -7,
+        "d_rename": 0,
+        "d": -7,
+        "flow": 0,
+        "new_types": "",
+        "gone_types": ""
+      },
+      {
+        "side": "UA",
+        "category": "air_defense",
+        "date": "2022-02-28",
+        "side_level_change": true,
+        "d_sum": 9,
+        "d_cont": 2,
+        "d_rename": 0,
+        "d": 2,
+        "flow": 2,
+        "new_types": "man-portable air defence systems",
+        "gone_types": ""
+      },
+      {
+        "side": "UA",
+        "category": "air_defense",
+        "date": "2022-03-03",
+        "side_level_change": true,
+        "d_sum": 9,
+        "d_cont": 8,
+        "d_rename": 0,
+        "d": 8,
+        "flow": 8,
+        "new_types": "anti-aircraft guns",
+        "gone_types": ""
+      },
+      {
+        "side": "UA",
+        "category": "air_defense",
+        "date": "2022-03-13",
+        "side_level_change": true,
+        "d_sum": 1,
+        "d_cont": 0,
+        "d_rename": 0,
+        "d": 0,
+        "flow": 0,
+        "new_types": "self-propelled anti-aircraft guns",
+        "gone_types": ""
+      },
+      {
+        "side": "UA",
+        "category": "air_defense",
+        "date": "2022-04-03",
+        "side_level_change": true,
+        "d_sum": -13,
+        "d_cont": 3,
+        "d_rename": 0,
+        "d": 3,
+        "flow": 3,
+        "new_types": "",
+        "gone_types": "man-portable air defence systems"
+      },
+      {
+        "side": "UA",
+        "category": "air_defense",
+        "date": "2023-04-04",
+        "side_level_change": true,
+        "d_sum": -2,
+        "d_cont": -2,
+        "d_rename": 0,
+        "d": -2,
+        "flow": 0,
+        "new_types": "",
+        "gone_types": ""
+      },
+      {
+        "side": "UA",
+        "category": "aircraft",
+        "date": "2023-04-04",
+        "side_level_change": true,
+        "d_sum": -1,
+        "d_cont": -1,
+        "d_rename": 0,
+        "d": -1,
+        "flow": 0,
+        "new_types": "",
+        "gone_types": ""
+      },
+      {
+        "side": "UA",
+        "category": "artillery",
+        "date": "2022-02-26",
+        "side_level_change": true,
+        "d_sum": 2,
+        "d_cont": 0,
+        "d_rename": 0,
+        "d": 0,
+        "flow": 0,
+        "new_types": "towed artillery",
+        "gone_types": ""
+      },
+      {
+        "side": "UA",
+        "category": "helicopter",
+        "date": "2022-03-11",
+        "side_level_change": true,
+        "d_sum": 1,
+        "d_cont": 0,
+        "d_rename": 0,
+        "d": 0,
+        "flow": 0,
+        "new_types": "helicopters",
+        "gone_types": ""
+      },
+      {
+        "side": "UA",
+        "category": "mrl",
+        "date": "2022-03-06",
+        "side_level_change": true,
+        "d_sum": 2,
+        "d_cont": 0,
+        "d_rename": 0,
+        "d": 0,
+        "flow": 0,
+        "new_types": "multiple rocket launchers",
+        "gone_types": ""
+      },
+      {
+        "side": "UA",
+        "category": "mrl",
+        "date": "2025-06-22",
+        "side_level_change": true,
+        "d_sum": 0,
+        "d_cont": 0,
+        "d_rename": 0,
+        "d": 0,
+        "flow": 0,
+        "new_types": "rocket and missile artillery",
+        "gone_types": "multiple rocket launchers"
+      },
+      {
+        "side": "UA",
+        "category": "naval",
+        "date": "2022-03-04",
+        "side_level_change": true,
+        "d_sum": 1,
+        "d_cont": 0,
+        "d_rename": 0,
+        "d": 0,
+        "flow": 0,
+        "new_types": "naval ships",
+        "gone_types": ""
+      },
+      {
+        "side": "UA",
+        "category": "special",
+        "date": "2022-02-25",
+        "side_level_change": true,
+        "d_sum": 1,
+        "d_cont": 0,
+        "d_rename": 0,
+        "d": 0,
+        "flow": 0,
+        "new_types": "anti-tank guided missiles",
+        "gone_types": ""
+      },
+      {
+        "side": "UA",
+        "category": "special",
+        "date": "2022-03-05",
+        "side_level_change": true,
+        "d_sum": 4,
+        "d_cont": 3,
+        "d_rename": 0,
+        "d": 3,
+        "flow": 3,
+        "new_types": "engineering vehicles",
+        "gone_types": ""
+      },
+      {
+        "side": "UA",
+        "category": "special",
+        "date": "2022-04-03",
+        "side_level_change": true,
+        "d_sum": -52,
+        "d_cont": 0,
+        "d_rename": 0,
+        "d": 0,
+        "flow": 0,
+        "new_types": "radars and communications equipment",
+        "gone_types": "anti-tank guided missiles|radars"
+      },
+      {
+        "side": "UA",
+        "category": "special",
+        "date": "2022-05-13",
+        "side_level_change": true,
+        "d_sum": 2,
+        "d_cont": 0,
+        "d_rename": 0,
+        "d": 0,
+        "flow": 0,
+        "new_types": "command posts and communications stations",
+        "gone_types": ""
+      },
+      {
+        "side": "UA",
+        "category": "special",
+        "date": "2022-06-05",
+        "side_level_change": true,
+        "d_sum": 1,
+        "d_cont": 0,
+        "d_rename": 0,
+        "d": 0,
+        "flow": 0,
+        "new_types": "jammers and deception systems",
+        "gone_types": ""
+      },
+      {
+        "side": "UA",
+        "category": "special",
+        "date": "2022-08-06",
+        "side_level_change": true,
+        "d_sum": 0,
+        "d_cont": 0,
+        "d_rename": 0,
+        "d": 0,
+        "flow": 0,
+        "new_types": "engineering vehicles and equipment",
+        "gone_types": "engineering vehicles"
+      },
+      {
+        "side": "UA",
+        "category": "special",
+        "date": "2022-08-07",
+        "side_level_change": true,
+        "d_sum": 9,
+        "d_cont": -2,
+        "d_rename": 0,
+        "d": -2,
+        "flow": 0,
+        "new_types": "artillery support vehicles and equipment",
+        "gone_types": ""
+      },
+      {
+        "side": "UA",
+        "category": "special",
+        "date": "2025-09-23",
+        "side_level_change": true,
+        "d_sum": 7,
+        "d_cont": 4,
+        "d_rename": 0,
+        "d": 4,
+        "flow": 4,
+        "new_types": "artillery and missile support vehicles and equipment",
+        "gone_types": "artillery support vehicles and equipment"
+      },
+      {
+        "side": "UA",
+        "category": "tank",
+        "date": "2022-08-06",
+        "side_level_change": true,
+        "d_sum": -2,
+        "d_cont": -2,
+        "d_rename": 0,
+        "d": -2,
+        "flow": 0,
+        "new_types": "",
+        "gone_types": ""
+      },
+      {
+        "side": "UA",
+        "category": "tank",
+        "date": "2023-04-04",
+        "side_level_change": true,
+        "d_sum": -2,
+        "d_cont": -2,
+        "d_rename": 0,
+        "d": -2,
+        "flow": 0,
+        "new_types": "",
+        "gone_types": ""
+      },
+      {
+        "side": "UA",
+        "category": "uav",
+        "date": "2022-03-08",
+        "side_level_change": true,
+        "d_sum": 1,
+        "d_cont": 0,
+        "d_rename": 0,
+        "d": 0,
+        "flow": 0,
+        "new_types": "unmanned aerial vehicles",
+        "gone_types": ""
+      },
+      {
+        "side": "UA",
+        "category": "uav",
+        "date": "2022-11-15",
+        "side_level_change": true,
+        "d_sum": 0,
+        "d_cont": -17,
+        "d_rename": 0,
+        "d": -17,
+        "flow": 0,
+        "new_types": "unmanned combat aerial vehicles",
+        "gone_types": ""
+      },
+      {
+        "side": "UA",
+        "category": "uav",
+        "date": "2023-03-27",
+        "side_level_change": true,
+        "d_sum": -75,
+        "d_cont": 0,
+        "d_rename": 0,
+        "d": 0,
+        "flow": 0,
+        "new_types": "",
+        "gone_types": "unmanned aerial vehicles"
+      },
+      {
+        "side": "UA",
+        "category": "vehicles",
+        "date": "2022-08-07",
+        "side_level_change": true,
+        "d_sum": -2,
+        "d_cont": -2,
+        "d_rename": 0,
+        "d": -2,
+        "flow": 0,
+        "new_types": "",
+        "gone_types": ""
+      },
+      {
+        "side": "UA",
+        "category": "vehicles",
+        "date": "2023-04-04",
+        "side_level_change": true,
+        "d_sum": -5,
+        "d_cont": 0,
+        "d_rename": -5,
+        "d": -5,
+        "flow": 0,
+        "new_types": "trucks, vehicles, and jeeps",
+        "gone_types": "trucks, vehicles and jeeps"
+      },
+      {
+        "side": "UA",
+        "category": "vehicles",
+        "date": "2026-05-04",
+        "side_level_change": true,
+        "d_sum": -57,
+        "d_cont": -57,
+        "d_rename": 0,
+        "d": -57,
+        "flow": 0,
+        "new_types": "",
+        "gone_types": ""
+      },
+      {
+        "side": "UA",
+        "category": "vehicles",
+        "date": "2026-05-10",
+        "side_level_change": true,
+        "d_sum": 3,
+        "d_cont": 0,
+        "d_rename": 0,
+        "d": 0,
+        "flow": 0,
+        "new_types": "trucks and similar vehicles",
+        "gone_types": "trucks, vehicles, and jeeps"
+      }
+    ]
+  },
+  "duplicates": {
+    "count_groups": 28,
+    "count_extra_rows": 28,
+    "rows": [
+      {
+        "date": "2022-05-28",
+        "country": "Ukraine",
+        "name": "infantry mobility vehicles",
+        "n_rows": 2,
+        "values": [
+          100,
+          2
+        ],
+        "kept": 100
+      },
+      {
+        "date": "2022-05-29",
+        "country": "Ukraine",
+        "name": "infantry mobility vehicles",
+        "n_rows": 2,
+        "values": [
+          100,
+          2
+        ],
+        "kept": 100
+      },
+      {
+        "date": "2022-05-30",
+        "country": "Ukraine",
+        "name": "infantry mobility vehicles",
+        "n_rows": 2,
+        "values": [
+          101,
+          2
+        ],
+        "kept": 101
+      },
+      {
+        "date": "2022-05-31",
+        "country": "Ukraine",
+        "name": "infantry mobility vehicles",
+        "n_rows": 2,
+        "values": [
+          102,
+          2
+        ],
+        "kept": 102
+      },
+      {
+        "date": "2022-06-01",
+        "country": "Ukraine",
+        "name": "infantry mobility vehicles",
+        "n_rows": 2,
+        "values": [
+          101,
+          2
+        ],
+        "kept": 101
+      },
+      {
+        "date": "2022-06-02",
+        "country": "Ukraine",
+        "name": "infantry mobility vehicles",
+        "n_rows": 2,
+        "values": [
+          101,
+          2
+        ],
+        "kept": 101
+      },
+      {
+        "date": "2022-06-03",
+        "country": "Ukraine",
+        "name": "infantry mobility vehicles",
+        "n_rows": 2,
+        "values": [
+          101,
+          2
+        ],
+        "kept": 101
+      },
+      {
+        "date": "2022-06-04",
+        "country": "Ukraine",
+        "name": "infantry mobility vehicles",
+        "n_rows": 2,
+        "values": [
+          102,
+          2
+        ],
+        "kept": 102
+      },
+      {
+        "date": "2022-06-05",
+        "country": "Ukraine",
+        "name": "infantry mobility vehicles",
+        "n_rows": 2,
+        "values": [
+          103,
+          2
+        ],
+        "kept": 103
+      },
+      {
+        "date": "2022-06-06",
+        "country": "Ukraine",
+        "name": "infantry mobility vehicles",
+        "n_rows": 2,
+        "values": [
+          103,
+          2
+        ],
+        "kept": 103
+      },
+      {
+        "date": "2022-06-07",
+        "country": "Ukraine",
+        "name": "infantry mobility vehicles",
+        "n_rows": 2,
+        "values": [
+          103,
+          2
+        ],
+        "kept": 103
+      },
+      {
+        "date": "2022-06-08",
+        "country": "Ukraine",
+        "name": "infantry mobility vehicles",
+        "n_rows": 2,
+        "values": [
+          103,
+          2
+        ],
+        "kept": 103
+      },
+      {
+        "date": "2022-06-09",
+        "country": "Ukraine",
+        "name": "infantry mobility vehicles",
+        "n_rows": 2,
+        "values": [
+          104,
+          2
+        ],
+        "kept": 104
+      },
+      {
+        "date": "2022-06-10",
+        "country": "Ukraine",
+        "name": "infantry mobility vehicles",
+        "n_rows": 2,
+        "values": [
+          104,
+          2
+        ],
+        "kept": 104
+      },
+      {
+        "date": "2022-06-11",
+        "country": "Ukraine",
+        "name": "infantry mobility vehicles",
+        "n_rows": 2,
+        "values": [
+          104,
+          2
+        ],
+        "kept": 104
+      },
+      {
+        "date": "2022-06-12",
+        "country": "Ukraine",
+        "name": "infantry mobility vehicles",
+        "n_rows": 2,
+        "values": [
+          104,
+          2
+        ],
+        "kept": 104
+      },
+      {
+        "date": "2022-06-13",
+        "country": "Ukraine",
+        "name": "infantry mobility vehicles",
+        "n_rows": 2,
+        "values": [
+          104,
+          2
+        ],
+        "kept": 104
+      },
+      {
+        "date": "2022-06-14",
+        "country": "Ukraine",
+        "name": "infantry mobility vehicles",
+        "n_rows": 2,
+        "values": [
+          104,
+          2
+        ],
+        "kept": 104
+      },
+      {
+        "date": "2022-06-15",
+        "country": "Ukraine",
+        "name": "infantry mobility vehicles",
+        "n_rows": 2,
+        "values": [
+          104,
+          2
+        ],
+        "kept": 104
+      },
+      {
+        "date": "2026-01-21",
+        "country": "Ukraine",
+        "name": "self-propelled anti-tank missile systems",
+        "n_rows": 2,
+        "values": [
+          19,
+          19
+        ],
+        "kept": 19
+      },
+      {
+        "date": "2026-01-22",
+        "country": "Ukraine",
+        "name": "self-propelled anti-tank missile systems",
+        "n_rows": 2,
+        "values": [
+          19,
+          19
+        ],
+        "kept": 19
+      },
+      {
+        "date": "2026-01-23",
+        "country": "Ukraine",
+        "name": "self-propelled anti-tank missile systems",
+        "n_rows": 2,
+        "values": [
+          19,
+          19
+        ],
+        "kept": 19
+      },
+      {
+        "date": "2026-01-24",
+        "country": "Ukraine",
+        "name": "self-propelled anti-tank missile systems",
+        "n_rows": 2,
+        "values": [
+          19,
+          19
+        ],
+        "kept": 19
+      },
+      {
+        "date": "2026-01-25",
+        "country": "Ukraine",
+        "name": "self-propelled anti-tank missile systems",
+        "n_rows": 2,
+        "values": [
+          19,
+          19
+        ],
+        "kept": 19
+      },
+      {
+        "date": "2026-01-26",
+        "country": "Ukraine",
+        "name": "self-propelled anti-tank missile systems",
+        "n_rows": 2,
+        "values": [
+          19,
+          19
+        ],
+        "kept": 19
+      },
+      {
+        "date": "2026-01-27",
+        "country": "Ukraine",
+        "name": "self-propelled anti-tank missile systems",
+        "n_rows": 2,
+        "values": [
+          19,
+          19
+        ],
+        "kept": 19
+      },
+      {
+        "date": "2026-01-28",
+        "country": "Ukraine",
+        "name": "self-propelled anti-tank missile systems",
+        "n_rows": 2,
+        "values": [
+          19,
+          19
+        ],
+        "kept": 19
+      },
+      {
+        "date": "2026-01-29",
+        "country": "Ukraine",
+        "name": "self-propelled anti-tank missile systems",
+        "n_rows": 2,
+        "values": [
+          19,
+          19
+        ],
+        "kept": 19
+      }
+    ]
+  },
+  "skipped": {
+    "empty": 11,
+    "losses_prefix": 2856,
+    "losses_prefix_distinct_names": 683,
+    "known_garbage": {
+      "tured: 569)": 2
+    },
+    "mapped_null": {
+      "all types": 3468,
+      "reconnaissance unmanned aerial vehicles": 2400,
+      "unmanned ground vehicles": 1430
+    }
+  },
+  "corrections_applied": {
+    "personnel": {
+      "n_correction_deltas": 28,
+      "n_applied": 28,
+      "sum_applied": 1810.0,
+      "n_nonzero_applied": 2,
+      "not_applied_in_panel": []
+    },
+    "tank": {
+      "n_correction_deltas": 28,
+      "n_applied": 28,
+      "sum_applied": 2.0,
+      "n_nonzero_applied": 3,
+      "not_applied_in_panel": []
+    },
+    "afv": {
+      "n_correction_deltas": 28,
+      "n_applied": 28,
+      "sum_applied": 26.0,
+      "n_nonzero_applied": 7,
+      "not_applied_in_panel": []
+    },
+    "artillery": {
+      "n_correction_deltas": 28,
+      "n_applied": 28,
+      "sum_applied": 250.0,
+      "n_nonzero_applied": 8,
+      "not_applied_in_panel": []
+    },
+    "mrl": {
+      "n_correction_deltas": 28,
+      "n_applied": 28,
+      "sum_applied": 10.0,
+      "n_nonzero_applied": 7,
+      "not_applied_in_panel": []
+    },
+    "air_defense": {
+      "n_correction_deltas": 28,
+      "n_applied": 28,
+      "sum_applied": 14.0,
+      "n_nonzero_applied": 6,
+      "not_applied_in_panel": []
+    },
+    "aircraft": {
+      "n_correction_deltas": 28,
+      "n_applied": 28,
+      "sum_applied": 4.0,
+      "n_nonzero_applied": 5,
+      "not_applied_in_panel": []
+    },
+    "helicopter": {
+      "n_correction_deltas": 28,
+      "n_applied": 28,
+      "sum_applied": 2.0,
+      "n_nonzero_applied": 1,
+      "not_applied_in_panel": []
+    },
+    "uav": {
+      "n_correction_deltas": 28,
+      "n_applied": 28,
+      "sum_applied": 337.0,
+      "n_nonzero_applied": 15,
+      "not_applied_in_panel": []
+    },
+    "cruise_missile": {
+      "n_correction_deltas": 28,
+      "n_applied": 28,
+      "sum_applied": 188.0,
+      "n_nonzero_applied": 18,
+      "not_applied_in_panel": []
+    },
+    "naval": {
+      "n_correction_deltas": 56,
+      "n_applied": 56,
+      "sum_applied": 1.0,
+      "n_nonzero_applied": 1,
+      "not_applied_in_panel": []
+    },
+    "vehicles": {
+      "n_correction_deltas": 28,
+      "n_applied": 28,
+      "sum_applied": 285.0,
+      "n_nonzero_applied": 8,
+      "not_applied_in_panel": []
+    },
+    "special": {
+      "n_correction_deltas": 28,
+      "n_applied": 28,
+      "sum_applied": -95.0,
+      "n_nonzero_applied": 5,
+      "not_applied_in_panel": []
+    },
+    "ugv": {
+      "n_correction_deltas": 0,
+      "n_applied": 0,
+      "sum_applied": 0.0,
+      "n_nonzero_applied": 0,
+      "not_applied_in_panel": []
+    }
+  },
+  "level_shift": [
+    {
+      "series_id": "gs:RU:afv",
+      "last6_months": "2026-05..2026-10",
+      "prev_year_months": "2025-05..2025-10",
+      "mean_last6": 187.83333333333334,
+      "mean_prev_year": 192.66666666666666,
+      "ratio": 0.9749134948096887
+    },
+    {
+      "series_id": "gs:RU:air_defense",
+      "last6_months": "2026-05..2026-10",
+      "prev_year_months": "2025-05..2025-10",
+      "mean_last6": 62.333333333333336,
+      "mean_prev_year": 14.333333333333334,
+      "ratio": 4.348837209302325
+    },
+    {
+      "series_id": "gs:RU:aircraft",
+      "last6_months": "2026-05..2026-10",
+      "prev_year_months": "2025-05..2025-10",
+      "mean_last6": 2.8333333333333335,
+      "mean_prev_year": 9.666666666666666,
+      "ratio": 0.2931034482758621
+    },
+    {
+      "series_id": "gs:RU:artillery",
+      "last6_months": "2026-05..2026-10",
+      "prev_year_months": "2025-05..2025-10",
+      "mean_last6": 1799.1666666666667,
+      "mean_prev_year": 1155.3333333333333,
+      "ratio": 1.5572706289671092
+    },
+    {
+      "series_id": "gs:RU:cruise_missile",
+      "last6_months": "2026-05..2026-10",
+      "prev_year_months": "2025-05..2025-10",
+      "mean_last6": 93.5,
+      "mean_prev_year": 119.83333333333333,
+      "ratio": 0.7802503477051461
+    },
+    {
+      "series_id": "gs:RU:helicopter",
+      "last6_months": "2026-05..2026-10",
+      "prev_year_months": "2025-05..2025-10",
+      "mean_last6": 0.6666666666666666,
+      "mean_prev_year": 1.8333333333333333,
+      "ratio": 0.36363636363636365
+    },
+    {
+      "series_id": "gs:RU:mrl",
+      "last6_months": "2026-05..2026-10",
+      "prev_year_months": "2025-05..2025-10",
+      "mean_last6": 81.83333333333333,
+      "mean_prev_year": 25.5,
+      "ratio": 3.2091503267973853
+    },
+    {
+      "series_id": "gs:RU:naval",
+      "last6_months": "2026-05..2026-10",
+      "prev_year_months": "2025-05..2025-10",
+      "mean_last6": 0.3333333333333333,
+      "mean_prev_year": 0.0,
+      "ratio": null
+    },
+    {
+      "series_id": "gs:RU:personnel",
+      "last6_months": "2026-05..2026-10",
+      "prev_year_months": "2025-05..2025-10",
+      "mean_last6": 42980.0,
+      "mean_prev_year": 31645.0,
+      "ratio": 1.3581924474640543
+    },
+    {
+      "series_id": "gs:RU:special",
+      "last6_months": "2026-05..2026-10",
+      "prev_year_months": "2025-05..2025-10",
+      "mean_last6": 118.66666666666667,
+      "mean_prev_year": 21.0,
+      "ratio": 5.650793650793651
+    },
+    {
+      "series_id": "gs:RU:tank",
+      "last6_months": "2026-05..2026-10",
+      "prev_year_months": "2025-05..2025-10",
+      "mean_last6": 91.5,
+      "mean_prev_year": 96.5,
+      "ratio": 0.9481865284974094
+    },
+    {
+      "series_id": "gs:RU:uav",
+      "last6_months": "2026-05..2026-10",
+      "prev_year_months": "2025-05..2025-10",
+      "mean_last6": 54550.166666666664,
+      "mean_prev_year": 7006.166666666667,
+      "ratio": 7.786021837904702
+    },
+    {
+      "series_id": "gs:RU:ugv",
+      "last6_months": "2026-05..2026-10",
+      "prev_year_months": "2025-05..2025-10",
+      "mean_last6": null,
+      "mean_prev_year": null,
+      "ratio": null
+    },
+    {
+      "series_id": "gs:RU:vehicles",
+      "last6_months": "2026-05..2026-10",
+      "prev_year_months": "2025-05..2025-10",
+      "mean_last6": 12645.666666666666,
+      "mean_prev_year": 3252.1666666666665,
+      "ratio": 3.8883821042382003
+    },
+    {
+      "series_id": "oryx:RU:afv",
+      "last6_months": "2026-05..2026-10",
+      "prev_year_months": "2025-05..2025-10",
+      "mean_last6": 23.5,
+      "mean_prev_year": 111.16666666666667,
+      "ratio": 0.21139430284857572
+    },
+    {
+      "series_id": "oryx:RU:air_defense",
+      "last6_months": "2026-05..2026-10",
+      "prev_year_months": "2025-05..2025-10",
+      "mean_last6": 6.833333333333333,
+      "mean_prev_year": 6.166666666666667,
+      "ratio": 1.1081081081081081
+    },
+    {
+      "series_id": "oryx:RU:aircraft",
+      "last6_months": "2026-05..2026-10",
+      "prev_year_months": "2025-05..2025-10",
+      "mean_last6": 3.5,
+      "mean_prev_year": 4.833333333333333,
+      "ratio": 0.7241379310344828
+    },
+    {
+      "series_id": "oryx:RU:artillery",
+      "last6_months": "2026-05..2026-10",
+      "prev_year_months": "2025-05..2025-10",
+      "mean_last6": 20.666666666666668,
+      "mean_prev_year": 22.666666666666668,
+      "ratio": 0.9117647058823529
+    },
+    {
+      "series_id": "oryx:RU:helicopter",
+      "last6_months": "2026-05..2026-10",
+      "prev_year_months": "2025-05..2025-10",
+      "mean_last6": 2.1666666666666665,
+      "mean_prev_year": 1.8333333333333333,
+      "ratio": 1.1818181818181819
+    },
+    {
+      "series_id": "oryx:RU:mrl",
+      "last6_months": "2026-05..2026-10",
+      "prev_year_months": "2025-05..2025-10",
+      "mean_last6": 9.333333333333334,
+      "mean_prev_year": 7.833333333333333,
+      "ratio": 1.1914893617021278
+    },
+    {
+      "series_id": "oryx:RU:naval",
+      "last6_months": "2026-05..2026-10",
+      "prev_year_months": "2025-05..2025-10",
+      "mean_last6": 1.3333333333333333,
+      "mean_prev_year": 0.0,
+      "ratio": null
+    },
+    {
+      "series_id": "oryx:RU:special",
+      "last6_months": "2026-05..2026-10",
+      "prev_year_months": "2025-05..2025-10",
+      "mean_last6": 8.0,
+      "mean_prev_year": 11.833333333333334,
+      "ratio": 0.676056338028169
+    },
+    {
+      "series_id": "oryx:RU:tank",
+      "last6_months": "2026-05..2026-10",
+      "prev_year_months": "2025-05..2025-10",
+      "mean_last6": 11.0,
+      "mean_prev_year": 44.5,
+      "ratio": 0.24719101123595505
+    },
+    {
+      "series_id": "oryx:RU:uav",
+      "last6_months": "2026-05..2026-10",
+      "prev_year_months": "2025-05..2025-10",
+      "mean_last6": 0.8333333333333334,
+      "mean_prev_year": 0.16666666666666666,
+      "ratio": 5.000000000000001
+    },
+    {
+      "series_id": "oryx:RU:vehicles",
+      "last6_months": "2026-05..2026-10",
+      "prev_year_months": "2025-05..2025-10",
+      "mean_last6": 51.833333333333336,
+      "mean_prev_year": 58.833333333333336,
+      "ratio": 0.8810198300283286
+    },
+    {
+      "series_id": "oryx:UA:afv",
+      "last6_months": "2026-05..2026-10",
+      "prev_year_months": "2025-05..2025-10",
+      "mean_last6": 122.66666666666667,
+      "mean_prev_year": 152.16666666666666,
+      "ratio": 0.806133625410734
+    },
+    {
+      "series_id": "oryx:UA:air_defense",
+      "last6_months": "2026-05..2026-10",
+      "prev_year_months": "2025-05..2025-10",
+      "mean_last6": 0.5,
+      "mean_prev_year": 2.0,
+      "ratio": 0.25
+    },
+    {
+      "series_id": "oryx:UA:aircraft",
+      "last6_months": "2026-05..2026-10",
+      "prev_year_months": "2025-05..2025-10",
+      "mean_last6": 1.0,
+      "mean_prev_year": 0.8333333333333334,
+      "ratio": 1.2
+    },
+    {
+      "series_id": "oryx:UA:artillery",
+      "last6_months": "2026-05..2026-10",
+      "prev_year_months": "2025-05..2025-10",
+      "mean_last6": 30.333333333333332,
+      "mean_prev_year": 26.833333333333332,
+      "ratio": 1.1304347826086956
+    },
+    {
+      "series_id": "oryx:UA:helicopter",
+      "last6_months": "2026-05..2026-10",
+      "prev_year_months": "2025-05..2025-10",
+      "mean_last6": 0.5,
+      "mean_prev_year": 0.16666666666666666,
+      "ratio": 3.0
+    },
+    {
+      "series_id": "oryx:UA:mrl",
+      "last6_months": "2026-05..2026-10",
+      "prev_year_months": "2025-05..2025-10",
+      "mean_last6": 3.8333333333333335,
+      "mean_prev_year": 1.3333333333333333,
+      "ratio": 2.8750000000000004
+    },
+    {
+      "series_id": "oryx:UA:naval",
+      "last6_months": "2026-05..2026-10",
+      "prev_year_months": "2025-05..2025-10",
+      "mean_last6": 0.3333333333333333,
+      "mean_prev_year": 0.16666666666666666,
+      "ratio": 2.0
+    },
+    {
+      "series_id": "oryx:UA:special",
+      "last6_months": "2026-05..2026-10",
+      "prev_year_months": "2025-05..2025-10",
+      "mean_last6": 6.666666666666667,
+      "mean_prev_year": 9.666666666666666,
+      "ratio": 0.6896551724137931
+    },
+    {
+      "series_id": "oryx:UA:tank",
+      "last6_months": "2026-05..2026-10",
+      "prev_year_months": "2025-05..2025-10",
+      "mean_last6": 8.833333333333334,
+      "mean_prev_year": 26.166666666666668,
+      "ratio": 0.3375796178343949
+    },
+    {
+      "series_id": "oryx:UA:uav",
+      "last6_months": "2026-05..2026-10",
+      "prev_year_months": "2025-05..2025-10",
+      "mean_last6": 0.0,
+      "mean_prev_year": 0.0,
+      "ratio": null
+    },
+    {
+      "series_id": "oryx:UA:vehicles",
+      "last6_months": "2026-05..2026-10",
+      "prev_year_months": "2025-05..2025-10",
+      "mean_last6": 10.0,
+      "mean_prev_year": 20.5,
+      "ratio": 0.4878048780487805
+    }
+  ],
+  "partial_month": {
+    "month": "2026-11",
+    "rows": [
+      {
+        "series_id": "gs:RU:afv",
+        "source": "gs",
+        "side": "RU",
+        "category": "afv",
+        "month": "2026-11",
+        "flow_so_far": 303.0,
+        "days_covered": 23,
+        "last_date": "2026-11-23"
+      },
+      {
+        "series_id": "gs:RU:air_defense",
+        "source": "gs",
+        "side": "RU",
+        "category": "air_defense",
+        "month": "2026-11",
+        "flow_so_far": 37.0,
+        "days_covered": 23,
+        "last_date": "2026-11-23"
+      },
+      {
+        "series_id": "gs:RU:aircraft",
+        "source": "gs",
+        "side": "RU",
+        "category": "aircraft",
+        "month": "2026-11",
+        "flow_so_far": 0.0,
+        "days_covered": 23,
+        "last_date": "2026-11-23"
+      },
+      {
+        "series_id": "gs:RU:artillery",
+        "source": "gs",
+        "side": "RU",
+        "category": "artillery",
+        "month": "2026-11",
+        "flow_so_far": 922.0,
+        "days_covered": 23,
+        "last_date": "2026-11-23"
+      },
+      {
+        "series_id": "gs:RU:cruise_missile",
+        "source": "gs",
+        "side": "RU",
+        "category": "cruise_missile",
+        "month": "2026-11",
+        "flow_so_far": 138.0,
+        "days_covered": 23,
+        "last_date": "2026-11-23"
+      },
+      {
+        "series_id": "gs:RU:helicopter",
+        "source": "gs",
+        "side": "RU",
+        "category": "helicopter",
+        "month": "2026-11",
+        "flow_so_far": 0.0,
+        "days_covered": 23,
+        "last_date": "2026-11-23"
+      },
+      {
+        "series_id": "gs:RU:mrl",
+        "source": "gs",
+        "side": "RU",
+        "category": "mrl",
+        "month": "2026-11",
+        "flow_so_far": 48.0,
+        "days_covered": 23,
+        "last_date": "2026-11-23"
+      },
+      {
+        "series_id": "gs:RU:naval",
+        "source": "gs",
+        "side": "RU",
+        "category": "naval",
+        "month": "2026-11",
+        "flow_so_far": 0.0,
+        "days_covered": 23,
+        "last_date": "2026-11-23"
+      },
+      {
+        "series_id": "gs:RU:personnel",
+        "source": "gs",
+        "side": "RU",
+        "category": "personnel",
+        "month": "2026-11",
+        "flow_so_far": 49000.0,
+        "days_covered": 23,
+        "last_date": "2026-11-23"
+      },
+      {
+        "series_id": "gs:RU:special",
+        "source": "gs",
+        "side": "RU",
+        "category": "special",
+        "month": "2026-11",
+        "flow_so_far": 65.0,
+        "days_covered": 23,
+        "last_date": "2026-11-23"
+      },
+      {
+        "series_id": "gs:RU:tank",
+        "source": "gs",
+        "side": "RU",
+        "category": "tank",
+        "month": "2026-11",
+        "flow_so_far": 37.0,
+        "days_covered": 23,
+        "last_date": "2026-11-23"
+      },
+      {
+        "series_id": "gs:RU:uav",
+        "source": "gs",
+        "side": "RU",
+        "category": "uav",
+        "month": "2026-11",
+        "flow_so_far": 26142.0,
+        "days_covered": 23,
+        "last_date": "2026-11-23"
+      },
+      {
+        "series_id": "gs:RU:ugv",
+        "source": "gs",
+        "side": "RU",
+        "category": "ugv",
+        "month": "2026-11",
+        "flow_so_far": 164.0,
+        "days_covered": 23,
+        "last_date": "2026-11-23"
+      },
+      {
+        "series_id": "gs:RU:vehicles",
+        "source": "gs",
+        "side": "RU",
+        "category": "vehicles",
+        "month": "2026-11",
+        "flow_so_far": 9582.0,
+        "days_covered": 23,
+        "last_date": "2026-11-23"
+      },
+      {
+        "series_id": "oryx:RU:afv",
+        "source": "oryx",
+        "side": "RU",
+        "category": "afv",
+        "month": "2026-11",
+        "flow_so_far": 14.0,
+        "days_covered": 23,
+        "last_date": "2026-11-23"
+      },
+      {
+        "series_id": "oryx:RU:air_defense",
+        "source": "oryx",
+        "side": "RU",
+        "category": "air_defense",
+        "month": "2026-11",
+        "flow_so_far": 3.0,
+        "days_covered": 23,
+        "last_date": "2026-11-23"
+      },
+      {
+        "series_id": "oryx:RU:aircraft",
+        "source": "oryx",
+        "side": "RU",
+        "category": "aircraft",
+        "month": "2026-11",
+        "flow_so_far": 4.0,
+        "days_covered": 23,
+        "last_date": "2026-11-23"
+      },
+      {
+        "series_id": "oryx:RU:artillery",
+        "source": "oryx",
+        "side": "RU",
+        "category": "artillery",
+        "month": "2026-11",
+        "flow_so_far": 9.0,
+        "days_covered": 23,
+        "last_date": "2026-11-23"
+      },
+      {
+        "series_id": "oryx:RU:helicopter",
+        "source": "oryx",
+        "side": "RU",
+        "category": "helicopter",
+        "month": "2026-11",
+        "flow_so_far": 3.0,
+        "days_covered": 23,
+        "last_date": "2026-11-23"
+      },
+      {
+        "series_id": "oryx:RU:mrl",
+        "source": "oryx",
+        "side": "RU",
+        "category": "mrl",
+        "month": "2026-11",
+        "flow_so_far": 9.0,
+        "days_covered": 23,
+        "last_date": "2026-11-23"
+      },
+      {
+        "series_id": "oryx:RU:naval",
+        "source": "oryx",
+        "side": "RU",
+        "category": "naval",
+        "month": "2026-11",
+        "flow_so_far": 1.0,
+        "days_covered": 23,
+        "last_date": "2026-11-23"
+      },
+      {
+        "series_id": "oryx:RU:special",
+        "source": "oryx",
+        "side": "RU",
+        "category": "special",
+        "month": "2026-11",
+        "flow_so_far": 13.0,
+        "days_covered": 23,
+        "last_date": "2026-11-23"
+      },
+      {
+        "series_id": "oryx:RU:tank",
+        "source": "oryx",
+        "side": "RU",
+        "category": "tank",
+        "month": "2026-11",
+        "flow_so_far": 9.0,
+        "days_covered": 23,
+        "last_date": "2026-11-23"
+      },
+      {
+        "series_id": "oryx:RU:uav",
+        "source": "oryx",
+        "side": "RU",
+        "category": "uav",
+        "month": "2026-11",
+        "flow_so_far": 0.0,
+        "days_covered": 23,
+        "last_date": "2026-11-23"
+      },
+      {
+        "series_id": "oryx:RU:vehicles",
+        "source": "oryx",
+        "side": "RU",
+        "category": "vehicles",
+        "month": "2026-11",
+        "flow_so_far": 22.0,
+        "days_covered": 23,
+        "last_date": "2026-11-23"
+      },
+      {
+        "series_id": "oryx:UA:afv",
+        "source": "oryx",
+        "side": "UA",
+        "category": "afv",
+        "month": "2026-11",
+        "flow_so_far": 71.0,
+        "days_covered": 23,
+        "last_date": "2026-11-23"
+      },
+      {
+        "series_id": "oryx:UA:air_defense",
+        "source": "oryx",
+        "side": "UA",
+        "category": "air_defense",
+        "month": "2026-11",
+        "flow_so_far": 0.0,
+        "days_covered": 23,
+        "last_date": "2026-11-23"
+      },
+      {
+        "series_id": "oryx:UA:aircraft",
+        "source": "oryx",
+        "side": "UA",
+        "category": "aircraft",
+        "month": "2026-11",
+        "flow_so_far": 0.0,
+        "days_covered": 23,
+        "last_date": "2026-11-23"
+      },
+      {
+        "series_id": "oryx:UA:artillery",
+        "source": "oryx",
+        "side": "UA",
+        "category": "artillery",
+        "month": "2026-11",
+        "flow_so_far": 15.0,
+        "days_covered": 23,
+        "last_date": "2026-11-23"
+      },
+      {
+        "series_id": "oryx:UA:helicopter",
+        "source": "oryx",
+        "side": "UA",
+        "category": "helicopter",
+        "month": "2026-11",
+        "flow_so_far": 0.0,
+        "days_covered": 23,
+        "last_date": "2026-11-23"
+      },
+      {
+        "series_id": "oryx:UA:mrl",
+        "source": "oryx",
+        "side": "UA",
+        "category": "mrl",
+        "month": "2026-11",
+        "flow_so_far": 2.0,
+        "days_covered": 23,
+        "last_date": "2026-11-23"
+      },
+      {
+        "series_id": "oryx:UA:naval",
+        "source": "oryx",
+        "side": "UA",
+        "category": "naval",
+        "month": "2026-11",
+        "flow_so_far": 0.0,
+        "days_covered": 23,
+        "last_date": "2026-11-23"
+      },
+      {
+        "series_id": "oryx:UA:special",
+        "source": "oryx",
+        "side": "UA",
+        "category": "special",
+        "month": "2026-11",
+        "flow_so_far": 4.0,
+        "days_covered": 23,
+        "last_date": "2026-11-23"
+      },
+      {
+        "series_id": "oryx:UA:tank",
+        "source": "oryx",
+        "side": "UA",
+        "category": "tank",
+        "month": "2026-11",
+        "flow_so_far": 3.0,
+        "days_covered": 23,
+        "last_date": "2026-11-23"
+      },
+      {
+        "series_id": "oryx:UA:uav",
+        "source": "oryx",
+        "side": "UA",
+        "category": "uav",
+        "month": "2026-11",
+        "flow_so_far": 0.0,
+        "days_covered": 23,
+        "last_date": "2026-11-23"
+      },
+      {
+        "series_id": "oryx:UA:vehicles",
+        "source": "oryx",
+        "side": "UA",
+        "category": "vehicles",
+        "month": "2026-11",
+        "flow_so_far": 7.0,
+        "days_covered": 23,
+        "last_date": "2026-11-23"
+      }
+    ]
+  }
+}

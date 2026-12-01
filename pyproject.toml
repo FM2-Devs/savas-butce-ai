@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sbai"
+version = "0.1.0"
+description = "War-data-driven enemy spending forecast and budget optimization (Russia-Ukraine)"
+requires-python = ">=3.11"
+dependencies = [
+    "pandas",
+    "numpy",
+    "scipy",
+    "scikit-learn",
+    "matplotlib",
+    "pyyaml",
+    "statsmodels",
+    "lightgbm",
+]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+# Only our own tests are collected. data/raw holds untrusted third-party repositories:
+# never collect (= import/execute) anything from there.
+testpaths = ["tests"]
+norecursedirs = ["data", "outputs", "config", ".git", "*.egg-info", "build", "dist"]

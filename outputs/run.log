@@ -1,0 +1,215 @@
+2026-11-25 16:25:43 INFO sbai: sbai all (config: /home/claude/savas_butce_ai/config/default.yaml, root: /home/claude/savas_butce_ai)
+2026-11-25 16:25:44 INFO sbai: === all: fetch ===
+2026-11-25 16:25:44 INFO sbai: [gs_petroivaniuk] wanted commit 470f2f77a4369c0e41120977bf853d931e7b1303 (pinned)
+2026-11-25 16:25:44 INFO sbai: $ GIT_LFS_SKIP_SMUDGE=1 git -C /home/claude/savas_butce_ai/data/raw/gs_petroivaniuk config --get remote.origin.url
+2026-11-25 16:25:44 INFO sbai: $ GIT_LFS_SKIP_SMUDGE=1 git -C /home/claude/savas_butce_ai/data/raw/gs_petroivaniuk rev-parse HEAD
+2026-11-25 16:25:44 INFO sbai: $ GIT_LFS_SKIP_SMUDGE=1 git -C /home/claude/savas_butce_ai/data/raw/gs_petroivaniuk status --porcelain --untracked-files=all
+2026-11-25 16:25:44 INFO sbai: [gs_petroivaniuk] /home/claude/savas_butce_ai/data/raw/gs_petroivaniuk already at 470f2f77a4369c0e41120977bf853d931e7b1303 (clean worktree, files match the previous MANIFEST); reusing
+2026-11-25 16:25:44 INFO sbai: $ GIT_LFS_SKIP_SMUDGE=1 git -C /home/claude/savas_butce_ai/data/raw/gs_petroivaniuk rev-parse HEAD
+2026-11-25 16:25:44 INFO sbai: [gs_petroivaniuk] 3 files recorded, commit 470f2f77a4369c0e41120977bf853d931e7b1303
+2026-11-25 16:25:44 INFO sbai: $ GIT_LFS_SKIP_SMUDGE=1 git -C /home/claude/savas_butce_ai/data/raw/gs_petroivaniuk show -s --format=%cI HEAD
+2026-11-25 16:25:44 INFO sbai: [oryx_leedrake5] wanted commit 0156a54741dc097452d2a3037fe05705e3903a85 (pinned)
+2026-11-25 16:25:44 INFO sbai: $ GIT_LFS_SKIP_SMUDGE=1 git -C /home/claude/savas_butce_ai/data/raw/oryx_leedrake5 config --get remote.origin.url
+2026-11-25 16:25:44 INFO sbai: $ GIT_LFS_SKIP_SMUDGE=1 git -C /home/claude/savas_butce_ai/data/raw/oryx_leedrake5 rev-parse HEAD
+2026-11-25 16:25:44 INFO sbai: $ GIT_LFS_SKIP_SMUDGE=1 git -C /home/claude/savas_butce_ai/data/raw/oryx_leedrake5 status --porcelain --untracked-files=all
+2026-11-25 16:25:44 INFO sbai: [oryx_leedrake5] /home/claude/savas_butce_ai/data/raw/oryx_leedrake5 already at 0156a54741dc097452d2a3037fe05705e3903a85 (clean worktree, files match the previous MANIFEST); reusing
+2026-11-25 16:25:44 INFO sbai: $ GIT_LFS_SKIP_SMUDGE=1 git -C /home/claude/savas_butce_ai/data/raw/oryx_leedrake5 rev-parse HEAD
+2026-11-25 16:25:44 INFO sbai: [oryx_leedrake5] 1734 files recorded, commit 0156a54741dc097452d2a3037fe05705e3903a85
+2026-11-25 16:25:44 INFO sbai: $ GIT_LFS_SKIP_SMUDGE=1 git -C /home/claude/savas_butce_ai/data/raw/oryx_leedrake5 show -s --format=%cI HEAD
+2026-11-25 16:25:44 INFO sbai: MANIFEST unchanged (same commits, files and hashes); /home/claude/savas_butce_ai/data/raw/MANIFEST.json kept as is
+2026-11-25 16:25:44 INFO sbai: === all: fetch done in 0.3 s ===
+2026-11-25 16:25:44 INFO sbai: === all: build ===
+2026-11-25 16:25:44 INFO sbai: [gs_petroivaniuk] 3 raw files verified against MANIFEST.json (commit 470f2f77a4369c0e41120977bf853d931e7b1303)
+2026-11-25 16:25:44 INFO sbai: [oryx_leedrake5] 1734 raw files verified against MANIFEST.json (commit 0156a54741dc097452d2a3037fe05705e3903a85)
+2026-11-25 16:25:44 INFO sbai: GS russia_losses_equipment.json: 1732 records 2022-02-25..2026-11-23
+2026-11-25 16:25:44 INFO sbai: GS russia_losses_personnel.json: 1732 records 2022-02-25..2026-11-23
+2026-11-25 16:25:44 INFO sbai: GS russia_losses_equipment.json: ignored field 'day' (1732 records 2022-02-25..2026-11-23, types ['int'])
+2026-11-25 16:25:44 INFO sbai: GS russia_losses_equipment.json: ignored field 'mobile SRBM system' (36 records 2022-03-26..2022-04-30, types ['int'])
+2026-11-25 16:25:44 INFO sbai: GS russia_losses_equipment.json: ignored field 'greatest losses direction' (203 records 2022-04-25..2023-01-02, types ['str'])
+2026-11-25 16:25:44 INFO sbai: GS russia_losses_personnel.json: ignored field 'day' (1732 records 2022-02-25..2026-11-23, types ['int'])
+2026-11-25 16:25:44 INFO sbai: GS russia_losses_personnel.json: ignored field 'personnel*' (1732 records 2022-02-25..2026-11-23, types ['str'])
+2026-11-25 16:25:44 INFO sbai: GS russia_losses_personnel.json: ignored field 'POW' (62 records 2022-02-25..2022-04-27, types ['int'])
+2026-11-25 16:25:44 INFO sbai: GS russia_losses_equipment_correction.json: ignored field 'day' (28 records 2022-10-13..2025-12-31, types ['int'])
+2026-11-25 16:25:44 INFO sbai: GS corrections: 28 records, 392 non-null field deltas
+2026-11-25 16:25:44 INFO sbai: Oryx: 1734 files 2022-02-24..2026-11-23, 89854 rows (79687 kept), 28 duplicate groups, 0 gaps, 22 (side, category) pairs
+2026-11-25 16:25:44 INFO sbai: last complete month: GS 2026-10, Oryx 2026-10 -> end_month 2026-10
+2026-11-25 16:25:45 INFO sbai: Oryx: 77 taxonomy events (77 on side-level change days)
+2026-11-25 16:25:45 INFO sbai: series start override oryx:RU:uav: 2022-04 -> 2022-12 (8 months dropped)
+2026-11-25 16:25:45 INFO sbai: series start override oryx:UA:uav: 2022-04 -> 2023-04 (12 months dropped)
+2026-11-25 16:25:45 INFO sbai: clipped oryx:RU:helicopter 2025-04: raw_value -1 -> value 0
+2026-11-25 16:25:45 INFO sbai: clipped oryx:RU:mrl 2022-08: raw_value -4 -> value 0
+2026-11-25 16:25:45 INFO sbai: clipped oryx:RU:naval 2022-11: raw_value -1 -> value 0
+2026-11-25 16:25:45 INFO sbai: clipped oryx:UA:air_defense 2022-07: raw_value -1 -> value 0
+2026-11-25 16:25:45 INFO sbai: clipped oryx:UA:air_defense 2023-11: raw_value -1 -> value 0
+2026-11-25 16:25:45 INFO sbai: clipped oryx:UA:aircraft 2023-12: raw_value -1 -> value 0
+2026-11-25 16:25:45 INFO sbai: clipped oryx:UA:helicopter 2023-03: raw_value -1 -> value 0
+2026-11-25 16:25:45 INFO sbai: clipped oryx:UA:helicopter 2023-04: raw_value -1 -> value 0
+2026-11-25 16:25:45 INFO sbai: clipped oryx:UA:helicopter 2023-11: raw_value -1 -> value 0
+2026-11-25 16:25:45 INFO sbai: clipped oryx:UA:helicopter 2025-03: raw_value -1 -> value 0
+2026-11-25 16:25:45 INFO sbai: clipped oryx:UA:mrl 2023-10: raw_value -1 -> value 0
+2026-11-25 16:25:45 INFO sbai: clipped oryx:UA:mrl 2024-04: raw_value -1 -> value 0
+2026-11-25 16:25:45 INFO sbai: clipped oryx:UA:uav 2022-05: raw_value -1 -> value 0 (month dropped by a series start override)
+2026-11-25 16:25:45 INFO sbai: clipped oryx:UA:vehicles 2023-11: raw_value -1 -> value 0
+2026-11-25 16:25:45 INFO sbai: wrote /home/claude/savas_butce_ai/data/.interim.tmp-nbhlk556/gs_daily_cumulative.csv (1732 rows)
+2026-11-25 16:25:45 INFO sbai: wrote /home/claude/savas_butce_ai/data/.interim.tmp-nbhlk556/gs_monthly.csv (729 rows)
+2026-11-25 16:25:45 INFO sbai: wrote /home/claude/savas_butce_ai/data/.interim.tmp-nbhlk556/oryx_daily_flows.csv (38126 rows)
+2026-11-25 16:25:45 INFO sbai: wrote /home/claude/savas_butce_ai/data/.interim.tmp-nbhlk556/oryx_monthly.csv (1226 rows)
+2026-11-25 16:25:45 INFO sbai: wrote /home/claude/savas_butce_ai/data/.interim.tmp-nbhlk556/oryx_taxonomy_events.csv (77 rows)
+2026-11-25 16:25:45 INFO sbai: wrote /home/claude/savas_butce_ai/data/.processed.tmp-f8_dd7_8/monthly_panel.csv (1935 rows)
+2026-11-25 16:25:45 INFO sbai: wrote /home/claude/savas_butce_ai/data/.processed.tmp-f8_dd7_8/partial_month.csv (36 rows)
+2026-11-25 16:25:45 INFO sbai: wrote /home/claude/savas_butce_ai/data/.processed.tmp-f8_dd7_8/quality_report.json
+2026-11-25 16:25:45 INFO sbai: wrote /home/claude/savas_butce_ai/data/.processed.tmp-f8_dd7_8/quality_report.md
+2026-11-25 16:25:45 INFO sbai: wrote /home/claude/savas_butce_ai/data/.processed.tmp-f8_dd7_8/build_meta.json
+2026-11-25 16:25:45 INFO sbai: build outputs swapped in atomically: /home/claude/savas_butce_ai/data/interim, /home/claude/savas_butce_ai/data/processed (build_meta.json written)
+2026-11-25 16:25:45 INFO sbai: panel: 36 series (35 eligible), months 2022-03..2026-10, 1935 rows, 14 clipped months (13 in the panel), 77 taxonomy events, 2 series start overrides
+2026-11-25 16:25:45 INFO sbai: === all: build done in 0.8 s ===
+2026-11-25 16:25:45 INFO sbai: === all: backtest ===
+2026-11-25 16:25:46 INFO sbai: backtest origin 2024-02: 27 series, horizons [1, 2, 3, 4, 5]
+2026-11-25 16:25:47 INFO sbai: backtest origin 2024-03: 32 series, horizons [1, 2, 3, 4, 5]
+2026-11-25 16:25:48 INFO sbai: backtest origin 2024-04: 32 series, horizons [1, 2, 3, 4, 5]
+2026-11-25 16:25:49 INFO sbai: backtest origin 2024-05: 33 series, horizons [1, 2, 3, 4, 5]
+2026-11-25 16:25:50 INFO sbai: backtest origin 2024-06: 33 series, horizons [1, 2, 3, 4, 5]
+2026-11-25 16:25:52 INFO sbai: backtest origin 2024-07: 33 series, horizons [1, 2, 3, 4, 5]
+2026-11-25 16:25:53 INFO sbai: backtest origin 2024-08: 33 series, horizons [1, 2, 3, 4, 5]
+2026-11-25 16:25:54 INFO sbai: backtest origin 2024-09: 33 series, horizons [1, 2, 3, 4, 5]
+2026-11-25 16:25:55 INFO sbai: backtest origin 2024-10: 33 series, horizons [1, 2, 3, 4, 5]
+2026-11-25 16:25:56 INFO sbai: backtest origin 2024-11: 34 series, horizons [1, 2, 3, 4, 5]
+2026-11-25 16:25:57 INFO sbai: backtest origin 2024-12: 34 series, horizons [1, 2, 3, 4, 5]
+2026-11-25 16:25:58 INFO sbai: backtest origin 2025-01: 34 series, horizons [1, 2, 3, 4, 5]
+2026-11-25 16:25:59 INFO sbai: backtest origin 2025-02: 34 series, horizons [1, 2, 3, 4, 5]
+2026-11-25 16:26:00 INFO sbai: backtest origin 2025-03: 35 series, horizons [1, 2, 3, 4, 5]
+2026-11-25 16:26:01 INFO sbai: backtest origin 2025-04: 35 series, horizons [1, 2, 3, 4, 5]
+2026-11-25 16:26:02 INFO sbai: backtest origin 2025-05: 35 series, horizons [1, 2, 3, 4, 5]
+2026-11-25 16:26:03 INFO sbai: backtest origin 2025-06: 35 series, horizons [1, 2, 3, 4, 5]
+2026-11-25 16:26:05 INFO sbai: backtest origin 2025-07: 35 series, horizons [1, 2, 3, 4, 5]
+2026-11-25 16:26:06 INFO sbai: backtest origin 2025-08: 35 series, horizons [1, 2, 3, 4, 5]
+2026-11-25 16:26:07 INFO sbai: backtest origin 2025-09: 35 series, horizons [1, 2, 3, 4, 5]
+2026-11-25 16:26:09 INFO sbai: backtest origin 2025-10: 35 series, horizons [1, 2, 3, 4, 5]
+2026-11-25 16:26:10 INFO sbai: backtest origin 2025-11: 35 series, horizons [1, 2, 3, 4, 5]
+2026-11-25 16:26:11 INFO sbai: backtest origin 2025-12: 35 series, horizons [1, 2, 3, 4, 5]
+2026-11-25 16:26:12 INFO sbai: backtest origin 2026-01: 35 series, horizons [1, 2, 3, 4, 5]
+2026-11-25 16:26:14 INFO sbai: backtest origin 2026-02: 35 series, horizons [1, 2, 3, 4, 5]
+2026-11-25 16:26:15 INFO sbai: backtest origin 2026-03: 35 series, horizons [1, 2, 3, 4, 5]
+2026-11-25 16:26:17 INFO sbai: backtest origin 2026-04: 35 series, horizons [1, 2, 3, 4, 5]
+2026-11-25 16:26:18 INFO sbai: backtest origin 2026-05: 35 series, horizons [1, 2, 3, 4, 5]
+2026-11-25 16:26:19 INFO sbai: backtest origin 2026-06: 35 series, horizons [1, 2, 3, 4]
+2026-11-25 16:26:20 INFO sbai: backtest origin 2026-07: 35 series, horizons [1, 2, 3]
+2026-11-25 16:26:20 INFO sbai: backtest origin 2026-08: 35 series, horizons [1, 2]
+2026-11-25 16:26:21 INFO sbai: backtest origin 2026-09: 35 series, horizons [1]
+2026-11-25 16:26:21 INFO sbai: wrote /home/claude/savas_butce_ai/outputs/backtest_predictions.csv (30600 rows)
+2026-11-25 16:26:21 INFO sbai: wrote /home/claude/savas_butce_ai/outputs/backtest_metrics.csv (2100 rows)
+2026-11-25 16:26:21 INFO sbai: wrote /home/claude/savas_butce_ai/outputs/backtest_metrics_group.csv (180 rows)
+2026-11-25 16:26:21 INFO sbai: wrote /home/claude/savas_butce_ai/outputs/model_selection.csv (175 rows)
+2026-11-25 16:26:21 INFO sbai: wrote /home/claude/savas_butce_ai/outputs/backtest_intervals.csv (1750 rows)
+2026-11-25 16:26:21 INFO sbai: wrote /home/claude/savas_butce_ai/outputs/backtest_meta.json
+2026-11-25 16:26:21 INFO sbai: backtest: origins 2024-02..2026-09 (32), S = 2025-10 (selection: target <= S; test: origin >= S; excluded: origin < S < target), rows per window {'excluded': 2100, 'selection': 18000, 'test': 10500}, 30600 prediction rows, 150 LightGBM fits, runtime 36.6 s
+2026-11-25 16:26:21 INFO sbai: ETS fallbacks: 0 of 5100 backtest points {}
+2026-11-25 16:26:21 INFO sbai: selected-model frequency (series x h): {'naive': 36, 'ets': 56, 'ma3': 15, 'lgbm': 43, 'ens': 20, 'snaive12': 5}
+2026-11-25 16:26:21 INFO sbai: online test intervals by basis: {'own': 1734, 'group': 16}; production basis: {'own': 175}
+2026-11-25 16:26:21 INFO sbai: test MASE gs_RU    h=1: selected 1.647 | naive 1.633 | ma3 2.127 | skill 0.015 | coverage 0.705
+2026-11-25 16:26:21 INFO sbai: test MASE gs_RU    h=2: selected 2.919 | naive 2.692 | ma3 3.298 | skill -0.023 | coverage 0.657
+2026-11-25 16:26:21 INFO sbai: test MASE gs_RU    h=3: selected 4.332 | naive 4.165 | ma3 4.734 | skill -0.000 | coverage 0.577
+2026-11-25 16:26:21 INFO sbai: test MASE gs_RU    h=4: selected 5.154 | naive 5.762 | ma3 6.325 | skill 0.051 | coverage 0.521
+2026-11-25 16:26:21 INFO sbai: test MASE gs_RU    h=5: selected 6.586 | naive 7.482 | ma3 8.038 | skill 0.054 | coverage 0.519
+2026-11-25 16:26:21 INFO sbai: test MASE oryx_RU  h=1: selected 0.640 | naive 0.758 | ma3 0.663 | skill 0.146 | coverage 0.644
+2026-11-25 16:26:21 INFO sbai: test MASE oryx_RU  h=2: selected 0.633 | naive 0.791 | ma3 0.698 | skill 0.160 | coverage 0.694
+2026-11-25 16:26:21 INFO sbai: test MASE oryx_RU  h=3: selected 0.694 | naive 0.814 | ma3 0.717 | skill 0.109 | coverage 0.636
+2026-11-25 16:26:21 INFO sbai: test MASE oryx_RU  h=4: selected 0.713 | naive 0.833 | ma3 0.728 | skill 0.107 | coverage 0.646
+2026-11-25 16:26:21 INFO sbai: test MASE oryx_RU  h=5: selected 0.744 | naive 0.879 | ma3 0.775 | skill 0.113 | coverage 0.511
+2026-11-25 16:26:21 INFO sbai: test MASE oryx_UA  h=1: selected 0.532 | naive 0.630 | ma3 0.552 | skill 0.116 | coverage 0.750
+2026-11-25 16:26:21 INFO sbai: test MASE oryx_UA  h=2: selected 0.583 | naive 0.661 | ma3 0.593 | skill 0.079 | coverage 0.777
+2026-11-25 16:26:21 INFO sbai: test MASE oryx_UA  h=3: selected 0.580 | naive 0.687 | ma3 0.578 | skill 0.108 | coverage 0.682
+2026-11-25 16:26:21 INFO sbai: test MASE oryx_UA  h=4: selected 0.626 | naive 0.714 | ma3 0.619 | skill 0.100 | coverage 0.677
+2026-11-25 16:26:21 INFO sbai: test MASE oryx_UA  h=5: selected 0.662 | naive 0.680 | ma3 0.626 | skill 0.043 | coverage 0.636
+2026-11-25 16:26:21 INFO sbai: test interval coverage h=1: 0.700 over 420 points
+2026-11-25 16:26:21 INFO sbai: test interval coverage h=2: 0.706 over 385 points
+2026-11-25 16:26:21 INFO sbai: test interval coverage h=3: 0.629 over 350 points
+2026-11-25 16:26:21 INFO sbai: test interval coverage h=4: 0.610 over 315 points
+2026-11-25 16:26:21 INFO sbai: test interval coverage h=5: 0.554 over 280 points
+2026-11-25 16:26:21 INFO sbai: === all: backtest done in 36.6 s ===
+2026-11-25 16:26:21 INFO sbai: === all: forecast ===
+2026-11-25 16:26:23 INFO sbai: wrote /home/claude/savas_butce_ai/outputs/forecasts_monthly.csv (180 rows)
+2026-11-25 16:26:23 INFO sbai: wrote /home/claude/savas_butce_ai/outputs/forecasts_windows.csv (108 rows)
+2026-11-25 16:26:23 INFO sbai: wrote /home/claude/savas_butce_ai/outputs/forecast_meta.json
+2026-11-25 16:26:23 INFO sbai: forecast: origin 2026-10, 36 series (35 eligible), horizons [1, 2, 3, 4, 5]; ETS fallbacks at the final origin: 0
+2026-11-25 16:26:23 INFO sbai: final selected-model frequency: {'naive': 36, 'ets': 56, 'ma3': 15, 'lgbm': 43, 'ens': 20, 'snaive12': 5}
+2026-11-25 16:26:23 INFO sbai: === all: forecast done in 1.6 s ===
+2026-11-25 16:26:23 INFO sbai: === all: plan ===
+2026-11-25 16:26:24 INFO sbai: wrote /home/claude/savas_butce_ai/outputs/enemy_spending_forecast.csv (81 rows)
+2026-11-25 16:26:24 INFO sbai: wrote /home/claude/savas_butce_ai/outputs/own_loss_forecast.csv (36 rows)
+2026-11-25 16:26:24 INFO sbai: wrote /home/claude/savas_butce_ai/outputs/backtest_value.csv (135 rows)
+2026-11-25 16:26:24 INFO sbai: wrote /home/claude/savas_butce_ai/outputs/backtest_value_summary.csv (10 rows)
+2026-11-25 16:26:24 INFO sbai: enemy value gs W=1: P50 9522.6 USD m [P10 7957.7, P90 15761.9]
+2026-11-25 16:26:24 INFO sbai: enemy value gs W=3: P50 28843.6 USD m [P10 21599.3, P90 50570.9]
+2026-11-25 16:26:24 INFO sbai: enemy value gs W=5: P50 54310.4 USD m [P10 39474.3, P90 103217.9]
+2026-11-25 16:26:24 INFO sbai: enemy value oryx W=1: P50 176.0 USD m [P10 58.7, P90 466.6]
+2026-11-25 16:26:24 INFO sbai: enemy value oryx W=3: P50 528.1 USD m [P10 156.3, P90 1421.5]
+2026-11-25 16:26:24 INFO sbai: enemy value oryx W=5: P50 917.8 USD m [P10 267.6, P90 2476.3]
+2026-11-25 16:26:24 INFO sbai: backtest value MAPE (test) h=1: selected 0.121, naive 0.123 (12 points)
+2026-11-25 16:26:24 INFO sbai: backtest value MAPE (test) h=2: selected 0.235, naive 0.203 (11 points)
+2026-11-25 16:26:24 INFO sbai: backtest value MAPE (test) h=3: selected 0.319, naive 0.288 (10 points)
+2026-11-25 16:26:24 INFO sbai: backtest value MAPE (test) h=4: selected 0.286, naive 0.342 (9 points)
+2026-11-25 16:26:24 INFO sbai: backtest value MAPE (test) h=5: selected 0.327, naive 0.396 (8 points)
+2026-11-25 16:26:24 INFO sbai: wrote /home/claude/savas_butce_ai/outputs/budget_need.csv (54 rows)
+2026-11-25 16:26:24 INFO sbai: wrote /home/claude/savas_butce_ai/outputs/planner_context.json
+2026-11-25 16:26:24 INFO sbai: wrote /home/claude/savas_butce_ai/outputs/plan_meta.json
+2026-11-25 16:26:24 INFO sbai: kappa = 0.442632 (auto)
+2026-11-25 16:26:24 INFO sbai: need W=3 p50: total 13082.9 USD m (replacement 315.8, threat 12767.1)
+2026-11-25 16:26:24 INFO sbai: === all: plan done in 0.7 s ===
+2026-11-25 16:26:24 INFO sbai: === all: optimize (examples) ===
+2026-11-25 16:26:24 INFO sbai: wrote /home/claude/savas_butce_ai/outputs/allocation_W1_p50_B3446.csv (9 rows)
+2026-11-25 16:26:24 INFO sbai: wrote /home/claude/savas_butce_ai/outputs/allocations_summary.csv (1 rows)
+2026-11-25 16:26:24 INFO sbai: optimize W=1 p50 B=3446.4: allocated 3446.4 of need 4308.0, shortfall 861.6, status optimal, phi 1.0000, shadow 3.0528
+2026-11-25 16:26:24 INFO sbai: wrote /home/claude/savas_butce_ai/outputs/allocation_W1_p50_B4308.csv (9 rows)
+2026-11-25 16:26:24 INFO sbai: wrote /home/claude/savas_butce_ai/outputs/allocations_summary.csv (2 rows)
+2026-11-25 16:26:24 INFO sbai: optimize W=1 p50 B=4308.0: allocated 4308.0 of need 4308.0, shortfall 0.0, status optimal, phi 1.0000, shadow 0.0193
+2026-11-25 16:26:24 INFO sbai: wrote /home/claude/savas_butce_ai/outputs/allocation_W1_p90_B5728.csv (9 rows)
+2026-11-25 16:26:24 INFO sbai: wrote /home/claude/savas_butce_ai/outputs/allocations_summary.csv (3 rows)
+2026-11-25 16:26:24 INFO sbai: optimize W=1 p90 B=5727.8: allocated 5727.8 of need 7159.7, shortfall 1431.9, status optimal, phi 1.0000, shadow 3.3666
+2026-11-25 16:26:24 INFO sbai: wrote /home/claude/savas_butce_ai/outputs/allocation_W1_p90_B7160.csv (9 rows)
+2026-11-25 16:26:24 INFO sbai: wrote /home/claude/savas_butce_ai/outputs/allocations_summary.csv (4 rows)
+2026-11-25 16:26:24 INFO sbai: optimize W=1 p90 B=7159.7: allocated 7159.7 of need 7159.7, shortfall 0.0, status optimal, phi 1.0000, shadow 0.0201
+2026-11-25 16:26:24 INFO sbai: wrote /home/claude/savas_butce_ai/outputs/allocation_W3_p50_B10466.csv (9 rows)
+2026-11-25 16:26:24 INFO sbai: wrote /home/claude/savas_butce_ai/outputs/allocations_summary.csv (5 rows)
+2026-11-25 16:26:24 INFO sbai: optimize W=3 p50 B=10466.3: allocated 10466.3 of need 13082.9, shortfall 2616.6, status optimal, phi 1.0000, shadow 3.0513
+2026-11-25 16:26:24 INFO sbai: wrote /home/claude/savas_butce_ai/outputs/allocation_W3_p50_B13083.csv (9 rows)
+2026-11-25 16:26:24 INFO sbai: wrote /home/claude/savas_butce_ai/outputs/allocations_summary.csv (6 rows)
+2026-11-25 16:26:24 INFO sbai: optimize W=3 p50 B=13082.9: allocated 13082.9 of need 13082.9, shortfall 0.0, status optimal, phi 1.0000, shadow 0.0192
+2026-11-25 16:26:24 INFO sbai: wrote /home/claude/savas_butce_ai/outputs/allocation_W3_p90_B18391.csv (9 rows)
+2026-11-25 16:26:24 INFO sbai: wrote /home/claude/savas_butce_ai/outputs/allocations_summary.csv (7 rows)
+2026-11-25 16:26:24 INFO sbai: optimize W=3 p90 B=18390.7: allocated 18390.7 of need 22988.4, shortfall 4597.7, status optimal, phi 1.0000, shadow 3.3082
+2026-11-25 16:26:24 INFO sbai: wrote /home/claude/savas_butce_ai/outputs/allocation_W3_p90_B22988.csv (9 rows)
+2026-11-25 16:26:24 INFO sbai: wrote /home/claude/savas_butce_ai/outputs/allocations_summary.csv (8 rows)
+2026-11-25 16:26:24 INFO sbai: optimize W=3 p90 B=22988.4: allocated 22988.4 of need 22988.4, shortfall 0.0, status optimal, phi 1.0000, shadow 0.0198
+2026-11-25 16:26:24 INFO sbai: wrote /home/claude/savas_butce_ai/outputs/allocation_W5_p50_B19639.csv (9 rows)
+2026-11-25 16:26:24 INFO sbai: wrote /home/claude/savas_butce_ai/outputs/allocations_summary.csv (9 rows)
+2026-11-25 16:26:24 INFO sbai: optimize W=5 p50 B=19638.9: allocated 19638.9 of need 24548.6, shortfall 4909.7, status optimal, phi 1.0000, shadow 3.1491
+2026-11-25 16:26:24 INFO sbai: wrote /home/claude/savas_butce_ai/outputs/allocation_W5_p50_B24549.csv (9 rows)
+2026-11-25 16:26:24 INFO sbai: wrote /home/claude/savas_butce_ai/outputs/allocations_summary.csv (10 rows)
+2026-11-25 16:26:24 INFO sbai: optimize W=5 p50 B=24548.6: allocated 24548.6 of need 24548.6, shortfall 0.0, status optimal, phi 1.0000, shadow 0.0198
+2026-11-25 16:26:24 INFO sbai: wrote /home/claude/savas_butce_ai/outputs/allocation_W5_p90_B37339.csv (9 rows)
+2026-11-25 16:26:24 INFO sbai: wrote /home/claude/savas_butce_ai/outputs/allocations_summary.csv (11 rows)
+2026-11-25 16:26:24 INFO sbai: optimize W=5 p90 B=37338.7: allocated 37338.7 of need 46673.4, shortfall 9334.7, status optimal, phi 1.0000, shadow 3.3765
+2026-11-25 16:26:24 INFO sbai: wrote /home/claude/savas_butce_ai/outputs/allocation_W5_p90_B46673.csv (9 rows)
+2026-11-25 16:26:24 INFO sbai: wrote /home/claude/savas_butce_ai/outputs/allocations_summary.csv (12 rows)
+2026-11-25 16:26:24 INFO sbai: optimize W=5 p90 B=46673.4: allocated 46673.4 of need 46673.4, shortfall 0.0, status optimal, phi 1.0000, shadow 0.0206
+2026-11-25 16:26:24 INFO sbai: wrote /home/claude/savas_butce_ai/outputs/optimize_meta.json
+2026-11-25 16:26:24 INFO sbai: === all: optimize (examples) done in 0.1 s ===
+2026-11-25 16:26:24 INFO sbai: === all: optimize (sweep) ===
+2026-11-25 16:26:24 INFO sbai: wrote /home/claude/savas_butce_ai/outputs/budget_sweep.csv (66 rows)
+2026-11-25 16:26:24 INFO sbai: wrote /home/claude/savas_butce_ai/outputs/optimize_meta.json
+2026-11-25 16:26:24 INFO sbai: === all: optimize (sweep) done in 0.2 s ===
+2026-11-25 16:26:24 INFO sbai: === all: report ===
+2026-11-25 16:26:25 INFO sbai: wrote /home/claude/savas_butce_ai/outputs/figures/fig1_dusman_deger.png
+2026-11-25 16:26:25 INFO sbai: wrote /home/claude/savas_butce_ai/outputs/figures/fig2_yelpaze_top4.png
+2026-11-25 16:26:25 INFO sbai: wrote /home/claude/savas_butce_ai/outputs/figures/fig3_ihtiyac.png
+2026-11-25 16:26:25 INFO sbai: wrote /home/claude/savas_butce_ai/outputs/figures/fig4_dagilim_W3_p50.png
+2026-11-25 16:26:25 INFO sbai: wrote /home/claude/savas_butce_ai/outputs/figures/fig5_tarama_acik.png
+2026-11-25 16:26:25 INFO sbai: wrote /home/claude/savas_butce_ai/outputs/figures/fig6_tarama_karsilama.png
+2026-11-25 16:26:25 INFO sbai: wrote /home/claude/savas_butce_ai/outputs/report.html
+2026-11-25 16:26:25 INFO sbai: wrote /home/claude/savas_butce_ai/outputs/report.md
+2026-11-25 16:26:25 INFO sbai: wrote /home/claude/savas_butce_ai/outputs/run_summary.json
+2026-11-25 16:26:25 INFO sbai: wrote /home/claude/savas_butce_ai/outputs/report_meta.json
+2026-11-25 16:26:25 INFO sbai: === all: report done in 1.0 s ===
+2026-11-25 16:26:25 INFO sbai: all finished in 41.2 s
+2026-11-25 16:26:25 INFO sbai: sbai all finished OK

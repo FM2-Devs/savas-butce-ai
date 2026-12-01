@@ -1,0 +1,22 @@
+{
+  "step": "plan",
+  "created_at_utc": "2026-11-25T13:26:24Z",
+  "inputs": {
+    "config/default.yaml": "6df76e01ac9c06dac86f95ebdf82b6d448aa860d2b7879b509e2d7bbb32b7cbd",
+    "config/reference/mappings.yaml": "0ebb14647238b9a544ddcb9983974e981f8d2de68a0e0644a811ce2df1a85c48",
+    "config/reference/official_budgets.csv": "765e5816900aea4285aa20ff83c2a78c624297a4520f34f054572f11146aa8fe",
+    "config/reference/unit_costs.csv": "b03f73aa89d53a8009b269ec62949ffbb6985083a5cd3d7fc8295872d1aa4250",
+    "data/processed/monthly_panel.csv": "b94d58f131f188188cc624beaf918c0ec0ba9ac4b2c70781319df0114786ed8f",
+    "outputs/backtest_predictions.csv": "6c5b3fa76873acdc094a54f67fe59f4a2454f9e2a7799d362946f4340ad3f608",
+    "outputs/forecasts_windows.csv": "a6bc484e88f002a8cb31ed02253a2173ee1b27b9c7e78a353f8c9560950aafd4",
+    "outputs/model_selection.csv": "ac67d8d64487370dd8334110992f0658cc86e9535c2a2da504d8f906f22ad03a"
+  },
+  "outputs": {
+    "outputs/backtest_value.csv": "773332cea8fd2314ec1dd944ce0a55398ef409d9da5450f2d05a6c02c5a13c32",
+    "outputs/backtest_value_summary.csv": "92b7d73f2631792c38bd8a57f96a78fc2a2a859217e43fa19689a7adeea8e722",
+    "outputs/budget_need.csv": "3fcb4536a6bd1f02adf64a9242f7e149ceb453e8611ca42d57076b5196af3704",
+    "outputs/enemy_spending_forecast.csv": "36be38beee2a6207af682008ac2b10416b996e301980d74f44aded1b7aa83365",
+    "outputs/own_loss_forecast.csv": "fb2ba78a30528520c0e45cb237f0c3705bfef7b102690369b5f58e00766c848e",
+    "outputs/planner_context.json": "bbd4b14ad740b8e1c3f2c3d166a0722d3bf00ba7c2c515da69b06aab365be3ca"
+  }
+}

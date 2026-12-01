@@ -1,0 +1,278 @@
+{
+  "generated_at_utc": "2026-11-25T13:26:25Z",
+  "end_month": "2026-10",
+  "forecast_months": [
+    "2026-11",
+    "2026-12",
+    "2027-01",
+    "2027-02",
+    "2027-03"
+  ],
+  "n_series": 36,
+  "n_eligible": 35,
+  "test_window": {
+    "S": "2025-10",
+    "definition": "selection: target_month <= S; test: origin >= S; excluded: origin < S < target_month (SPEC 18.1)",
+    "test_points_per_series_by_h": {
+      "1": [
+        12,
+        12
+      ],
+      "2": [
+        11,
+        11
+      ],
+      "3": [
+        10,
+        10
+      ],
+      "4": [
+        9,
+        9
+      ],
+      "5": [
+        8,
+        8
+      ]
+    }
+  },
+  "test_mase_by_h": [
+    {
+      "h": 1,
+      "selected": 0.9797671303733424,
+      "naive": 1.0426706132987695,
+      "ma3": 1.171780898680188
+    },
+    {
+      "h": 2,
+      "selected": 1.4662328619006089,
+      "naive": 1.4562413889193095,
+      "ma3": 1.6309369621538132
+    },
+    {
+      "h": 3,
+      "selected": 2.009418375583927,
+      "naive": 2.018668408395866,
+      "ma3": 2.165335653486061
+    },
+    {
+      "h": 4,
+      "selected": 2.33498677768442,
+      "naive": 2.62639091345681,
+      "ma3": 2.7727116069407556
+    },
+    {
+      "h": 5,
+      "selected": 2.8880000637680796,
+      "naive": 3.269117356852898,
+      "ma3": 3.426096157782627
+    }
+  ],
+  "test_coverage_by_h": [
+    {
+      "h": 1,
+      "coverage": 0.7,
+      "n_points": 420
+    },
+    {
+      "h": 2,
+      "coverage": 0.7064935064935065,
+      "n_points": 385
+    },
+    {
+      "h": 3,
+      "coverage": 0.6285714285714286,
+      "n_points": 350
+    },
+    {
+      "h": 4,
+      "coverage": 0.6095238095238096,
+      "n_points": 315
+    },
+    {
+      "h": 5,
+      "coverage": 0.5535714285714286,
+      "n_points": 280
+    }
+  ],
+  "test_upper_p90_coverage_by_h": [
+    {
+      "h": 1,
+      "coverage": 0.8357142857142857
+    },
+    {
+      "h": 2,
+      "coverage": 0.8467532467532467
+    },
+    {
+      "h": 3,
+      "coverage": 0.76
+    },
+    {
+      "h": 4,
+      "coverage": 0.7428571428571429
+    },
+    {
+      "h": 5,
+      "coverage": 0.6964285714285714
+    }
+  ],
+  "backtest_value_mape_test": [
+    {
+      "h": 1,
+      "selected": 0.1211979655219863,
+      "naive": 0.1226047668497409
+    },
+    {
+      "h": 2,
+      "selected": 0.2350432221567193,
+      "naive": 0.2034620502679119
+    },
+    {
+      "h": 3,
+      "selected": 0.3188169718039487,
+      "naive": 0.2879879631071439
+    },
+    {
+      "h": 4,
+      "selected": 0.286332712005651,
+      "naive": 0.3418259728044597
+    },
+    {
+      "h": 5,
+      "selected": 0.327386049573375,
+      "naive": 0.3963791183632529
+    }
+  ],
+  "enemy_total_value_p50_usd_m": {
+    "gs": {
+      "1": 9522.59892275568,
+      "3": 28843.55740034632,
+      "5": 54310.398771083564
+    },
+    "oryx": {
+      "1": 175.99721792232535,
+      "3": 528.0815566186832,
+      "5": 917.8143636566164
+    }
+  },
+  "own_need_usd_m": [
+    {
+      "window": 1,
+      "scenario": "p50",
+      "replacement": 92.9666834802002,
+      "threat": 4215.0029968618555,
+      "need": 4307.969680342057
+    },
+    {
+      "window": 1,
+      "scenario": "p90",
+      "replacement": 182.99409110238432,
+      "threat": 6976.7060764761745,
+      "need": 7159.70016757856
+    },
+    {
+      "window": 3,
+      "scenario": "p50",
+      "replacement": 315.8110588951665,
+      "threat": 12767.069354574343,
+      "need": 13082.88041346951
+    },
+    {
+      "window": 3,
+      "scenario": "p90",
+      "replacement": 604.1750903188619,
+      "threat": 22384.260612140868,
+      "need": 22988.435702459727
+    },
+    {
+      "window": 5,
+      "scenario": "p50",
+      "replacement": 509.1149059238124,
+      "threat": 24039.497561305932,
+      "need": 24548.612467229745
+    },
+    {
+      "window": 5,
+      "scenario": "p90",
+      "replacement": 985.8427089124199,
+      "threat": 45687.516250729605,
+      "need": 46673.35895964202
+    }
+  ],
+  "kappa": 0.4426315789473684,
+  "example_allocation": {
+    "window": 3,
+    "scenario": "p50",
+    "fraction": 0.8,
+    "budget_usd_m": 10466.304330775609,
+    "status": "optimal",
+    "phi": 1,
+    "shadow_value_per_usd_m": 3.051277862423223,
+    "total_shortfall_usd_m": 2616.5760826939,
+    "categories": [
+      {
+        "category_id": "personnel",
+        "need_usd_m": 1727.2017052725218,
+        "allocation_usd_m": 1554.4815347452698,
+        "coverage": 0.9
+      },
+      {
+        "category_id": "armor",
+        "need_usd_m": 411.2206151022026,
+        "allocation_usd_m": 164.48824604088105,
+        "coverage": 0.4
+      },
+      {
+        "category_id": "fires",
+        "need_usd_m": 2819.7674038584883,
+        "allocation_usd_m": 1973.8371827009416,
+        "coverage": 0.7000000000000001
+      },
+      {
+        "category_id": "air_defense",
+        "need_usd_m": 3292.818093015436,
+        "allocation_usd_m": 2581.059787577702,
+        "coverage": 0.783845239751482
+      },
+      {
+        "category_id": "uas_ew",
+        "need_usd_m": 4519.377082444942,
+        "allocation_usd_m": 4067.439374200448,
+        "coverage": 0.8999999999999999
+      },
+      {
+        "category_id": "aviation",
+        "need_usd_m": 296.059947277491,
+        "allocation_usd_m": 118.4239789109964,
+        "coverage": 0.3999999999999999
+      },
+      {
+        "category_id": "logistics",
+        "need_usd_m": 6.429673817379801,
+        "allocation_usd_m": 2.5718695269519207,
+        "coverage": 0.4
+      },
+      {
+        "category_id": "naval",
+        "need_usd_m": 10.005892681048737,
+        "allocation_usd_m": 4.002357072419494,
+        "coverage": 0.3999999999999999
+      },
+      {
+        "category_id": "special",
+        "need_usd_m": 0.0,
+        "allocation_usd_m": 0.0,
+        "coverage": null
+      }
+    ]
+  },
+  "figures": [
+    "fig1_dusman_deger.png",
+    "fig2_yelpaze_top4.png",
+    "fig3_ihtiyac.png",
+    "fig4_dagilim_W3_p50.png",
+    "fig5_tarama_acik.png",
+    "fig6_tarama_karsilama.png"
+  ]
+}

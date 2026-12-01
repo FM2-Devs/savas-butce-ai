@@ -1,0 +1,171 @@
+# Category mappings (curated by the orchestrator from inspection of the real raw data).
+# Do NOT edit without orchestrator approval. Every mapping below is a documented modelling choice.
+
+# ---------------------------------------------------------------------------
+# 1) General Staff of the Armed Forces of Ukraine (GS) daily cumulative claims of RU losses
+#    raw JSON fields -> canonical categories. A canonical category may be built from
+#    several fields (sum). 'fallback' is used only on dates where 'primary' is absent.
+# ---------------------------------------------------------------------------
+gs_fields:
+  personnel:      {file: russia_losses_personnel.json, primary: [personnel]}
+  tank:           {file: russia_losses_equipment.json, primary: [tank]}
+  afv:            {file: russia_losses_equipment.json, primary: [APC]}
+  artillery:      {file: russia_losses_equipment.json, primary: [field artillery]}
+  mrl:            {file: russia_losses_equipment.json, primary: [MRL]}
+  air_defense:    {file: russia_losses_equipment.json, primary: [anti-aircraft warfare]}
+  aircraft:       {file: russia_losses_equipment.json, primary: [aircraft]}
+  helicopter:     {file: russia_losses_equipment.json, primary: [helicopter]}
+  uav:            {file: russia_losses_equipment.json, primary: [drone]}
+  cruise_missile: {file: russia_losses_equipment.json, primary: [cruise missiles]}
+  naval:          {file: russia_losses_equipment.json, primary: [naval ship], add_if_present: [submarines]}
+  vehicles:       {file: russia_losses_equipment.json, primary: [vehicles and fuel tanks], fallback: [military auto, fuel tank]}
+  special:        {file: russia_losses_equipment.json, primary: [special equipment]}
+  ugv:            {file: russia_losses_equipment.json, primary: [ground robotic systems]}
+
+# rev. 4 — GS record fields deliberately NOT used. Any other field that is neither mapped above (primary/fallback/
+# add_if_present) nor listed here nor 'date' must make the build raise (new fields must be reviewed, not dropped).
+gs_ignored_fields:
+  - day
+  - "personnel*"
+  - POW
+  - greatest losses direction
+  - mobile SRBM system
+
+# Correction file field names -> canonical (corrections are subtracted from monthly flows)
+gs_correction_fields:
+  personnel: personnel
+  tank: tank
+  APC: afv
+  field artillery: artillery
+  MRL: mrl
+  anti-aircraft warfare: air_defense
+  aircraft: aircraft
+  helicopter: helicopter
+  drone: uav
+  cruise missiles: cruise_missile
+  naval ship: naval
+  submarines: naval
+  vehicles and fuel tanks: vehicles
+  special equipment: special
+
+# ---------------------------------------------------------------------------
+# 2) Oryx (via leedrake5/russia-ukraine data/byType daily snapshots), both sides.
+#    Keys are NORMALISED names: lowercase, all whitespace runs collapsed to one space, stripped.
+#    Value null = deliberately excluded. Rows whose normalised name starts with "losses"
+#    are summary rows and are excluded. Empty names are excluded.
+# ---------------------------------------------------------------------------
+oryx_types:
+  "tanks": tank
+  "armoured fighting vehicles": afv
+  "infantry fighting vehicles": afv
+  "armoured personnel carriers": afv
+  "mine-resistant ambush protected": afv
+  "infantry mobility vehicles": afv
+  "self-propelled anti-tank missile systems": afv
+  "towed artillery": artillery
+  "self-propelled artillery": artillery
+  "artillery": artillery
+  "heavy mortars": artillery
+  "mortars": artillery
+  "multiple rocket launchers": mrl
+  "rocket and missile artillery": mrl
+  "surface-to-air missile systems": air_defense
+  "self-propelled anti-aircraft guns": air_defense
+  "anti-aircraft guns": air_defense
+  "man-portable air defence systems": air_defense
+  "aircraft": aircraft
+  "helicopters": helicopter
+  "unmanned aerial vehicles": uav
+  "unmanned combat aerial vehicles": uav
+  "naval ships": naval
+  "naval ships and submarines": naval
+  "trucks, vehicles and jeeps": vehicles
+  "trucks, vehicles, and jeeps": vehicles
+  "trucks, vehicles, jeeps, and trains": vehicles
+  "trucks and similar vehicles": vehicles
+  "logistics trains": vehicles
+  "engineering vehicles": special
+  "engineering vehicles and equipment": special
+  "command posts and communications stations": special
+  "communications station": special
+  "communications stations": special
+  "communications vehicles": special
+  "radars": special
+  "radars and communications equipment": special
+  "jammers and deception systems": special
+  "artillery support vehicles and equipment": special
+  "artillery and missile support vehicles and equipment": special
+  "anti-tank guided missiles": special
+  # Excluded: Oryx stopped listing these on 2026-05-03; keeping them would break the series.
+  "reconnaissance unmanned aerial vehicles": null
+  "unmanned ground vehicles": null
+  # Aggregate row
+  "all types": null
+
+# rev. 4 — verified PURE renames (same scope; old name -> new name). On the day the old name disappears and the new
+# one appears for the same side, the new list continues the old one: contribution = total_new(t) - total_old(t-1).
+# Scope-changing renames are deliberately NOT listed (e.g. "communications stations" -> "command posts and
+# communications stations" (+41 backlog), "artillery support ..." -> "artillery and missile support ..." (+24),
+# "trucks, vehicles, jeeps, and trains" -> "trucks and similar vehicles" (-215)).
+oryx_renames:
+  "communications vehicles": "communications station"
+  "communications station": "communications stations"
+  "engineering vehicles": "engineering vehicles and equipment"
+  "trucks, vehicles and jeeps": "trucks, vehicles, and jeeps"
+  "trucks, vehicles, and jeeps": "trucks, vehicles, jeeps, and trains"
+  "naval ships": "naval ships and submarines"
+  "multiple rocket launchers": "rocket and missile artillery"
+
+# Known garbled names produced by the upstream scraper (exclude silently, but count them in the quality report)
+oryx_known_garbage:
+  - "tured: 569)"
+
+oryx_country_to_side:
+  Russia: RU
+  Ukraine: UA
+
+# ---------------------------------------------------------------------------
+# 3) Own-side budget categories (the planner/optimizer work on these)
+# ---------------------------------------------------------------------------
+own_budget_categories:
+  - {id: personnel,   name_tr: "Personel ve kuvvet üretimi"}
+  - {id: armor,       name_tr: "Zırhlı/mekanize ve tanksavar"}
+  - {id: fires,       name_tr: "Topçu ve roket ateş desteği"}
+  - {id: air_defense, name_tr: "Hava ve füze savunması"}
+  - {id: uas_ew,      name_tr: "İHA, karşı-İHA ve elektronik harp"}
+  - {id: aviation,    name_tr: "Hava araçları"}
+  - {id: logistics,   name_tr: "Lojistik ve araçlar"}
+  - {id: naval,       name_tr: "Deniz kuvvetleri"}
+  - {id: special,     name_tr: "Özel teçhizat (mühendislik, radar, K2)"}
+
+# Own losses (Oryx canonical, own side) -> own budget category  (replacement need)
+replacement_map:
+  tank: armor
+  afv: armor
+  artillery: fires
+  mrl: fires
+  air_defense: air_defense
+  aircraft: aviation
+  helicopter: aviation
+  uav: uas_ew
+  naval: naval
+  vehicles: logistics
+  special: special
+
+# Enemy canonical category -> {own budget category: share}; shares in each row sum to 1.
+# POLICY ASSUMPTION (doctrine-level, configurable): which own capability area answers which enemy activity.
+threat_map:
+  personnel:      {personnel: 1.0}
+  tank:           {armor: 1.0}
+  afv:            {armor: 1.0}
+  artillery:      {fires: 1.0}
+  mrl:            {fires: 1.0}
+  air_defense:    {aviation: 0.5, uas_ew: 0.5}
+  aircraft:       {air_defense: 1.0}
+  helicopter:     {air_defense: 1.0}
+  cruise_missile: {air_defense: 1.0}
+  uav:            {air_defense: 0.5, uas_ew: 0.5}
+  naval:          {naval: 1.0}
+  vehicles:       {uas_ew: 0.5, fires: 0.5}   # rev. 4b: enemy vehicle activity is countered by drone/EW and fire interdiction, not by our logistics (own logistics need comes from replacement)
+  special:        {special: 1.0}
+  ugv:            {uas_ew: 1.0}

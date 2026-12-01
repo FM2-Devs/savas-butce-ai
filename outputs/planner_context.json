@@ -1,0 +1,213 @@
+{
+  "note": "Plausibility context only; not used by the planner or optimizer.",
+  "origin": "2026-10",
+  "target_months": [
+    "2026-11",
+    "2026-12",
+    "2027-01",
+    "2027-02",
+    "2027-03"
+  ],
+  "kappa": {
+    "kappa": 0.4426315789473684,
+    "mode": "auto",
+    "year": "2025",
+    "ukr_sipri_milex_bn_usd": 84.1,
+    "rus_sipri_milex_bn_usd": 190.0,
+    "source": "SIPRI press release, 27 April 2026",
+    "url": "https://www.sipri.org/media/press-release/2026/global-military-spending-surges-2025"
+  },
+  "fx": {
+    "rub_per_usd": 84.411,
+    "period": "2026-09-28",
+    "status": "derived",
+    "source": "Reuters via Meduza / Kyiv Post: 17.1 trillion RUB = USD 202.58 billion",
+    "url": "https://www.kyivpost.com/post/85620",
+    "notes": "Derived as 17100 / 202.58"
+  },
+  "enemy_official_budget": {
+    "country": "RUS",
+    "measure": "national_defence",
+    "enemy_source": "gs",
+    "per_month": [
+      {
+        "target_month": "2026-11",
+        "year": "2026",
+        "annual_bn_rub": 12121.0,
+        "status": "budget_law",
+        "source": "SIPRI Insights on Peace and Security 2026/01 (J. Cooper), Tables 6-7",
+        "url": "https://www.sipri.org/sites/default/files/2026-03/2026_01_russias_military_budget_for_2026.pdf",
+        "monthly_usd_m": 11966.252423657264
+      },
+      {
+        "target_month": "2026-12",
+        "year": "2026",
+        "annual_bn_rub": 12121.0,
+        "status": "budget_law",
+        "source": "SIPRI Insights on Peace and Security 2026/01 (J. Cooper), Tables 6-7",
+        "url": "https://www.sipri.org/sites/default/files/2026-03/2026_01_russias_military_budget_for_2026.pdf",
+        "monthly_usd_m": 11966.252423657264
+      },
+      {
+        "target_month": "2027-01",
+        "year": "2027",
+        "annual_bn_rub": 17100.0,
+        "status": "draft_2027_29_budget",
+        "source": "Meduza citing Reuters: Russia plans record defense spending of 17 trillion rubles in 2027",
+        "url": "https://meduza.io/en/news/2026/09/28/reuters-russia-plans-record-defense-spending-of-17-trillion-rubles-in-2027-27-more-than-previously-budgeted",
+        "monthly_usd_m": 16881.68603618012
+      },
+      {
+        "target_month": "2027-02",
+        "year": "2027",
+        "annual_bn_rub": 17100.0,
+        "status": "draft_2027_29_budget",
+        "source": "Meduza citing Reuters: Russia plans record defense spending of 17 trillion rubles in 2027",
+        "url": "https://meduza.io/en/news/2026/09/28/reuters-russia-plans-record-defense-spending-of-17-trillion-rubles-in-2027-27-more-than-previously-budgeted",
+        "monthly_usd_m": 16881.68603618012
+      },
+      {
+        "target_month": "2027-03",
+        "year": "2027",
+        "annual_bn_rub": 17100.0,
+        "status": "draft_2027_29_budget",
+        "source": "Meduza citing Reuters: Russia plans record defense spending of 17 trillion rubles in 2027",
+        "url": "https://meduza.io/en/news/2026/09/28/reuters-russia-plans-record-defense-spending-of-17-trillion-rubles-in-2027-27-more-than-previously-budgeted",
+        "monthly_usd_m": 16881.68603618012
+      }
+    ],
+    "per_window": [
+      {
+        "window": 1,
+        "months": [
+          "2026-11"
+        ],
+        "official_budget_usd_m": 11966.252423657264,
+        "forecast_enemy_value_p50_usd_m": 9522.59892275568,
+        "ratio_forecast_to_official": 0.7957879029803445,
+        "statuses": [
+          "budget_law"
+        ]
+      },
+      {
+        "window": 3,
+        "months": [
+          "2026-11",
+          "2026-12",
+          "2027-01"
+        ],
+        "official_budget_usd_m": 40814.19088349465,
+        "forecast_enemy_value_p50_usd_m": 28843.55740034632,
+        "ratio_forecast_to_official": 0.7067041334393013,
+        "statuses": [
+          "budget_law",
+          "draft_2027_29_budget"
+        ]
+      },
+      {
+        "window": 5,
+        "months": [
+          "2026-11",
+          "2026-12",
+          "2027-01",
+          "2027-02",
+          "2027-03"
+        ],
+        "official_budget_usd_m": 74577.5629558549,
+        "forecast_enemy_value_p50_usd_m": 54310.398771083564,
+        "ratio_forecast_to_official": 0.7282404602471633,
+        "statuses": [
+          "budget_law",
+          "draft_2027_29_budget"
+        ]
+      }
+    ]
+  },
+  "own_official_budget": {
+    "country": "UKR",
+    "measure": "defence_security_usd",
+    "year": "2026",
+    "annual_bn_usd": 97.6,
+    "status": "amended_budget",
+    "source": "Kyiv Post: Ukraine Approves Record Defense Budget Increase",
+    "url": "https://www.kyivpost.com/amp/post/77928",
+    "monthly_usd_m": 8133.333333333333,
+    "proxy_note": "2026 budget used as proxy for 2027 months (flagged)",
+    "per_month": [
+      {
+        "target_month": "2026-11",
+        "year_used": "2026",
+        "proxy": false,
+        "monthly_usd_m": 8133.333333333333
+      },
+      {
+        "target_month": "2026-12",
+        "year_used": "2026",
+        "proxy": false,
+        "monthly_usd_m": 8133.333333333333
+      },
+      {
+        "target_month": "2027-01",
+        "year_used": "2026",
+        "proxy": true,
+        "monthly_usd_m": 8133.333333333333
+      },
+      {
+        "target_month": "2027-02",
+        "year_used": "2026",
+        "proxy": true,
+        "monthly_usd_m": 8133.333333333333
+      },
+      {
+        "target_month": "2027-03",
+        "year_used": "2026",
+        "proxy": true,
+        "monthly_usd_m": 8133.333333333333
+      }
+    ],
+    "per_window": [
+      {
+        "window": 1,
+        "months": [
+          "2026-11"
+        ],
+        "official_budget_usd_m": 8133.333333333333,
+        "need_p50_usd_m": 4307.969680342056,
+        "ratio_need_p50_to_official": 0.5296684033207446,
+        "months_using_2026_proxy": []
+      },
+      {
+        "window": 3,
+        "months": [
+          "2026-11",
+          "2026-12",
+          "2027-01"
+        ],
+        "official_budget_usd_m": 24400.0,
+        "need_p50_usd_m": 13082.88041346951,
+        "ratio_need_p50_to_official": 0.5361836235028488,
+        "months_using_2026_proxy": [
+          "2027-01"
+        ]
+      },
+      {
+        "window": 5,
+        "months": [
+          "2026-11",
+          "2026-12",
+          "2027-01",
+          "2027-02",
+          "2027-03"
+        ],
+        "official_budget_usd_m": 40666.666666666664,
+        "need_p50_usd_m": 24548.612467229745,
+        "ratio_need_p50_to_official": 0.603654404931879,
+        "months_using_2026_proxy": [
+          "2027-01",
+          "2027-02",
+          "2027-03"
+        ]
+      }
+    ]
+  }
+}

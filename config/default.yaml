@@ -1,0 +1,98 @@
+# sbai default configuration. Paths are relative to the project root.
+project:
+  name: "Savaş Verisiyle Düşman Harcama Tahmini ve Bütçe Optimizasyonu"
+  war: "Rusya–Ukrayna (2022– )"
+  enemy_side: RU
+  own_side: UA
+  period: month            # one forecast period = one calendar month
+
+paths:
+  raw: data/raw
+  interim: data/interim
+  processed: data/processed
+  outputs: outputs
+  figures: outputs/figures
+  reference: config/reference
+  mappings: config/reference/mappings.yaml
+  unit_costs: config/reference/unit_costs.csv
+  minfin_totals: config/reference/minfin_cost_totals.csv
+  official_budgets: config/reference/official_budgets.csv
+
+sources:
+  gs:
+    id: gs_petroivaniuk
+    description: "General Staff of the Armed Forces of Ukraine daily cumulative claims of Russian losses, structured by P. Ivaniuk"
+    repo_url: https://github.com/PetroIvaniuk/2022-ukraine-russia-war-dataset
+    pinned_commit: 470f2f77a4369c0e41120977bf853d931e7b1303
+    files:
+      - data/russia_losses_equipment.json
+      - data/russia_losses_personnel.json
+      - data/russia_losses_equipment_correction.json
+    license_note: "MIT (see LICENSE in repo)"
+  oryx:
+    id: oryx_leedrake5
+    description: "Daily snapshots of Oryx visually confirmed equipment losses by type, both sides (scraped by leedrake5)"
+    repo_url: https://github.com/leedrake5/russia-ukraine
+    pinned_commit: 0156a54741dc097452d2a3037fe05705e3903a85
+    sparse_path: /data/byType/
+    min_expected_files: 1700
+
+panel:
+  start_month: "2022-03"     # first full month of the full-scale war
+  end_month: auto            # = last complete month common to all sources
+  month_end_tolerance_days: 3
+  series_start_overrides:    # rev. 2 — consistent Oryx UAV definition (combat UAVs only, after the list split)
+    "oryx:RU:uav": "2022-12"
+    "oryx:UA:uav": "2023-04"
+
+forecast:
+  horizons: [1, 2, 3, 4, 5]
+  report_windows: [1, 3, 5]
+  min_history_months: 24
+  candidates: [naive, ma3, snaive12, ets, lgbm, ens]
+  tie_break_order: [naive, ma3, snaive12, ets, lgbm, ens]   # simpler first
+  min_selection_points: 6
+  test_window_months: 12
+  interval_quantiles: [0.1, 0.9]
+  min_residuals_for_series_interval: 8
+  conformal_window: 24      # rev. 3: most recent residuals (target <= origin) used for intervals
+  lgbm:
+    objective: quantile
+    alpha: 0.5
+    n_estimators: 400
+    learning_rate: 0.03
+    num_leaves: 15
+    min_child_samples: 20
+    subsample: 0.8
+    subsample_freq: 1
+    colsample_bytree: 0.8
+    reg_lambda: 1.0
+    random_state: 42
+    n_jobs: 2
+    deterministic: true
+    force_row_wise: true
+    verbose: -1
+
+costing:
+  sensitivity_multipliers: [0.5, 1.5]   # low / high unit-cost scenario around the central value
+
+planner:
+  enemy_source: gs        # gs (claims, wider coverage) | oryx (visually confirmed, lower bound)
+  own_source: oryx
+  kappa: auto             # auto = UKR sipri_milex 2025 / RUS sipri_milex 2025 from official_budgets.csv; or a number
+  kappa_year: 2025
+  scenarios: [p50, p90]
+
+optimizer:
+  band_widths: [0.1, 0.2, 0.3, 0.4]     # shortfall bands as fractions of need (sum = 1)
+  band_penalties: [1, 2, 4, 8]          # increasing => convex shortfall penalty
+  beta: 0.5                             # weight of threat share in criticality
+  floors: {personnel: 0.9}              # minimum coverage fraction per own category
+  cap_multiplier: 1.25                  # allocation cap = cap_multiplier * need
+  surplus_epsilon: 0.01
+  example_budget_fractions: [0.8, 1.0]  # used by `all` when no --budget-usd-m is given
+  sweep_fractions: [0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.1, 1.2, 1.3, 1.4, 1.5]
+
+report:
+  language: tr
+  title: "Savaş Verisiyle Düşman Harcama Tahmini ve Bütçe Optimizasyonu — Rusya–Ukrayna"
