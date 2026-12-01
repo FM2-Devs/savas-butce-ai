@@ -17,6 +17,10 @@
 Düşman = RU, kendi taraf = UA (yalnızca yapılandırma etiketleridir). Bir tahmin dönemi bir takvim ayıdır; para birimi her
 yerde milyon USD'dir (`usd_m`).
 
+**Veri akışı diyagramı:** [`docs/uml.html`](docs/uml.html) — kaynak sitelerden dosyalara, modellere ve çıktılara kadar
+her adımı, örnek tablolarla ve dosya bağlantılarıyla gösterir. GitHub HTML'i önizlemediği için dosyayı indirip
+tarayıcıda açın (Ctrl + tekerlek ile yakınlaştırılır).
+
 **Sentetik veri yoktur.** Eğitim, değerlendirme, maliyetlendirme ve raporlamada kullanılan her sayı ya iki ham
 kaynaktan ya da `config/reference/` altındaki küratörlü referans dosyalarından gelir. Hiçbir değer üretilmez, simüle
 edilmez, enterpolasyonla veya atamayla doldurulmaz; eksik değerler eksik (NaN) kalır.

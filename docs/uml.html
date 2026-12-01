@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Savaş Verilerinden Savunma Bütçesi — Veri Akışı</title>
+<style>
+  :root{
+    --bg:#FBF7EE; --ink:#1F2937; --mute:#5B6573; --card:#FFFFFF; --line:#D9D2C3; --wire:#B3AB9A;
+    --src:#2F6FDE; --file:#C99700; --out:#4C9A52; --model:#7B5EA7; --hi:#D8463B;
+    color-scheme: light;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;overflow:hidden;
+       font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif}
+  header{flex:none;padding:16px 28px 10px;display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 24px}
+  h1{margin:0;font-size:22px;letter-spacing:-.01em}
+  .sub{color:var(--mute);font-size:13px;max-width:980px}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--mute);margin-left:auto;align-items:center}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+  .legend s{display:inline-block;width:22px;height:0;border-top:2px solid var(--wire);margin-right:5px;vertical-align:3px}
+  .legend s.m{border-top:2px dashed var(--model)} .legend s.h{border-top:2px dotted var(--wire)}
+  .legend button{font:inherit;font-size:12px;border:1px solid var(--line);background:#fff;border-radius:6px;padding:3px 9px;cursor:pointer;color:var(--ink)}
+  .note{flex:none;margin:0 28px 10px;padding:7px 12px;border-radius:8px;background:#FFF4CC;border:1px solid #EBD58A;font-size:12.5px;color:#6B5300;max-width:1180px}
+  .scroller{flex:1;min-height:0;overflow:auto;position:relative;cursor:grab;
+            border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--bg)}
+  .scroller.drag{cursor:grabbing;user-select:none}
+  .stage{position:relative;padding:18px 28px}
+  .stage .board{position:absolute;left:28px;top:18px}
+  .zoom{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:8px;background:#fff;overflow:hidden}
+  .zoom button{font:inherit;font-size:13px;border:0;background:transparent;padding:4px 10px;cursor:pointer;color:var(--ink)}
+  .zoom button:hover{background:#F3EFE5}
+  .zoom #zpct{min-width:52px;text-align:center;font-variant-numeric:tabular-nums;border-left:1px solid var(--line);border-right:1px solid var(--line)}
+  .hint{font-size:11.5px;color:var(--mute)}
+  .scroller{touch-action:pan-x pan-y}
+  @media (max-width:700px){
+    header{padding:10px 14px 8px} h1{font-size:17px} .sub,.hint,.legend>span:not(.zoom){display:none}
+    .legend{margin-left:0} .note{margin:0 14px 8px;font-size:11.5px} footer{font-size:11px;padding:6px 14px}
+  }
+  .board{display:grid;grid-template-columns:repeat(7,276px);column-gap:110px;row-gap:34px;
+         grid-template-rows:auto repeat(5,minmax(112px,auto));width:max-content;transform-origin:0 0}
+  svg.wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+  svg.wires path{fill:none;stroke:var(--wire);stroke-width:1.6;transition:stroke .15s,stroke-width .15s,opacity .15s}
+  svg.wires path.model{stroke:var(--model);stroke-dasharray:6 4}
+  svg.wires path.manual{stroke-dasharray:2 4}
+  svg.wires path.on{stroke:var(--hi);stroke-width:2.4}
+  svg.wires path.off{opacity:.15}
+  .elab{position:absolute;z-index:2;transform:translate(-50%,-50%);white-space:pre;text-align:center;font-size:10.5px;line-height:1.25;
+        padding:2px 7px;border-radius:9px;background:var(--bg);border:1px solid var(--line);color:var(--mute);
+        font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;text-decoration:none;transition:opacity .15s}
+  a.elab{color:var(--ink)} a.elab:hover{border-color:var(--ink)}
+  a.elab::before{content:"⚙ ";color:var(--mute)}
+  .elab.model{border-color:#CDBFE4;color:var(--model);background:#F7F3FC}
+  .elab.manual{font-family:inherit;font-style:italic}
+  .elab.on{border-color:var(--hi);color:var(--hi)} .elab.off{opacity:.2}
+  .colh{grid-row:1;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);
+        padding-bottom:6px;border-bottom:2px solid currentColor}
+  .colh b{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;color:#fff;font-size:11px;margin-right:7px}
+  .colh.src{color:var(--src)} .colh.file{color:var(--file)} .colh.out{color:var(--out)} .colh.model{color:var(--model)}
+  .colh.src b{background:var(--src)} .colh.file b{background:var(--file)} .colh.out b{background:var(--out)} .colh.model b{background:var(--model)}
+  .card{position:relative;z-index:1;align-self:center;background:var(--card);border:1px solid var(--line);border-radius:10px;
+        padding:10px 12px 11px;border-left:4px solid var(--out);box-shadow:0 1px 2px rgba(0,0,0,.04);
+        transition:box-shadow .15s,opacity .15s}
+  .card.src{border-left-color:var(--src)} .card.file{border-left-color:var(--file)}
+  .card.model{border-left-color:var(--model);background:#FDFBFF}
+  .card:hover{box-shadow:0 4px 14px rgba(31,41,55,.12)}
+  .card.dim{opacity:.35}
+  .ttl{display:flex;align-items:center;gap:6px;font-weight:650;font-size:14px;color:var(--ink);text-decoration:none}
+  a.ttl .fn{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;overflow-wrap:anywhere}
+  a.ttl:hover .fn,a.ttl:hover .mn{text-decoration:underline}
+  .mn{color:var(--model);font-size:15px}
+  .go{margin-left:auto;color:var(--mute);font-size:12px}
+  .ico{font-size:14px}
+  .desc{color:var(--mute);font-size:12.5px;margin:3px 0 6px}
+  .meta{font-size:11px;color:var(--mute);margin-top:6px}
+  .lnk{display:block;font-size:12.5px;color:var(--src);text-decoration:none;padding:2px 0}
+  .lnk:hover{text-decoration:underline}
+  .why{margin-top:7px;padding-top:6px;border-top:1px dashed var(--line);font-size:11.5px;color:var(--mute);line-height:1.4}
+  .why b{color:var(--src);font-weight:650}
+  .why.file b{color:#A07800} .why.out b{color:var(--out)} .why.model b{color:var(--model)}
+  .code{margin-top:7px;padding-top:6px;border-top:1px dashed var(--line);font-size:11px;color:var(--mute);line-height:1.6}
+  .code a{color:var(--ink);text-decoration:none;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+          background:#F3EFE5;border-radius:4px;padding:0 4px}
+  .code a:hover{text-decoration:underline}
+  table.mini{width:100%;border-collapse:collapse;font-size:11px;font-variant-numeric:tabular-nums}
+  table.mini th{font-weight:600;color:var(--mute);text-align:left;border-bottom:1px solid var(--line);padding:2px 3px;white-space:nowrap}
+  table.mini td{padding:2px 3px;border-bottom:1px solid #F0ECE2;white-space:nowrap}
+  table.mini td:not(:first-child),table.mini th:not(:first-child){text-align:right}
+  table.mini tr.more td{color:#B9B1A0;text-align:center;border:0;padding:0;line-height:1}
+  .mhead{display:flex;gap:10px;align-items:center;margin:8px 0 6px}
+  .pic{width:84px;height:58px;flex:none}
+  .mtxt{font-size:12px;color:var(--mute)}
+  .mtxt b{color:var(--ink)}
+  .feat{font-size:11.5px;color:var(--mute);margin:2px 0 8px}
+  .feat b{color:var(--ink)}
+  .params{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+  .pr{background:#F4EFFA;border-radius:7px;padding:5px 4px 4px;text-align:center}
+  .pr b{display:block;font-size:13px;color:var(--model);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .pr span{display:block;font-size:10px;color:var(--mute);line-height:1.2}
+  .note2{font-size:11px;color:var(--mute);margin-top:7px}
+  .sel{margin-top:9px;padding-top:7px;border-top:1px dashed var(--line)}
+  .selh{font-size:11px;color:var(--mute);margin-bottom:4px}
+  .bar{display:grid;grid-template-columns:70px 1fr 22px;align-items:center;gap:6px;font-size:11px;margin:2px 0}
+  .bar i{display:block;height:8px;border-radius:4px;background:#D9D2C3}
+  .bar em{font-style:normal;color:var(--mute);text-align:right;font-variant-numeric:tabular-nums}
+  .bar.me span{color:var(--model);font-weight:650} .bar.me i{background:var(--model)}
+  footer{flex:none;padding:8px 28px 10px;color:var(--mute);font-size:12.5px}
+  footer a{color:var(--ink)}
+  footer code{background:#F3EFE5;padding:1px 5px;border-radius:4px}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Savaş Verilerinden Savunma Bütçesi — veri akışı</h1>
+    <div class="sub">Soldan sağa: veriyi nereden aldık → hangi dosyaya dönüştü → hangi model eğitildi → ne üretti. Okların üstündeki ⚙ etiketi o adımı yapan Python dosyasıdır. Tablolar gerçek dosyalardan alınmış örnek satırlardır. Bir kutuya dokununca zinciri vurgulanır; dosya adına basınca dosya açılır.</div>
+  </div>
+  <div class="legend">
+    <span><i style="background:var(--src)"></i>kaynak site</span>
+    <span><i style="background:var(--file)"></i>alınan dosya</span>
+    <span><i style="background:var(--model)"></i>model</span>
+    <span><i style="background:var(--out)"></i>üretilen tablo</span>
+    <span><s></s>veri</span>
+    <span><s class="m"></s>eğitim / çözüm</span>
+    <span><s class="h"></s>elle</span>
+    <span class="zoom"><button id="zout" type="button" title="Uzaklaştır">−</button><button id="zpct" type="button" title="%100 boyut">100%</button><button id="zin" type="button" title="Yakınlaştır">+</button><button id="zfit" type="button" title="Tamamını ekrana sığdır">Sığdır</button></span>
+    <span class="hint">Ctrl + tekerlek: yakınlaştır · sürükle: kaydır</span>
+  </div>
+</header>
+
+<div class="scroller" id="scroller"><div class="stage" id="stage">
+  <div class="board" id="board">
+    <svg class="wires" id="wires" aria-hidden="true"></svg>
+    <div class="colh src" style="grid-column:1"><b>1</b>Kaynak site</div><div class="colh file" style="grid-column:2"><b>2</b>Alınan dosya</div><div class="colh out" style="grid-column:3"><b>3</b>Aylık panel</div><div class="colh model" style="grid-column:4"><b>4</b>Model → kayıp tahmini</div><div class="colh out" style="grid-column:5"><b>5</b>Düşmanın kaybı ($)</div><div class="colh out" style="grid-column:6"><b>6</b>Bizim ihtiyacımız</div><div class="colh model" style="grid-column:7"><b>7</b>Model → bütçe dağıtımı</div>
+    <div class="card src" id="s_gs" style="grid-column:1;grid-row:2 / span 1"><div class="ttl"><span class="ico">🌐</span>Ukrayna Genelkurmayı</div><div class="desc">Günlük resmî kayıp iddiaları (tank, asker, İHA…)</div><a class="lnk" href="https://mod.gov.ua/news/bojovi-vtrati-voroga-na-22-listopada-2026-roku" target="_blank" rel="noopener">↗ Günlük kayıp bülteni · 22.11.2026</a><a class="lnk" href="https://github.com/PetroIvaniuk/2022-ukraine-russia-war-dataset/tree/470f2f77a4369c0e41120977bf853d931e7b1303/data" target="_blank" rel="noopener">↗ Derlenmiş veri (GitHub)</a><div class="why src"><b>Neden bu kaynak?</b> 2022&#x27;den beri Rusya&#x27;nın tüm kalemlerdeki kaybını her gün, kesintisiz yayınlayan tek kaynak. Savaşan tarafın iddiası olduğu için tek başına kullanmıyoruz; Oryx ile karşılaştırıyoruz.</div></div><div class="card src" id="s_oryx" style="grid-column:1;grid-row:3 / span 1"><div class="ttl"><span class="ico">🌐</span>Oryx</div><div class="desc">Fotoğrafla kanıtlanmış ekipman kayıpları</div><a class="lnk" href="https://www.oryxspioenkop.com/2022/02/attack-on-europe-documenting-equipment.html" target="_blank" rel="noopener">↗ Rusya kayıp listesi</a><a class="lnk" href="https://www.oryxspioenkop.com/2022/02/attack-on-europe-documenting-ukrainian.html" target="_blank" rel="noopener">↗ Ukrayna kayıp listesi</a><a class="lnk" href="https://github.com/leedrake5/russia-ukraine/tree/0156a54741dc097452d2a3037fe05705e3903a85/data/byType" target="_blank" rel="noopener">↗ Günlük kopyalar (GitHub)</a><div class="why src"><b>Neden bu kaynak?</b> Her kayıt bir fotoğrafa ya da videoya bağlı; isteyen tek tek kontrol edebilir. Görülmeyen kayıp sayılmadığı için gerçek sayının alt sınırı, iki tarafı da aynı yöntemle sayıyor.</div></div><div class="card src" id="s_minfin" style="grid-column:1;grid-row:4 / span 1"><div class="ttl"><span class="ico">🌐</span>Minfin · Forbes Ukraine</div><div class="desc">Kayıpların dolar değeri → birim fiyat</div><a class="lnk" href="https://index.minfin.com.ua/en/russian-invading/casualties/cost/" target="_blank" rel="noopener">↗ Kayıpların dolar tablosu</a><div class="why src"><b>Neden bu kaynak?</b> Kayıpların dolar karşılığını kalem kalem veren, yöntemi açıklanmış tek açık tablo. Yine de bir tahmin olduğu için fiyatları ayrıca %50 düşük ve %50 yüksek senaryoyla da hesaplıyoruz.</div></div><div class="card src" id="s_rer" style="grid-column:1;grid-row:5 / span 1"><div class="ttl"><span class="ico">🌐</span>Re:Russia</div><div class="desc">Asker başına işe alım primi</div><a class="lnk" href="https://re-russia.net/en/analytics/0463/" target="_blank" rel="noopener">↗ İşe alım primi analizi</a><div class="why src"><b>Neden bu kaynak?</b> Rusya&#x27;nın yeni asker için ödediği primi bölge kararlarından derleyen bağımsız analiz (ekonomist Janis Kluge). Moskova asker kaybını açıklamadığı için bir askerin maliyetine dair en somut rakam.</div></div><div class="card src" id="s_sipri" style="grid-column:1;grid-row:6 / span 1"><div class="ttl"><span class="ico">🌐</span>SIPRI</div><div class="desc">Rusya ve Ukrayna askerî bütçeleri</div><a class="lnk" href="https://www.sipri.org/sites/default/files/2026-04/2604_milex_2025.pdf" target="_blank" rel="noopener">↗ 2025 harcama tablosu (PDF)</a><a class="lnk" href="https://www.sipri.org/sites/default/files/2026-03/2026_01_russias_military_budget_for_2026.pdf" target="_blank" rel="noopener">↗ Rusya bütçe raporu (PDF)</a><div class="why src"><b>Neden bu kaynak?</b> Her ülkenin askerî harcamasını aynı tanımla hesaplayan bağımsız Stockholm enstitüsü. Rus bütçesinin gizli kalemlerini de tahmin ettiği için resmî rakamdan daha gerçekçi.</div></div><div class="card file" id="f_gs" style="grid-column:2;grid-row:2 / span 1"><a class="ttl" href="https://github.com/PetroIvaniuk/2022-ukraine-russia-war-dataset/blob/470f2f77a4369c0e41120977bf853d931e7b1303/data/russia_losses_equipment.json" target="_blank" rel="noopener"><span class="ico">📄</span><span class="fn">russia_losses_equipment.json</span><span class="go">↗</span></a><div class="desc">GS iddiaları · birikimli, günlük</div><table class="mini"><thead><tr><th>tarih</th><th>tank</th><th>APC</th><th>personel</th></tr></thead><tbody><tr><td>2026-11-21</td><td>12 485</td><td>25 884</td><td>1 634 860</td></tr><tr><td>2026-11-23</td><td>12 487</td><td>25 923</td><td>1 637 170</td></tr><tr class="more"><td colspan="4">⋯</td></tr></tbody></table><div class="meta">1 732 günlük kayıt · 2022-02-25 → 2026-11-23 · not: veri setinde tarih, bakanlık bülteninden 1 gün sonra yazılı</div><div class="why file"><b>Bu dosya ne işe yarar?</b> Genelkurmay bültenlerinin kodla okunabilen hali: her gün için o güne kadarki toplam kayıp. Bir ayın kaybını, ay sonu toplamından önceki ay sonu toplamını çıkararak buluyoruz.</div></div><div class="card file" id="f_oryx" style="grid-column:2;grid-row:3 / span 1"><a class="ttl" href="https://github.com/leedrake5/russia-ukraine/blob/0156a54741dc097452d2a3037fe05705e3903a85/data/byType/2026-11-23.csv" target="_blank" rel="noopener"><span class="ico">📄</span><span class="fn">byType/2026-11-23.csv</span><span class="go">↗</span></a><div class="desc">Oryx · tür bazında birikimli</div><table class="mini"><thead><tr><th>taraf</th><th>tür</th><th>imha</th><th>ele geç.</th><th>toplam</th></tr></thead><tbody><tr><td>RU</td><td>Tank</td><td>3 365</td><td>539</td><td>4 460</td></tr><tr><td>UA</td><td>Tank</td><td>1 135</td><td>151</td><td>1 475</td></tr><tr><td>RU</td><td>Piyade s. araç</td><td>5 229</td><td>634</td><td>6 499</td></tr><tr class="more"><td colspan="5">⋯</td></tr></tbody></table><div class="meta">1 734 günlük dosya · 2022-02-24 → 2026-11-23</div><div class="why file"><b>Bu dosya ne işe yarar?</b> Oryx listesinin her gün alınmış kopyası; tür ve taraf bazında kanıtlı kayıp. Rusya&#x27;nın kanıtlı kaybını ve Ukrayna&#x27;nın kendi kaybını buradan alıyoruz.</div></div><div class="card file" id="f_uc" style="grid-column:2;grid-row:5 / span 1"><a class="ttl" href="https://github.com/FM2-Devs/savas-butce-ai/blob/main/config/reference/unit_costs.csv" target="_blank" rel="noopener"><span class="ico">📄</span><span class="fn">unit_costs.csv</span><span class="go">↗</span></a><div class="desc">Kalem başına birim fiyat</div><table class="mini"><thead><tr><th>kalem</th><th>M$ / adet</th><th>kaynak</th></tr></thead><tbody><tr><td>tank</td><td>1.55</td><td>minfin</td></tr><tr><td>zırhlı araç</td><td>0.60</td><td>minfin</td></tr><tr><td>asker (prim)</td><td>0.024</td><td>Re:Russia</td></tr><tr class="more"><td colspan="3">⋯</td></tr></tbody></table><div class="meta">14 kalem · fiyat = toplam $ ÷ GS adet</div><div class="why file"><b>Bu dosya ne işe yarar?</b> Tahmin edilen adedi dolara çevirmek için gereken çarpan. Elle yazıldı ama her satırda kaynak bağlantısı ve hesap yöntemi duruyor; her rakam kontrol edilebilir.</div></div><div class="card file" id="f_ob" style="grid-column:2;grid-row:6 / span 1"><a class="ttl" href="https://github.com/FM2-Devs/savas-butce-ai/blob/main/config/reference/official_budgets.csv" target="_blank" rel="noopener"><span class="ico">📄</span><span class="fn">official_budgets.csv</span><span class="go">↗</span></a><div class="desc">Resmî bütçeler → κ oranı</div><table class="mini"><thead><tr><th>ülke</th><th>yıl</th><th>askerî harcama</th></tr></thead><tbody><tr><td>RUS</td><td>2022</td><td>7 456 933 mn ₽</td></tr><tr><td>RUS</td><td>2025</td><td>190 mlr $</td></tr><tr><td>UKR</td><td>2025</td><td>84.1 mlr $</td></tr><tr class="more"><td colspan="3">⋯</td></tr></tbody></table><div class="meta">20 satır · Rusya yıllık bütçeleri + 2025 SIPRI</div><div class="why file"><b>Bu dosya ne işe yarar?</b> κ oranını hesaplamak için iki ülkenin 2025 harcamasını verir. Her satırda kaynak, yayın tarihi ve rakamın resmî mi tahmin mi olduğu yazılı.</div></div><div class="card out" id="o_mp" style="grid-column:3;grid-row:2 / span 2"><a class="ttl" href="https://github.com/FM2-Devs/savas-butce-ai/blob/main/data/processed/monthly_panel.csv" target="_blank" rel="noopener"><span class="ico">📊</span><span class="fn">monthly_panel.csv</span><span class="go">↗</span></a><div class="desc">İki kaynak tek tabloda · aylık kayıp</div><table class="mini"><thead><tr><th>seri</th><th>ay</th><th>kayıp</th></tr></thead><tbody><tr><td>gs:RU:tank</td><td>2026-10</td><td>62</td></tr><tr><td>gs:RU:artillery</td><td>2026-10</td><td>1 220</td></tr><tr><td>oryx:RU:tank</td><td>2026-10</td><td>3</td></tr><tr class="more"><td colspan="3">⋯</td></tr></tbody></table><div class="meta">1 935 satır · 36 seri · 2022-03 → 2026-10</div><div class="why out"><b>Burada ne yapılıyor?</b> İki kaynak aynı kalem adlarıyla ve aylık adımla tek tabloda birleştiriliyor; bütün modeller bu dosyayı okuyor. Eksik ay uydurulmuyor, geçmişi 24 aydan kısa seriler tahmine alınmıyor.</div><div class="code">⚙ kod: <a href="https://github.com/FM2-Devs/savas-butce-ai/blob/main/src/sbai/panel.py" target="_blank" rel="noopener">panel.py</a></div></div><div class="card out" id="o_fw" style="grid-column:4;grid-row:4 / span 1"><a class="ttl" href="https://github.com/FM2-Devs/savas-butce-ai/blob/main/outputs/forecasts_windows.csv" target="_blank" rel="noopener"><span class="ico">📊</span><span class="fn">forecasts_windows.csv</span><span class="go">↗</span></a><div class="desc">Gelecek aylar için kayıp tahmini</div><table class="mini"><thead><tr><th>seri</th><th>P10</th><th>P50</th><th>P90</th></tr></thead><tbody><tr><td>gs:RU:tank</td><td>40</td><td>64</td><td>99</td></tr><tr><td>gs:RU:afv</td><td>91</td><td>157</td><td>183</td></tr><tr><td>gs:RU:artillery</td><td>912</td><td>1 220</td><td>1 792</td></tr><tr class="more"><td colspan="4">⋯</td></tr></tbody></table><div class="meta">108 satır · 1, 3 ve 5 aylık pencere</div><div class="why out"><b>Bu dosya ne işe yarar?</b> Tek sayı yerine bir aralık verir: P50 en olası değer, P10 ve P90 iyimser ve kötümser sınırlar. Böylece bütçe kötü senaryoya (P90) göre de planlanabiliyor.</div></div><div class="card out" id="o_es" style="grid-column:5;grid-row:4 / span 1"><a class="ttl" href="https://github.com/FM2-Devs/savas-butce-ai/blob/main/outputs/enemy_spending_forecast.csv" target="_blank" rel="noopener"><span class="ico">📊</span><span class="fn">enemy_spending_forecast.csv</span><span class="go">↗</span></a><div class="desc">Düşmanın kaybedeceği değer ($)</div><table class="mini"><thead><tr><th>kalem</th><th>adet</th><th>× M$</th><th>= M$</th></tr></thead><tbody><tr><td>tank</td><td>64</td><td>1.55</td><td>99.6</td></tr><tr><td>afv</td><td>157</td><td>0.60</td><td>93.8</td></tr><tr><td>air_defense</td><td>47</td><td>7.01</td><td>328.7</td></tr><tr class="more"><td colspan="4">⋯</td></tr></tbody></table><div class="meta">81 satır · adet × birim fiyat</div><div class="why out"><b>Burada ne yapılıyor?</b> Tahmin edilen kayıp adedi birim fiyatla çarpılıp dolara çevriliyor. Çıkan rakam, düşmanın o kalemi yerine koymak için harcayacağı paranın göstergesi.</div></div><div class="card out" id="o_bn" style="grid-column:6;grid-row:4 / span 1"><a class="ttl" href="https://github.com/FM2-Devs/savas-butce-ai/blob/main/outputs/budget_need.csv" target="_blank" rel="noopener"><span class="ico">📊</span><span class="fn">budget_need.csv</span><span class="go">↗</span></a><div class="desc">Bizim ihtiyacımız (kalem bazında)</div><table class="mini"><thead><tr><th>ihtiyaç kalemi</th><th>M$</th></tr></thead><tbody><tr><td>İHA, karşı-İHA ve elektronik harp</td><td>1 508</td></tr><tr><td>Hava ve füze savunması</td><td>1 089</td></tr><tr><td>Topçu ve roket ateş desteği</td><td>920</td></tr><tr class="more"><td colspan="2">⋯</td></tr></tbody></table><div class="meta">9 kalem · ihtiyaç = yedek + κ × tehdit</div><div class="why out"><b>Burada ne yapılıyor?</b> İhtiyaç iki parçadan hesaplanıyor: kendi kayıplarımızı yerine koyma maliyeti ve düşman tehdidinin κ ile ölçeklenmiş payı. Kalemler bizim ordu yapımıza göre 9 grupta toplanıyor.</div></div><div class="card out" id="o_al" style="grid-column:7;grid-row:4 / span 1"><a class="ttl" href="https://github.com/FM2-Devs/savas-butce-ai/blob/main/outputs/allocation_W1_p50_B3446.csv" target="_blank" rel="noopener"><span class="ico">📊</span><span class="fn">allocation_W1_p50_….csv</span><span class="go">↗</span></a><div class="desc">Bütçe 3 446 M$ iken dağılım</div><table class="mini"><thead><tr><th>kalem</th><th>ihtiyaç</th><th>ayrılan</th><th>karşılama</th></tr></thead><tbody><tr><td>İHA / EH</td><td>1 508</td><td>1 357</td><td>%90</td></tr><tr><td>Hava savunma</td><td>1 089</td><td>848</td><td>%78</td></tr><tr><td>Topçu</td><td>920</td><td>644</td><td>%70</td></tr><tr class="more"><td colspan="4">⋯</td></tr></tbody></table><div class="meta">12 senaryo dosyası (pencere × P50/P90 × bütçe)</div><div class="why out"><b>Bu dosya ne işe yarar?</b> Her kaleme ayrılan para ve ihtiyacın yüzde kaçının karşılandığı. Örnekte bütçe ihtiyacın %80&#x27;i; 12 dosya farklı pencere, senaryo ve bütçe içindir.</div></div><div class="card out" id="o_rep" style="grid-column:7;grid-row:5 / span 1"><a class="ttl" href="https://github.com/FM2-Devs/savas-butce-ai/blob/main/outputs/report.html" target="_blank" rel="noopener"><span class="ico">📊</span><span class="fn">report.html</span><span class="go">↗</span></a><div class="desc">Sonuç raporu · tablolar + 6 grafik</div><div class="why out"><b>Bu dosya ne işe yarar?</b> Bütün sonuçları tek yerde toplar: tablolar, 6 grafik, kullanılan veri sürümleri ve dosya özetleri. Böylece aynı sonuç başkası tarafından tekrar üretilebilir.</div></div><div class="card model" id="m_lgb" style="grid-column:4;grid-row:2 / span 2"><a class="ttl" href="https://github.com/FM2-Devs/savas-butce-ai/blob/main/src/sbai/models.py#L61" target="_blank" rel="noopener"><span class="ico">🧠</span><span class="mn">LightGBM modeli</span><span class="go">↗</span></a><div class="mhead"><svg class="pic" viewBox="0 0 92 64" aria-hidden="true"><g stroke="#7B5EA7" stroke-width="1.6" fill="none"><path d="M46 12 L24 30 M46 12 L68 30 M24 30 L13 48 M24 30 L35 48 M68 30 L58 48 M68 30 L80 48"/></g><g fill="#7B5EA7"><rect x="38" y="6" width="16" height="10" rx="2"/><rect x="16" y="25" width="16" height="10" rx="2"/><rect x="60" y="25" width="16" height="10" rx="2"/></g><g fill="#C9B8E6"><circle cx="13" cy="51" r="5"/><circle cx="35" cy="51" r="5"/><circle cx="58" cy="51" r="5"/><circle cx="80" cy="51" r="5"/></g><text x="91" y="10" text-anchor="end" font-size="10" font-weight="700" fill="#7B5EA7">×400</text></svg><div class="mtxt">Küçük karar ağaçları art arda eklenir; her yeni ağaç öncekilerin hatasını düzeltir.</div></div><div class="feat"><b>20 girdi:</b> son 6 ay · 3/6/12 ay ortalaması · ivme · oynaklık · kategori · GS personel/topçu/İHA · aynı kalemin diğer kaynaktaki değeri</div><div class="params"><div class="pr"><b>400</b><span>ağaç</span></div><div class="pr"><b>0.03</b><span>öğrenme hızı</span></div><div class="pr"><b>≤ 15</b><span>yaprak / ağaç</span></div><div class="pr"><b>≥ 20</b><span>örnek / yaprak</span></div><div class="pr"><b>%80</b><span>veri / ağaç</span></div><div class="pr"><b>P50</b><span>hedef: medyan</span></div></div><div class="note2">1–5 ay sonrası için 5 ayrı model · dosyaya kaydedilmez, her çalıştırmada yeniden eğitilir</div><div class="sel"><div class="selh">Geri test: her seri için en iyi model seçildi (175 seçim)</div><div class="bar"><span>ETS</span><i style="width:100%"></i><em>56</em></div><div class="bar me"><span>LightGBM</span><i style="width:77%"></i><em>43</em></div><div class="bar"><span>Naif</span><i style="width:64%"></i><em>36</em></div><div class="bar"><span>Ortalama</span><i style="width:36%"></i><em>20</em></div><div class="bar"><span>3 ay ort.</span><i style="width:27%"></i><em>15</em></div><div class="bar"><span>Mevsimsel</span><i style="width:9%"></i><em>5</em></div></div><div class="why model"><b>Neden bu model?</b> Kalemler birbirini etkiler (topçu kaybı artınca zırhlı kayıp da artar); LightGBM bütün serileri tek modelde öğrenip bu ilişkiyi yakalar. Aylık az veriyle de çalışan hızlı bir model.</div><div class="code">⚙ kod: <a href="https://github.com/FM2-Devs/savas-butce-ai/blob/main/src/sbai/models.py#L61" target="_blank" rel="noopener">models.py</a> · <a href="https://github.com/FM2-Devs/savas-butce-ai/blob/main/src/sbai/backtest.py" target="_blank" rel="noopener">backtest.py</a> · <a href="https://github.com/FM2-Devs/savas-butce-ai/blob/main/config/default.yaml#L59" target="_blank" rel="noopener">ayarlar</a></div></div><div class="card model" id="m_lp" style="grid-column:7;grid-row:2 / span 2"><a class="ttl" href="https://github.com/FM2-Devs/savas-butce-ai/blob/main/src/sbai/optimizer.py#L82" target="_blank" rel="noopener"><span class="ico">🧠</span><span class="mn">Doğrusal programlama (LP)</span><span class="go">↗</span></a><div class="mhead"><svg class="pic" viewBox="0 0 92 64" aria-hidden="true"><path d="M10 56 L10 20 L40 9 L76 27 L70 56 Z" fill="#E9E1F5" stroke="#7B5EA7" stroke-width="1.6"/><path d="M2 40 L90 2" stroke="#7B5EA7" stroke-width="1.2" stroke-dasharray="3 3"/><circle cx="40" cy="9" r="4.5" fill="#D8463B"/><text x="46" y="44" font-size="9" fill="#5B6573">uygun</text><text x="46" y="54" font-size="9" fill="#5B6573">bölge</text></svg><div class="mtxt">Bütçe sabitken toplam <b>cezalı açığı</b> en aza indiren dağılımı bulur. Açık büyüdükçe ceza katlanır, kritik kalem önce doyar.</div></div><div class="params"><div class="pr"><b>1 · 2 · 4 · 8</b><span>ceza basamakları</span></div><div class="pr"><b>%90</b><span>personel tabanı</span></div><div class="pr"><b>× 1.25</b><span>ihtiyaç tavanı</span></div><div class="pr"><b>0.5</b><span>tehdit ağırlığı β</span></div><div class="pr"><b>= B</b><span>toplam bütçe</span></div><div class="pr"><b>HiGHS</b><span>çözücü</span></div></div><div class="note2">Kısıtlar: ayrılan toplam ≤ bütçe · her kalem taban ile tavan arasında</div><div class="why model"><b>Neden bu model?</b> Bütçe çoğu zaman ihtiyaçtan azdır; hangi kalemden ne kadar kısılacağına tutarlı karar vermek gerekir. LP en iyi çözümü saniyeler içinde bulur ve kuralları açıkça yazılı olur.</div><div class="code">⚙ kod: <a href="https://github.com/FM2-Devs/savas-butce-ai/blob/main/src/sbai/optimizer.py#L82" target="_blank" rel="noopener">optimizer.py</a> · <a href="https://github.com/FM2-Devs/savas-butce-ai/blob/main/config/default.yaml#L86" target="_blank" rel="noopener">ayarlar</a></div></div>
+  </div>
+</div></div>
+<footer>Diğer dosyalar: <a href="https://github.com/FM2-Devs/savas-butce-ai/blob/main/tests" target="_blank" rel="noopener">tests/</a> (14 test) · <a href="https://github.com/FM2-Devs/savas-butce-ai/blob/main/config/default.yaml" target="_blank" rel="noopener">config/default.yaml</a> (tüm ayarlar) · <a href="https://github.com/FM2-Devs/savas-butce-ai/blob/main/outputs/backtest_metrics.csv" target="_blank" rel="noopener">backtest_metrics.csv</a> (geri test skorları) · <a href="https://github.com/FM2-Devs/savas-butce-ai/blob/main/README.md" target="_blank" rel="noopener">README.md</a> · <a href="https://github.com/FM2-Devs/savas-butce-ai/blob/main/SPEC.md" target="_blank" rel="noopener">SPEC.md</a> · hepsini sırayla çalıştır: <code>python -I -m sbai all</code> (<a href="https://github.com/FM2-Devs/savas-butce-ai/blob/main/src/sbai/cli.py" target="_blank" rel="noopener">cli.py</a>)</footer>
+<script>
+(function(){
+  var E = [["s_gs", "f_gs", "fetch.py", "data", "https://github.com/FM2-Devs/savas-butce-ai/blob/main/src/sbai/fetch.py"], ["s_oryx", "f_oryx", "fetch.py", "data", "https://github.com/FM2-Devs/savas-butce-ai/blob/main/src/sbai/fetch.py"], ["s_minfin", "f_uc", "elle derlendi", "manual", ""], ["s_rer", "f_uc", "elle derlendi", "manual", ""], ["s_sipri", "f_ob", "elle derlendi", "manual", ""], ["f_gs", "o_mp", "ingest_gs.py", "data", "https://github.com/FM2-Devs/savas-butce-ai/blob/main/src/sbai/ingest_gs.py"], ["f_oryx", "o_mp", "ingest_oryx.py", "data", "https://github.com/FM2-Devs/savas-butce-ai/blob/main/src/sbai/ingest_oryx.py"], ["o_mp", "m_lgb", "eğitim\nfeatures.py", "model", "https://github.com/FM2-Devs/savas-butce-ai/blob/main/src/sbai/features.py"], ["m_lgb", "o_fw", "tahmin\nforecast.py", "model", "https://github.com/FM2-Devs/savas-butce-ai/blob/main/src/sbai/forecast.py"], ["o_fw", "o_es", "costing.py", "data", "https://github.com/FM2-Devs/savas-butce-ai/blob/main/src/sbai/costing.py"], ["f_uc", "o_es", "birim fiyat", "data", ""], ["o_es", "o_bn", "planner.py", "data", "https://github.com/FM2-Devs/savas-butce-ai/blob/main/src/sbai/planner.py"], ["f_ob", "o_bn", "κ = 84.1 / 190 = 0.44", "data", ""], ["o_bn", "m_lp", "girdi", "model", ""], ["m_lp", "o_al", "çözüm", "model", ""], ["o_al", "o_rep", "report.py", "data", "https://github.com/FM2-Devs/savas-butce-ai/blob/main/src/sbai/report.py"]];
+  var board = document.getElementById('board'), svg = document.getElementById('wires');
+  var NS = 'http://www.w3.org/2000/svg', paths = [], labels = [];
+  var scale = 1, GAP = 110, R = 12;
+  function rect(id){
+    var el = document.getElementById(id);
+    return {l:el.offsetLeft, r:el.offsetLeft+el.offsetWidth, t:el.offsetTop, b:el.offsetTop+el.offsetHeight};
+  }
+  function elbow(x0, y0, xm, y1, x1){
+    var s = y1 > y0 ? 1 : -1;
+    return 'M'+x0+','+y0+' L'+(xm-R)+','+y0+' Q'+xm+','+y0+' '+xm+','+(y0+s*R)+
+           ' L'+xm+','+(y1-s*R)+' Q'+xm+','+y1+' '+(xm+R)+','+y1+' L'+x1+','+y1;
+  }
+  function entry(b, from){ var k = Math.min(40,(b.b-b.t)*0.2); return from > (b.t+b.b)/2 ? b.b-k : b.t+k; }
+  function route(a, b){
+    var ya = (a.t+a.b)/2, yb = (b.t+b.b)/2, gap = b.l - a.r;
+    if (Math.abs(a.l - b.l) < 5) {                         // same column: straight down
+      var x = (a.l + a.r)/2;
+      return {d:'M'+x+','+a.b+' L'+x+','+(b.t-2), lx:x, ly:(a.b+b.t)/2};
+    }
+    var inRange = ya > b.t+20 && ya < b.b-20;
+    if (gap > GAP*1.5) {                                   // skips columns: run along the empty lane
+      if (inRange) return {d:'M'+a.r+','+ya+' L'+(b.l-2)+','+ya, lx:(a.r+b.l)/2, ly:ya};
+      var ye = entry(b, ya);
+      return {d:elbow(a.r, ya, b.l-GAP/2, ye, b.l-2), lx:(a.r+b.l-GAP/2)/2, ly:ya};
+    }
+    if (inRange) return {d:'M'+a.r+','+ya+' L'+(b.l-2)+','+ya, lx:(a.r+b.l)/2, ly:ya};
+    if (Math.abs(ya - yb) > 150) {                         // adjacent but far apart: elbow in the gap
+      var yt = entry(b, ya), xm = (a.r + b.l)/2;
+      return {d:elbow(a.r, ya, xm, yt, b.l-2), lx:xm, ly:(ya+yt)/2};
+    }
+    var x1 = a.r, x2 = b.l-2, dx = (x2-x1)*0.5;            // adjacent and close: soft curve
+    return {d:'M'+x1+','+ya+' C'+(x1+dx)+','+ya+' '+(x2-dx)+','+yb+' '+x2+','+yb, lx:(x1+x2)/2, ly:(ya+yb)/2};
+  }
+  function draw(){
+    if (!board.offsetWidth) return;                       // not laid out yet (hidden frame): wait for the observer
+    svg.setAttribute('width', board.offsetWidth); svg.setAttribute('height', board.offsetHeight);
+    svg.innerHTML = '';
+    labels.forEach(function(l){ l.remove(); });
+    var defs = document.createElementNS(NS,'defs');
+    defs.innerHTML = [['ah','#B3AB9A'],['am','#7B5EA7'],['ar','#D8463B']].map(function(p){
+      return '<marker id="'+p[0]+'" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="'+p[1]+'"/></marker>'; }).join('');
+    svg.appendChild(defs);
+    paths = []; labels = [];
+    E.forEach(function(e){
+      var r = route(rect(e[0]), rect(e[1]));
+      var p = document.createElementNS(NS,'path');
+      p.setAttribute('d', r.d); p.setAttribute('class', e[3]);
+      p.setAttribute('marker-end', e[3]==='model' ? 'url(#am)' : 'url(#ah)');
+      p.dataset.a = e[0]; p.dataset.b = e[1]; p.dataset.k = e[3];
+      svg.appendChild(p); paths.push(p);
+      if (e[2]) {
+        var l = document.createElement(e[4] ? 'a' : 'span');
+        l.className = 'elab ' + e[3]; l.textContent = e[2];
+        if (e[4]) { l.href = e[4]; l.target = '_blank'; l.rel = 'noopener'; }
+        l.style.left = r.lx + 'px'; l.style.top = r.ly + 'px';
+        l.dataset.a = e[0]; l.dataset.b = e[1];
+        board.appendChild(l); labels.push(l);
+      }
+    });
+  }
+  function chain(id){
+    var keep = {}, up=[id], dn=[id], su={}, sd={};
+    keep[id] = 1;
+    while(up.length){var x=up.pop(); E.forEach(function(e){ if(e[1]===x && !su[e[0]]){su[e[0]]=1;keep[e[0]]=1;up.push(e[0]);} });}
+    while(dn.length){var y=dn.pop(); E.forEach(function(e){ if(e[0]===y && !sd[e[1]]){sd[e[1]]=1;keep[e[1]]=1;dn.push(e[1]);} });}
+    return keep;
+  }
+  var active = null;
+  function show(id){
+    active = id;
+    var k = id ? chain(id) : null;
+    document.querySelectorAll('.card').forEach(function(c){ c.classList.toggle('dim', !!k && !k[c.id]); });
+    paths.forEach(function(p){
+      var on = k && k[p.dataset.a] && k[p.dataset.b];
+      p.classList.toggle('on', !!on); p.classList.toggle('off', !!k && !on);
+      p.setAttribute('marker-end', on ? 'url(#ar)' : (p.dataset.k==='model' ? 'url(#am)' : 'url(#ah)'));
+    });
+    labels.forEach(function(l){
+      var on = k && k[l.dataset.a] && k[l.dataset.b];
+      l.classList.toggle('on', !!on); l.classList.toggle('off', !!k && !on);
+    });
+  }
+  document.querySelectorAll('.card').forEach(function(c){
+    c.addEventListener('mouseenter', function(){ show(c.id); });
+    c.addEventListener('mouseleave', function(){ show(null); });
+    c.addEventListener('click', function(ev){ if(ev.target.closest('a')) return; show(active===c.id?null:c.id); });
+  });
+  // ---- zoom & pan ----
+  var scroller = document.getElementById('scroller'), stage = document.getElementById('stage');
+  var zpct = document.getElementById('zpct'), MIN = 0.2, MAX = 2, PADX = 56, PADY = 36;
+  function fitScale(){ return Math.max(MIN, Math.min(1, (scroller.clientWidth - PADX) / board.offsetWidth)); }
+  function setScale(ns, mx, my){
+    ns = Math.max(MIN, Math.min(MAX, ns));
+    if (mx === undefined) { mx = scroller.clientWidth/2; my = scroller.clientHeight/2; }
+    var cx = (scroller.scrollLeft + mx - 28) / scale, cy = (scroller.scrollTop + my - 18) / scale;
+    scale = ns;
+    board.style.transform = 'scale(' + scale + ')';
+    stage.style.width = (board.offsetWidth * scale + PADX) + 'px';
+    stage.style.height = (board.offsetHeight * scale + PADY) + 'px';
+    scroller.scrollLeft = cx * scale + 28 - mx;
+    scroller.scrollTop = cy * scale + 18 - my;
+    zpct.textContent = Math.round(scale * 100) + '%';
+  }
+  scroller.addEventListener('wheel', function(ev){
+    if (!(ev.ctrlKey || ev.metaKey)) return;               // plain wheel scrolls as usual
+    ev.preventDefault();
+    var r = scroller.getBoundingClientRect();
+    setScale(scale * Math.exp(-ev.deltaY * 0.0015), ev.clientX - r.left, ev.clientY - r.top);
+  }, {passive:false});
+  document.getElementById('zin').addEventListener('click', function(){ setScale(scale * 1.2); });
+  document.getElementById('zout').addEventListener('click', function(){ setScale(scale / 1.2); });
+  document.getElementById('zpct').addEventListener('click', function(){ setScale(1); });
+  document.getElementById('zfit').addEventListener('click', function(){ setScale(fitScale(), 0, 0); scroller.scrollLeft = 0; scroller.scrollTop = 0; });
+  document.addEventListener('keydown', function(ev){
+    if (!(ev.ctrlKey || ev.metaKey)) return;
+    if (ev.key === '+' || ev.key === '=') { ev.preventDefault(); setScale(scale * 1.2); }
+    else if (ev.key === '-') { ev.preventDefault(); setScale(scale / 1.2); }
+    else if (ev.key === '0') { ev.preventDefault(); setScale(fitScale(), 0, 0); }
+  });
+  // two-finger pinch on touch screens
+  var pinch = null;
+  function tdist(t){ return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY); }
+  scroller.addEventListener('touchstart', function(ev){
+    if (ev.touches.length === 2) { pinch = {d:tdist(ev.touches), s:scale}; }
+  }, {passive:true});
+  scroller.addEventListener('touchmove', function(ev){
+    if (!pinch || ev.touches.length !== 2) return;
+    ev.preventDefault();
+    var r = scroller.getBoundingClientRect();
+    setScale(pinch.s * tdist(ev.touches) / pinch.d,
+             (ev.touches[0].clientX + ev.touches[1].clientX)/2 - r.left, (ev.touches[0].clientY + ev.touches[1].clientY)/2 - r.top);
+  }, {passive:false});
+  scroller.addEventListener('touchend', function(ev){ if (ev.touches.length < 2) pinch = null; });
+  var drag = null;
+  scroller.addEventListener('pointerdown', function(ev){
+    if (ev.button !== 0 || ev.pointerType === 'touch' || ev.target.closest('a,button,.card')) return;
+    drag = {x:ev.clientX, y:ev.clientY, l:scroller.scrollLeft, t:scroller.scrollTop};
+    scroller.classList.add('drag'); scroller.setPointerCapture(ev.pointerId);
+  });
+  scroller.addEventListener('pointermove', function(ev){
+    if (!drag) return;
+    scroller.scrollLeft = drag.l - (ev.clientX - drag.x); scroller.scrollTop = drag.t - (ev.clientY - drag.y);
+  });
+  function endDrag(){ drag = null; scroller.classList.remove('drag'); }
+  scroller.addEventListener('pointerup', endDrag); scroller.addEventListener('pointercancel', endDrag);
+  // ---- layout: redraw whenever the board gets (re)laid out ----
+  var started = false;
+  function relayout(){
+    if (!board.offsetWidth) return;
+    draw();
+    if (!started) { started = true; setScale(scroller.clientWidth < 700 ? 0.45 : fitScale(), 0, 0); scroller.scrollLeft = 0; scroller.scrollTop = 0; }
+    else setScale(scale);
+  }
+  if (window.ResizeObserver) new ResizeObserver(function(){ relayout(); }).observe(board);
+  window.addEventListener('load', relayout);
+  window.addEventListener('resize', function(){ if (started) setScale(scale); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
+  relayout();
+})();
+</script>
+</body>
+</html>
