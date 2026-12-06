@@ -182,7 +182,9 @@ Outputs: `data/interim/oryx_daily_flows.csv` (`side,category,date,flow`), `data/
 - **Series start overrides (rev. 2):** `panel.series_start_overrides` (config) maps series_id → first month to keep.
   Months before the override are dropped from the panel (and from everything downstream); log them in the quality
   report. Reason: Oryx split its combined UAV list into reconnaissance (excluded) and combat lists on 2022-11-15 (RU)
-  and 2023-03-27 (UA), so earlier months of `oryx:*:uav` use a different definition.
+  and 2023-03-27 (UA), so earlier months of `oryx:*:uav` use a different definition. **Rev. 8:** the Oryx UAV
+  types are mapped to null, so `oryx:*:uav` no longer exist and the override list is empty (combat-UAV counts were
+  near zero: RU 22, UA 12 over the whole panel; the reconnaissance list stopped on 2026-05-03).
 - Rows only for months in [series start, end_month]; any NaN inside that range → raise.
 - `eligible = n_months ≥ forecast.min_history_months` (24). Expected ineligible: `gs:RU:ugv`.
 - Write `data/processed/monthly_panel.csv`: `series_id,source,side,category,month,value,raw_value,eligible`.
@@ -380,7 +382,7 @@ files from disk and fails with a clear message if they are missing.
 - **T4** Oryx taxonomy rule: recompute daily flows independently for `RU uav`, `RU vehicles`, `UA special`, `RU afv`,
   `UA uav`; equal to the ingest output; on non-event days the flow equals `d_sum`; on event days it equals `max(d_cont, 0)`.
 - **T5** panel integrity: contiguous months per series, no NaN in range, values ≥ 0, end_month recomputed from raw
-  matches, `gs:RU:ugv` ineligible, `oryx:RU:uav` starts 2022-12 and `oryx:UA:uav` starts 2023-04 (overrides).
+  matches, `gs:RU:ugv` ineligible, no `oryx:*:uav` series (rev. 8).
 - **T6** no feature leakage: for origins {2024-02, 2025-06, end_month−1}: features at T from the full panel equal the
   features from the panel truncated at T (NaN-aware exact equality); every LightGBM training row for (T, h) has t + h ≤ T.
 - **T7** (rev. 6) backtest: origins are exactly the last 12 months; every candidate for every eligible series and

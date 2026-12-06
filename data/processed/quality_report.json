@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-06T01:05:50Z",
+  "generated_at_utc": "2026-12-06T12:15:55Z",
   "start_month": "2022-03",
   "end_month": "2026-10",
   "end_month_setting": "auto",
@@ -118,13 +118,13 @@
       "last_date": "2026-11-23",
       "n_files": 1734,
       "n_rows": 89854,
-      "n_kept_rows": 79687,
+      "n_kept_rows": 76105,
       "missing_dates": [],
       "gaps": []
     }
   },
-  "n_series": 36,
-  "n_eligible": 35,
+  "n_series": 34,
+  "n_eligible": 33,
   "ineligible_series": [
     "gs:RU:ugv"
   ],
@@ -429,19 +429,6 @@
       "total_raw": 4418.0
     },
     {
-      "series_id": "oryx:RU:uav",
-      "source": "oryx",
-      "side": "RU",
-      "category": "uav",
-      "start": "2022-12",
-      "end": "2026-10",
-      "n_months": 47,
-      "eligible": true,
-      "n_clipped": 0,
-      "total": 22.0,
-      "total_raw": 22.0
-    },
-    {
       "series_id": "oryx:RU:vehicles",
       "source": "oryx",
       "side": "RU",
@@ -572,19 +559,6 @@
       "total_raw": 1461.0
     },
     {
-      "series_id": "oryx:UA:uav",
-      "source": "oryx",
-      "side": "UA",
-      "category": "uav",
-      "start": "2023-04",
-      "end": "2026-10",
-      "n_months": 43,
-      "eligible": true,
-      "n_clipped": 0,
-      "total": 12.0,
-      "total_raw": 12.0
-    },
-    {
       "series_id": "oryx:UA:vehicles",
       "source": "oryx",
       "side": "UA",
@@ -598,124 +572,7 @@
       "total_raw": 1428.0
     }
   ],
-  "series_start_overrides": [
-    {
-      "series_id": "oryx:RU:uav",
-      "natural_start": "2022-04",
-      "override_start": "2022-12",
-      "n_dropped_months": 8,
-      "dropped": [
-        {
-          "month": "2022-04",
-          "value": 31.0,
-          "raw_value": 31.0
-        },
-        {
-          "month": "2022-05",
-          "value": 27.0,
-          "raw_value": 27.0
-        },
-        {
-          "month": "2022-06",
-          "value": 15.0,
-          "raw_value": 15.0
-        },
-        {
-          "month": "2022-07",
-          "value": 11.0,
-          "raw_value": 11.0
-        },
-        {
-          "month": "2022-08",
-          "value": 19.0,
-          "raw_value": 19.0
-        },
-        {
-          "month": "2022-09",
-          "value": 12.0,
-          "raw_value": 12.0
-        },
-        {
-          "month": "2022-10",
-          "value": 8.0,
-          "raw_value": 8.0
-        },
-        {
-          "month": "2022-11",
-          "value": 7.0,
-          "raw_value": 7.0
-        }
-      ]
-    },
-    {
-      "series_id": "oryx:UA:uav",
-      "natural_start": "2022-04",
-      "override_start": "2023-04",
-      "n_dropped_months": 12,
-      "dropped": [
-        {
-          "month": "2022-04",
-          "value": 8.0,
-          "raw_value": 8.0
-        },
-        {
-          "month": "2022-05",
-          "value": 0.0,
-          "raw_value": -1.0
-        },
-        {
-          "month": "2022-06",
-          "value": 6.0,
-          "raw_value": 6.0
-        },
-        {
-          "month": "2022-07",
-          "value": 4.0,
-          "raw_value": 4.0
-        },
-        {
-          "month": "2022-08",
-          "value": 4.0,
-          "raw_value": 4.0
-        },
-        {
-          "month": "2022-09",
-          "value": 3.0,
-          "raw_value": 3.0
-        },
-        {
-          "month": "2022-10",
-          "value": 11.0,
-          "raw_value": 11.0
-        },
-        {
-          "month": "2022-11",
-          "value": 6.0,
-          "raw_value": 6.0
-        },
-        {
-          "month": "2022-12",
-          "value": 4.0,
-          "raw_value": 4.0
-        },
-        {
-          "month": "2023-01",
-          "value": 12.0,
-          "raw_value": 12.0
-        },
-        {
-          "month": "2023-02",
-          "value": 16.0,
-          "raw_value": 16.0
-        },
-        {
-          "month": "2023-03",
-          "value": 7.0,
-          "raw_value": 7.0
-        }
-      ]
-    }
-  ],
+  "series_start_overrides": [],
   "clipped_months": [
     {
       "series_id": "oryx:RU:helicopter",
@@ -790,12 +647,6 @@
       "in_panel": true
     },
     {
-      "series_id": "oryx:UA:uav",
-      "month": "2022-05",
-      "raw_value": -1.0,
-      "in_panel": false
-    },
-    {
       "series_id": "oryx:UA:vehicles",
       "month": "2023-11",
       "raw_value": -1.0,
@@ -803,9 +654,9 @@
     }
   ],
   "taxonomy_events": {
-    "count": 77,
-    "n_side_level_change": 77,
-    "n_floored": 28,
+    "count": 72,
+    "n_side_level_change": 72,
+    "n_floored": 27,
     "by_side_category": {
       "RU:afv": 5,
       "RU:air_defense": 6,
@@ -814,7 +665,6 @@
       "RU:naval": 2,
       "RU:special": 12,
       "RU:tank": 4,
-      "RU:uav": 2,
       "RU:vehicles": 8,
       "UA:afv": 4,
       "UA:air_defense": 5,
@@ -825,7 +675,6 @@
       "UA:naval": 1,
       "UA:special": 8,
       "UA:tank": 2,
-      "UA:uav": 3,
       "UA:vehicles": 4
     },
     "rows": [
@@ -1286,32 +1135,6 @@
       },
       {
         "side": "RU",
-        "category": "uav",
-        "date": "2022-03-02",
-        "side_level_change": true,
-        "d_sum": 1,
-        "d_cont": 0,
-        "d_rename": 0,
-        "d": 0,
-        "flow": 0,
-        "new_types": "unmanned aerial vehicles",
-        "gone_types": ""
-      },
-      {
-        "side": "RU",
-        "category": "uav",
-        "date": "2022-11-15",
-        "side_level_change": true,
-        "d_sum": -144,
-        "d_cont": 0,
-        "d_rename": 0,
-        "d": 0,
-        "flow": 0,
-        "new_types": "unmanned combat aerial vehicles",
-        "gone_types": "unmanned aerial vehicles"
-      },
-      {
-        "side": "RU",
         "category": "vehicles",
         "date": "2022-03-01",
         "side_level_change": true,
@@ -1741,45 +1564,6 @@
       },
       {
         "side": "UA",
-        "category": "uav",
-        "date": "2022-03-08",
-        "side_level_change": true,
-        "d_sum": 1,
-        "d_cont": 0,
-        "d_rename": 0,
-        "d": 0,
-        "flow": 0,
-        "new_types": "unmanned aerial vehicles",
-        "gone_types": ""
-      },
-      {
-        "side": "UA",
-        "category": "uav",
-        "date": "2022-11-15",
-        "side_level_change": true,
-        "d_sum": 0,
-        "d_cont": -17,
-        "d_rename": 0,
-        "d": -17,
-        "flow": 0,
-        "new_types": "unmanned combat aerial vehicles",
-        "gone_types": ""
-      },
-      {
-        "side": "UA",
-        "category": "uav",
-        "date": "2023-03-27",
-        "side_level_change": true,
-        "d_sum": -75,
-        "d_cont": 0,
-        "d_rename": 0,
-        "d": 0,
-        "flow": 0,
-        "new_types": "",
-        "gone_types": "unmanned aerial vehicles"
-      },
-      {
-        "side": "UA",
         "category": "vehicles",
         "date": "2022-08-07",
         "side_level_change": true,
@@ -2156,6 +1940,8 @@
     "mapped_null": {
       "all types": 3468,
       "reconnaissance unmanned aerial vehicles": 2400,
+      "unmanned aerial vehicles": 642,
+      "unmanned combat aerial vehicles": 2940,
       "unmanned ground vehicles": 1430
     }
   },
@@ -2445,14 +2231,6 @@
       "ratio": 0.24719101123595505
     },
     {
-      "series_id": "oryx:RU:uav",
-      "last6_months": "2026-05..2026-10",
-      "prev_year_months": "2025-05..2025-10",
-      "mean_last6": 0.8333333333333334,
-      "mean_prev_year": 0.16666666666666666,
-      "ratio": 5.000000000000001
-    },
-    {
       "series_id": "oryx:RU:vehicles",
       "last6_months": "2026-05..2026-10",
       "prev_year_months": "2025-05..2025-10",
@@ -2531,14 +2309,6 @@
       "mean_last6": 8.833333333333334,
       "mean_prev_year": 26.166666666666668,
       "ratio": 0.3375796178343949
-    },
-    {
-      "series_id": "oryx:UA:uav",
-      "last6_months": "2026-05..2026-10",
-      "prev_year_months": "2025-05..2025-10",
-      "mean_last6": 0.0,
-      "mean_prev_year": 0.0,
-      "ratio": null
     },
     {
       "series_id": "oryx:UA:vehicles",
@@ -2783,16 +2553,6 @@
         "last_date": "2026-11-23"
       },
       {
-        "series_id": "oryx:RU:uav",
-        "source": "oryx",
-        "side": "RU",
-        "category": "uav",
-        "month": "2026-11",
-        "flow_so_far": 0.0,
-        "days_covered": 23,
-        "last_date": "2026-11-23"
-      },
-      {
         "series_id": "oryx:RU:vehicles",
         "source": "oryx",
         "side": "RU",
@@ -2889,16 +2649,6 @@
         "category": "tank",
         "month": "2026-11",
         "flow_so_far": 3.0,
-        "days_covered": 23,
-        "last_date": "2026-11-23"
-      },
-      {
-        "series_id": "oryx:UA:uav",
-        "source": "oryx",
-        "side": "UA",
-        "category": "uav",
-        "month": "2026-11",
-        "flow_so_far": 0.0,
         "days_covered": 23,
         "last_date": "2026-11-23"
       },

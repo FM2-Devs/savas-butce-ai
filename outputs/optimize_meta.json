@@ -1,19 +1,19 @@
 {
   "step": "optimize",
-  "created_at_utc": "2026-12-06T01:06:06Z",
+  "created_at_utc": "2026-12-06T12:16:16Z",
   "inputs": {
-    "config/default.yaml": "dad4422a4b83e6331f72e961c4a10ef56a15368144d6bb7e49fd795bc52861c5",
-    "config/reference/mappings.yaml": "0ebb14647238b9a544ddcb9983974e981f8d2de68a0e0644a811ce2df1a85c48",
-    "outputs/budget_need.csv": "b5b40643e64b6b05f373dc5648c72c399a9a66f9476cffef3ad57c3947b86362"
+    "config/default.yaml": "6ce20c9d39ea07f21d4aaa495b19d9bf8c2552b1adaecb9f129455190b91a0b7",
+    "config/reference/mappings.yaml": "042611d52d0db9c7f031c3f4a2e3b1e8919c573d943893315263a4ba47dd0a85",
+    "outputs/budget_need.csv": "dcab44c2cb42e1a6354ee45926795a157b8e700623debf1bd2a8e67414bcd583"
   },
   "outputs": {
-    "outputs/allocation_W1_B3339.csv": "1d6569d288517258e4b645e1ea0e7f671efcb708891b5596cfecc0ae4b01929e",
-    "outputs/allocation_W1_B4174.csv": "0e6e1db3a20a78be446906b186fae265e88703295bb24d0e674e2a3236e95816",
-    "outputs/allocation_W3_B10364.csv": "683c0f9dacf0fe644fb096a42307038d9a7279cc121d5f9f66b69c354ccbfd62",
-    "outputs/allocation_W3_B12955.csv": "45aae8dff99693c3ff72829c4753c038deab31e6438b405da10f3cb67f24cb94",
-    "outputs/allocation_W5_B19751.csv": "48ca94078816124613e74c87f0a9799d5e2b52f86cc409bc0b11345f33b0aff8",
-    "outputs/allocation_W5_B24688.csv": "6acf9860fa39fff61d4842c34f315f68fa9e90819be8e1d26582f9db3883ab59",
-    "outputs/allocations_summary.csv": "f8b245c5d4becde7d44d4ab1805b77abd353b29f41e39212934d7677dd33fa5b",
-    "outputs/budget_sweep.csv": "b98b9a0ac4f1a8f169bcf5b89468115dc01a8c22618370d2204394cab9ce7938"
+    "outputs/allocation_W1_B3382.csv": "bac4aa0eb7f6a169745ea38373a3e3a8fff4c859f3d88641677dad973b388265",
+    "outputs/allocation_W1_B4227.csv": "2ba4e4abb5e37127598cd66b52752481766797377d4644540f37112f8f6890bf",
+    "outputs/allocation_W3_B10365.csv": "b98be5d1c137c069f5c52029fbfcf51a2f1b902550ea8d0cdf2474079c0adaa3",
+    "outputs/allocation_W3_B12956.csv": "9afc17138cc12c859f809ea04fba96259533d83e44283ff1e567f38db53d474f",
+    "outputs/allocation_W5_B19321.csv": "fe5614161a42899086574e260d6df47221eb960ebb81bc8be03b0332817d6fb6",
+    "outputs/allocation_W5_B24152.csv": "034e427afb91cb5e83129d3cc7dae15a332a68582da95d3234757e328639fdd4",
+    "outputs/allocations_summary.csv": "c02392c6a91c61bdc92b99afd84e0d06183eacdd32f54aa4f9212f17813bea0f",
+    "outputs/budget_sweep.csv": "14ac1cabb012f0bc8a0cafa506aaacc3c1af4f8ae6aee3d00bc14ce339366a23"
   }
 }

@@ -48,8 +48,8 @@ def _int(v) -> int:
 
 
 def test_t4_all_pairs_and_event_counts(oryx_indep, flows_csv, events_csv, quality):
-    assert len(PAIRS) == 22
-    assert oryx_indep["pairs"] == PAIRS, "the raw data does not contain exactly the 22 (side, category) pairs"
+    assert len(PAIRS) == 20   # rev. 8: oryx RU/UA uav excluded
+    assert oryx_indep["pairs"] == PAIRS, "the raw data does not contain exactly the 20 (side, category) pairs"
     assert sorted(set(zip(flows_csv["side"], flows_csv["category"]))) == PAIRS
     assert list(events_csv.columns) == EVENT_COLUMNS
     n_events = sum(len(v) for v in oryx_indep["events"].values())

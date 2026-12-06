@@ -75,8 +75,10 @@ oryx_types:
   "man-portable air defence systems": air_defense
   "aircraft": aircraft
   "helicopters": helicopter
-  "unmanned aerial vehicles": uav
-  "unmanned combat aerial vehicles": uav
+  # rev. 8 — Oryx UAVs excluded: Oryx lists only photographed wrecks; the reconnaissance list stopped on 2026-05-03 and
+  # the combat-UAV list is near zero (RU 22, UA 12 in the whole panel), so the oryx:*:uav series carried no signal.
+  "unmanned aerial vehicles": null
+  "unmanned combat aerial vehicles": null
   "naval ships": naval
   "naval ships and submarines": naval
   "trucks, vehicles and jeeps": vehicles

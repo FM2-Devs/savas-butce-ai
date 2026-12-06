@@ -59,8 +59,7 @@ def test_t5_panel_integrity(cfg, mappings, panel, oryx_rows, norm_name, quality,
 
     # series start overrides (SPEC rev. 2 §8)
     starts = panel.groupby("series_id")["month"].min()
-    assert starts["oryx:RU:uav"] == "2022-12"
-    assert starts["oryx:UA:uav"] == "2023-04"
+    assert "oryx:RU:uav" not in starts and "oryx:UA:uav" not in starts, "Oryx UAV series are excluded (rev. 8)"
     overrides = cfg["panel"].get("series_start_overrides") or {}
     for sid, first in overrides.items():
         assert starts[sid] == first, f"{sid}: panel starts {starts[sid]}, override {first}"

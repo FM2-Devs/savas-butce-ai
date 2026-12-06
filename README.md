@@ -56,8 +56,9 @@ Küratörlü referans dosyaları (salt okunur, `config/reference/`):
   liste değiştiyse yalnızca iki günde de bulunan listelerin farkı ile doğrulanmış saf yeniden adlandırmaların
   (`oryx_renames`) farkı toplanır. Bir tarafın geçerli liste adları kümesi değiştiği günlerde o tarafın tüm
   kategorilerinde akış = max(fark, 0) (yeniden sınıflandırma negatif kayıp sayılmaz). Aynı dosyada tekrarlanan
-  (ülke, tür) satırlarında en büyük değer tutulur. `oryx:*:uav` serileri, Oryx'in İHA listesini bölmesinden sonraki
-  tutarlı tanım için `series_start_overrides` ile 2022-12 (RU) ve 2023-04 (UA) aylarından başlatılır.
+  (ülke, tür) satırlarında en büyük değer tutulur. Oryx İHA türleri (keşif ve muharebe) kullanılmaz:
+  Oryx yalnızca enkazı fotoğraflanan İHA'ları sayar, keşif listesi 2026-05-03'te kesildi ve muharebe İHA sayıları
+  neredeyse sıfırdır; bu yüzden `oryx:*:uav` serileri yoktur (rev. 8).
 - **Panel:** `series_id = kaynak:taraf:kategori`; bitiş ayı = kaynakların ortak son tam ayı; seri içinde boşluk veya NaN
   varsa derleme durur. En az 24 aylık geçmişi olan seriler tahmine uygundur.
 - **Karşılaştırılan 3 model (rev. 7):** `naive` (son ayın değeri, kıyas noktası), `ets` (log1p ölçeğinde sönümlü

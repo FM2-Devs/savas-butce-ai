@@ -1,6 +1,6 @@
 # Savaş Verisiyle Düşman Harcama Tahmini ve Bütçe Optimizasyonu — Rusya–Ukrayna
 
-_Oluşturulma (UTC): 2026-12-06T01:06:07Z · son tam ay: 2026-10 · seriler: 36 · sbai_
+_Oluşturulma (UTC): 2026-12-06T12:16:17Z · son tam ay: 2026-10 · seriler: 34 · sbai_
 
 ## 1. Yönetici özeti
 
@@ -10,41 +10,41 @@ Veri Ekim 2026 sonuna kadar tam aylar içerir (son tam ay: 2026-10); tahminler K
 
 | Pencere | Düşman tahmini değer (GS) | En büyük 3 kategori | Kendi ihtiyaç |
 |---|---:|---|---:|
-| 1 ay | 9.224,7 milyon USD (9,22 milyar USD) | İHA'lar 4.242,2 milyon USD; Araçlar ve yakıt tankerleri 1.938,7 milyon USD; Personel 1.330,1 milyon USD | 4.173,6 milyon USD (4,17 milyar USD) |
-| 3 ay | 28.598,3 milyon USD (28,60 milyar USD) | İHA'lar 12.939,5 milyon USD; Araçlar ve yakıt tankerleri 6.247,9 milyon USD; Personel 3.753,0 milyon USD | 12.954,7 milyon USD (12,95 milyar USD) |
-| 5 ay | 54.609,2 milyon USD (54,61 milyar USD) | İHA'lar 26.193,6 milyon USD; Araçlar ve yakıt tankerleri 11.955,0 milyon USD; Personel 6.301,5 milyon USD | 24.688,3 milyon USD (24,69 milyar USD) |
+| 1 ay | 9.333,8 milyon USD (9,33 milyar USD) | İHA'lar 4.334,6 milyon USD; Araçlar ve yakıt tankerleri 1.983,2 milyon USD; Personel 1.310,9 milyon USD | 4.227,5 milyon USD (4,23 milyar USD) |
+| 3 ay | 28.550,2 milyon USD (28,55 milyar USD) | İHA'lar 12.822,2 milyon USD; Araçlar ve yakıt tankerleri 6.315,4 milyon USD; Personel 3.598,9 milyon USD | 12.955,9 milyon USD (12,96 milyar USD) |
+| 5 ay | 53.363,2 milyon USD (53,36 milyar USD) | İHA'lar 24.587,7 milyon USD; Araçlar ve yakıt tankerleri 12.140,5 milyon USD; Topçu 6.240,8 milyon USD | 24.151,7 milyon USD (24,15 milyar USD) |
 
 **Kendi ihtiyacın kategori payları**
 
 | Kendi kategori | Pay, 1 ay | Pay, 3 ay | Pay, 5 ay |
 |---|---:|---:|---:|
-| Personel ve kuvvet üretimi | %14,1 | %12,8 | %11,3 |
-| Zırhlı/mekanize ve tanksavar | %2,9 | %3,1 | %2,8 |
-| Topçu ve roket ateş desteği | %22,3 | %23,3 | %22,8 |
-| Hava ve füze savunması | %24,0 | %23,9 | %24,9 |
-| İHA, karşı-İHA ve elektronik harp | %34,5 | %34,6 | %35,9 |
-| Hava araçları | %2,2 | %2,3 | %2,1 |
+| Personel ve kuvvet üretimi | %13,7 | %12,3 | %11,2 |
+| Zırhlı/mekanize ve tanksavar | %2,9 | %3,2 | %2,9 |
+| Topçu ve roket ateş desteği | %21,9 | %23,5 | %23,8 |
+| Hava ve füze savunması | %24,2 | %23,8 | %24,1 |
+| İHA, karşı-İHA ve elektronik harp | %35,0 | %34,7 | %35,5 |
+| Hava araçları | %2,4 | %2,5 | %2,3 |
 | Lojistik ve araçlar | %0,0 | %0,0 | %0,0 |
-| Deniz kuvvetleri | %0,0 | %0,0 | %0,1 |
+| Deniz kuvvetleri | %0,0 | %0,1 | %0,1 |
 | Özel teçhizat (mühendislik, radar, K2) | %0,0 | %0,0 | %0,0 |
 
-**Optimal dağılım: 3 ay, bütçe = 0,8 × ihtiyaç = 10.363,8 milyon USD (durum: optimal)**
+**Optimal dağılım: 3 ay, bütçe = 0,8 × ihtiyaç = 10.364,8 milyon USD (durum: optimal)**
 
 | Kategori | İhtiyaç | Tahsis | Karşılama |
 |---|---:|---:|---:|
-| Personel ve kuvvet üretimi | 1.661,2 milyon USD | 1.495,1 milyon USD | %90 |
-| Zırhlı/mekanize ve tanksavar | 403,0 milyon USD | 161,2 milyon USD | %40 |
-| Topçu ve roket ateş desteği | 3.016,4 milyon USD | 2.111,5 milyon USD | %70 |
-| Hava ve füze savunması | 3.090,6 milyon USD | 2.440,7 milyon USD | %79 |
-| İHA, karşı-İHA ve elektronik harp | 4.483,8 milyon USD | 4.035,4 milyon USD | %90 |
-| Hava araçları | 292,1 milyon USD | 116,8 milyon USD | %40 |
-| Lojistik ve araçlar | 4,7 milyon USD | 1,9 milyon USD | %40 |
-| Deniz kuvvetleri | 2,9 milyon USD | 1,2 milyon USD | %40 |
+| Personel ve kuvvet üretimi | 1.593,0 milyon USD | 1.433,7 milyon USD | %90 |
+| Zırhlı/mekanize ve tanksavar | 411,0 milyon USD | 164,4 milyon USD | %40 |
+| Topçu ve roket ateş desteği | 3.043,2 milyon USD | 2.130,2 milyon USD | %70 |
+| Hava ve füze savunması | 3.078,2 milyon USD | 2.457,7 milyon USD | %80 |
+| İHA, karşı-İHA ve elektronik harp | 4.493,1 milyon USD | 4.043,8 milyon USD | %90 |
+| Hava araçları | 322,3 milyon USD | 128,9 milyon USD | %40 |
+| Lojistik ve araçlar | 5,3 milyon USD | 2,1 milyon USD | %40 |
+| Deniz kuvvetleri | 10,0 milyon USD | 4,0 milyon USD | %40 |
 | Özel teçhizat (mühendislik, radar, K2) | 0,0 milyon USD | 0,0 milyon USD | — |
 
-Yorum: GS iddialarına dayalı LightGBM tahminine göre önümüzdeki 3 ayda düşman kayıplarının tahmini değeri 28.598,3 milyon USD (28,60 milyar USD); bunun %45,2 kadarı İHA'lar kaleminden gelir. Aynı dönem için Oryx'in görsel olarak doğrulanmış alt sınırı çok daha düşüktür (557,3 milyon USD). Kendi ihtiyacın %97,7 kadarı tehdit karşılığından (κ = 0,4426 × eşlenmiş düşman değeri), kalanı Oryx'e göre kendi kayıplarımızın ikamesinden oluşur. Bütçe ihtiyacın %80'i olduğunda optimizasyon, kritikliği en yüksek kategorileri İHA, karşı-İHA ve elektronik harp (kritiklik 1,92, karşılama %90), Hava ve füze savunması (kritiklik 1,47, karşılama %79) öne alır; Personel ve kuvvet üretimi için %90 taban korunur (karşılama %90); en düşük karşılama %40 ile Zırhlı/mekanize ve tanksavar, Hava araçları, Lojistik ve araçlar, Deniz kuvvetleri kategorilerindedir. Bütçe kısıtının gölge değeri: 2,94 (ek 1 milyon USD'nin amaç fonksiyonunda sağladığı azalış). Sonuçlar birim maliyet, κ ve tehdit eşlemesi varsayımlarına duyarlıdır ve nedensel bir iddia içermez.
+Yorum: GS iddialarına dayalı LightGBM tahminine göre önümüzdeki 3 ayda düşman kayıplarının tahmini değeri 28.550,2 milyon USD (28,55 milyar USD); bunun %44,9 kadarı İHA'lar kaleminden gelir. Aynı dönem için Oryx'in görsel olarak doğrulanmış alt sınırı çok daha düşüktür (570,5 milyon USD). Kendi ihtiyacın %97,5 kadarı tehdit karşılığından (κ = 0,4426 × eşlenmiş düşman değeri), kalanı Oryx'e göre kendi kayıplarımızın ikamesinden oluşur. Bütçe ihtiyacın %80'i olduğunda optimizasyon, kritikliği en yüksek kategorileri İHA, karşı-İHA ve elektronik harp (kritiklik 1,92, karşılama %90), Hava ve füze savunması (kritiklik 1,47, karşılama %80) öne alır; Personel ve kuvvet üretimi için %90 taban korunur (karşılama %90); en düşük karşılama %40 ile Zırhlı/mekanize ve tanksavar, Hava araçları, Lojistik ve araçlar, Deniz kuvvetleri kategorilerindedir. Bütçe kısıtının gölge değeri: 2,94 (ek 1 milyon USD'nin amaç fonksiyonunda sağladığı azalış). Sonuçlar birim maliyet, κ ve tehdit eşlemesi varsayımlarına duyarlıdır ve nedensel bir iddia içermez.
 
-Duyarlılık: ihtiyacın %97,7–%97,9 kadarı tehdit kaynaklıdır (1, 3, 5 ay) ve İHA kalemi, birim maliyeti çok belirsiz olduğu hâlde düşman değerinin (GS) %45,2–%48,0 kadarını oluşturur; bu nedenle bütçenin kategorilere dağılımı esas olarak threat_map, κ ve İHA birim maliyeti varsayımlarını yansıtır.
+Duyarlılık: ihtiyacın %97,5–%97,8 kadarı tehdit kaynaklıdır (1, 3, 5 ay) ve İHA kalemi, birim maliyeti çok belirsiz olduğu hâlde düşman değerinin (GS) %44,9–%46,4 kadarını oluşturur; bu nedenle bütçenin kategorilere dağılımı esas olarak threat_map, κ ve İHA birim maliyeti varsayımlarını yansıtır.
 
 ## 2. Veri kaynakları ve doğrulama
 
@@ -91,7 +91,7 @@ Doğrulama: tüm sayılar iki ham kaynaktan (GS günlük kümülatif iddiaları 
 
 ## 3. Veri kalitesi
 
-**Seriler (36 seri, 35 uygun; dönem 2022-03 – 2026-10)**
+**Seriler (34 seri, 33 uygun; dönem 2022-03 – 2026-10)**
 
 | Seri | Başlangıç | Ay sayısı | Tahmine uygun (≥ 24 ay) | Kırpılan ay |
 |---|---|---:|---|---:|
@@ -118,7 +118,6 @@ Doğrulama: tüm sayılar iki ham kaynaktan (GS günlük kümülatif iddiaları 
 | Oryx RU – Deniz unsurları | 2022-04 | 55 | Evet | 1 |
 | Oryx RU – Özel teçhizat | 2022-03 | 56 | Evet | 0 |
 | Oryx RU – Tanklar | 2022-03 | 56 | Evet | 0 |
-| Oryx RU – İHA'lar | 2022-12 | 47 | Evet | 0 |
 | Oryx RU – Araçlar ve yakıt tankerleri | 2022-03 | 56 | Evet | 0 |
 | Oryx UA – Zırhlı muharebe araçları | 2022-03 | 56 | Evet | 0 |
 | Oryx UA – Hava savunma sistemleri | 2022-03 | 56 | Evet | 2 |
@@ -129,21 +128,20 @@ Doğrulama: tüm sayılar iki ham kaynaktan (GS günlük kümülatif iddiaları 
 | Oryx UA – Deniz unsurları | 2022-04 | 55 | Evet | 0 |
 | Oryx UA – Özel teçhizat | 2022-03 | 56 | Evet | 0 |
 | Oryx UA – Tanklar | 2022-03 | 56 | Evet | 0 |
-| Oryx UA – İHA'lar | 2023-04 | 43 | Evet | 0 |
 | Oryx UA – Araçlar ve yakıt tankerleri | 2022-03 | 56 | Evet | 1 |
 
-Oryx akış kuralı (rev. 4): bir kategorinin tür listesi değişmediyse günlük akış, kategori toplamının farkıdır. Liste değiştiyse yalnızca iki günde de bulunan listelerin farkı ile doğrulanmış saf yeniden adlandırmaların (eski liste → yeni liste, mappings.oryx_renames) farkı toplanır. Bir tarafın geçerli liste adları kümesi değiştiği günlerde (null'a eşlenen listeler dahil; ör. 2026-05'te keşif İHA'sı ve İKA listelerinin kaldırılması) o tarafın tüm kategorilerinde akış 0'ın altına inemez: bu günlerdeki negatif değerler kayıp değil, kalemlerin kategoriler arasında yeniden sınıflandırılmasıdır. Toplam 77 olay satırı; bunların 28 tanesinde akış 0'a sabitlendi. En büyük artefaktlı örnekler:
+Oryx akış kuralı (rev. 4): bir kategorinin tür listesi değişmediyse günlük akış, kategori toplamının farkıdır. Liste değiştiyse yalnızca iki günde de bulunan listelerin farkı ile doğrulanmış saf yeniden adlandırmaların (eski liste → yeni liste, mappings.oryx_renames) farkı toplanır. Bir tarafın geçerli liste adları kümesi değiştiği günlerde (null'a eşlenen listeler dahil; ör. 2026-05'te keşif İHA'sı ve İKA listelerinin kaldırılması) o tarafın tüm kategorilerinde akış 0'ın altına inemez: bu günlerdeki negatif değerler kayıp değil, kalemlerin kategoriler arasında yeniden sınıflandırılmasıdır. Toplam 72 olay satırı; bunların 27 tanesinde akış 0'a sabitlendi. En büyük artefaktlı örnekler:
 
 | Taraf | Kategori | Tarih | d_sum | d_cont | d_rename | Kullanılan akış | Yeni listeler | Kalkan listeler |
 |---|---|---|---:|---:|---:|---:|---|---|
 | RU | Araçlar ve yakıt tankerleri | 2026-05-10 | -215 | 0 | 0 | 0 | trucks and similar vehicles | trucks, vehicles, jeeps, and trains |
-| RU | İHA'lar | 2022-11-15 | -144 | 0 | 0 | 0 | unmanned combat aerial vehicles | unmanned aerial vehicles |
 | RU | Özel teçhizat | 2022-04-03 | -73 | 3 | 0 | 3 | — | anti-tank guided missiles |
-| UA | İHA'lar | 2023-03-27 | -75 | 0 | 0 | 0 | — | unmanned aerial vehicles |
 | UA | Araçlar ve yakıt tankerleri | 2026-05-04 | -57 | -57 | 0 | 0 | — | — |
 | RU | Özel teçhizat | 2022-08-13 | 53 | 0 | 0 | 0 | artillery support vehicles and equipment | — |
 | UA | Özel teçhizat | 2022-04-03 | -52 | 0 | 0 | 0 | radars and communications equipment | anti-tank guided missiles\|radars |
 | RU | Özel teçhizat | 2022-04-10 | 48 | 7 | 0 | 7 | command posts and communications stations | communications stations |
+| RU | Zırhlı muharebe araçları | 2022-04-10 | -29 | -29 | 0 | 0 | — | — |
+| RU | Zırhlı muharebe araçları | 2022-08-13 | -28 | -28 | 0 | 0 | — | — |
 
 Seviye kayması (bilgi amaçlı): son 6 ayın ortalaması / bir yıl önceki aynı 6 ayın ortalaması (2026-05..2026-10 ve 2025-05..2025-10). Bu orana göre 2026'da GS İHA serisi 7,79 katına çıkmıştır, GS araç serisi 3,89 katına çıkmıştır; bu yapısal kırılmalar tahmin belirsizliğini büyütür. Oranı > 1,5 olan seriler '↑ güçlü artış', < 0,67 olanlar '↓ güçlü azalış' olarak işaretlenmiştir.
 
@@ -172,7 +170,6 @@ Seviye kayması (bilgi amaçlı): son 6 ayın ortalaması / bir yıl önceki ayn
 | Oryx RU – Deniz unsurları | 1,3 | 0,0 | — |  |
 | Oryx RU – Özel teçhizat | 8,0 | 11,8 | 0,68 |  |
 | Oryx RU – Tanklar | 11,0 | 44,5 | 0,25 | ↓ güçlü azalış |
-| Oryx RU – İHA'lar | 0,8 | 0,2 | 5,00 | ↑ güçlü artış |
 | Oryx RU – Araçlar ve yakıt tankerleri | 51,8 | 58,8 | 0,88 |  |
 | Oryx UA – Zırhlı muharebe araçları | 122,7 | 152,2 | 0,81 |  |
 | Oryx UA – Hava savunma sistemleri | 0,5 | 2,0 | 0,25 | ↓ güçlü azalış |
@@ -183,34 +180,26 @@ Seviye kayması (bilgi amaçlı): son 6 ayın ortalaması / bir yıl önceki ayn
 | Oryx UA – Deniz unsurları | 0,3 | 0,2 | 2,00 | ↑ güçlü artış |
 | Oryx UA – Özel teçhizat | 6,7 | 9,7 | 0,69 |  |
 | Oryx UA – Tanklar | 8,8 | 26,2 | 0,34 | ↓ güçlü azalış |
-| Oryx UA – İHA'lar | 0,0 | 0,0 | — |  |
 | Oryx UA – Araçlar ve yakıt tankerleri | 10,0 | 20,5 | 0,49 | ↓ güçlü azalış |
-
-Seri başlangıç düzeltmeleri: Oryx birleşik İHA listesini keşif (hariç) ve muharebe listelerine böldüğü için (RU 2022-11-15, UA 2023-03-27) oryx:*:uav serilerinin önceki ayları farklı tanıma dayanır ve panelden çıkarılmıştır.
-
-| Seri | Doğal başlangıç | Kullanılan başlangıç | Çıkarılan ay |
-|---|---|---|---:|
-| Oryx RU – İHA'lar | 2022-04 | 2022-12 | 8 |
-| Oryx UA – İHA'lar | 2022-04 | 2023-04 | 12 |
 
 Kısmi ay sağlama kontrolü (Kasım 2026, ilk 23 gün; yalnızca gösterim — eğitimde veya değerlendirmede kullanılmaz): tempo = gerçekleşen akış / (tahmin(h=1) × 23 / 30).
 
 | Seri | Gerçekleşen (23 gün) | Tahmine göre beklenen | Kasım ilk 23 gün temposu / tahmin |
 |---|---:|---:|---:|
-| GS RU – Zırhlı muharebe araçları | 303 | 115 | 2,63 |
-| GS RU – Hava savunma sistemleri | 37,0 | 36,0 | 1,03 |
-| GS RU – Uçaklar | 0,0 | 1,8 | 0,00 |
-| GS RU – Topçu | 922 | 968 | 0,95 |
-| GS RU – Seyir füzeleri | 138 | 20,3 | 6,80 |
+| GS RU – Zırhlı muharebe araçları | 303 | 114 | 2,66 |
+| GS RU – Hava savunma sistemleri | 37,0 | 39,2 | 0,94 |
+| GS RU – Uçaklar | 0,0 | 2,0 | 0,00 |
+| GS RU – Topçu | 922 | 933 | 0,99 |
+| GS RU – Seyir füzeleri | 138 | 18,6 | 7,42 |
 | GS RU – Helikopterler | 0,0 | 0,3 | 0,00 |
-| GS RU – Çok namlulu roketatarlar | 48,0 | 56,7 | 0,85 |
+| GS RU – Çok namlulu roketatarlar | 48,0 | 56,4 | 0,85 |
 | GS RU – Deniz unsurları | 0,0 | 0,0 | 0,00 |
-| GS RU – Personel | 49.000 | 41.990 | 1,17 |
-| GS RU – Özel teçhizat | 65,0 | 83,8 | 0,78 |
-| GS RU – Tanklar | 37,0 | 42,9 | 0,86 |
-| GS RU – İHA'lar | 26.142 | 36.389 | 0,72 |
+| GS RU – Personel | 49.000 | 41.383 | 1,18 |
+| GS RU – Özel teçhizat | 65,0 | 75,1 | 0,87 |
+| GS RU – Tanklar | 37,0 | 43,1 | 0,86 |
+| GS RU – İHA'lar | 26.142 | 37.182 | 0,70 |
 | GS RU – İnsansız kara araçları | 164 | 246 | 0,67 |
-| GS RU – Araçlar ve yakıt tankerleri | 9.582 | 9.918 | 0,97 |
+| GS RU – Araçlar ve yakıt tankerleri | 9.582 | 10.146 | 0,94 |
 
 ## 4. Yöntem
 
@@ -226,53 +215,53 @@ Kısmi ay sağlama kontrolü (Kasım 2026, ilk 23 gün; yalnızca gösterim — 
 
 ## 5. Model karşılaştırması
 
-Geriye dönük test yalnızca son 12 ayı kapsar: başlangıç ayları T = 2025-10 – 2026-09; her başlangıçta modeller yalnızca T ve öncesindeki veriyle kurulur ve T + h ≤ 2026-10 olan ufuklar değerlendirilir (seri başına h = 1 için 12, h = 5 için 8 test noktası). Her (seri, ufuk) çifti bir hücredir: 35 seri × 5 ufuk = 175 hücre. Hücre MASE'si, o hücredeki test noktalarının mutlak hatasının, serinin T'ye kadarki ortalama aylık değişimine bölümünün ortalamasıdır (MASE < 1: hata, serinin tipik aylık değişiminden küçük). Bir hücreyi en düşük MASE'li model 'kazanır' (eşitlikte daha basit model).
+Geriye dönük test yalnızca son 12 ayı kapsar: başlangıç ayları T = 2025-10 – 2026-09; her başlangıçta modeller yalnızca T ve öncesindeki veriyle kurulur ve T + h ≤ 2026-10 olan ufuklar değerlendirilir (seri başına h = 1 için 12, h = 5 için 8 test noktası). Her (seri, ufuk) çifti bir hücredir: 33 seri × 5 ufuk = 165 hücre. Hücre MASE'si, o hücredeki test noktalarının mutlak hatasının, serinin T'ye kadarki ortalama aylık değişimine bölümünün ortalamasıdır (MASE < 1: hata, serinin tipik aylık değişiminden küçük). Bir hücreyi en düşük MASE'li model 'kazanır' (eşitlikte daha basit model).
 
 Nihai tahminde, projenin ana modeli olarak tüm uygun seriler ve tüm ufuklar için LightGBM kullanılır; aşağıdaki tablolar seçim için değil, LightGBM'in basit modellere göre nerede iyi ve nerede zayıf olduğunu göstermek içindir.
 
-**Genel sıralama (ortalama MASE'ye göre; 175 hücre, son 12 ay)**
+**Genel sıralama (ortalama MASE'ye göre; 165 hücre, son 12 ay)**
 
 | Sıra | Model | Ortalama MASE | Medyan MASE | Kazandığı hücre sayısı | Naive'i yenme oranı |
 |---:|---|---:|---:|---:|---:|
-| 1 | lgbm (LightGBM) | 1,932 | 0,760 | 64 (%37) | %65 |
-| 2 | naive (son değer) | 2,083 | 0,846 | 44 (%25) | — |
-| 3 | ets (sönümlü trend) | 2,354 | 0,706 | 67 (%38) | %62 |
+| 1 | lgbm (LightGBM) | 2,016 | 0,784 | 61 (%37) | %63 |
+| 2 | naive (son değer) | 2,162 | 0,846 | 41 (%25) | — |
+| 3 | ets (sönümlü trend) | 2,463 | 0,706 | 63 (%38) | %63 |
 
 **Ufka göre en iyi model (ortalama MASE)**
 
 | Ufuk | En iyi model | Ort. MASE | LightGBM ort. MASE (sıra) | Naive ort. MASE | En çok kazanan (hücre) |
 |---|---|---:|---:|---:|---|
-| h = 1 | lgbm (LightGBM) | 0,979 | 0,979 (1.) | 1,043 | ets (sönümlü trend) (15/35) |
-| h = 2 | lgbm (LightGBM) | 1,435 | 1,435 (1.) | 1,456 | ets (sönümlü trend) (17/35) |
-| h = 3 | lgbm (LightGBM) | 1,981 | 1,981 (1.) | 2,019 | ets (sönümlü trend) (15/35) |
-| h = 4 | lgbm (LightGBM) | 2,356 | 2,356 (1.) | 2,626 | lgbm (LightGBM) (16/35) |
-| h = 5 | lgbm (LightGBM) | 2,908 | 2,908 (1.) | 3,269 | lgbm (LightGBM) (18/35) |
+| h = 1 | lgbm (LightGBM) | 1,010 | 1,010 (1.) | 1,067 | lgbm (LightGBM) (13/33) |
+| h = 2 | lgbm (LightGBM) | 1,471 | 1,471 (1.) | 1,488 | ets (sönümlü trend) (17/33) |
+| h = 3 | lgbm (LightGBM) | 2,001 | 2,001 (1.) | 2,094 | ets (sönümlü trend) (15/33) |
+| h = 4 | lgbm (LightGBM) | 2,506 | 2,506 (1.) | 2,739 | lgbm (LightGBM) (14/33) |
+| h = 5 | lgbm (LightGBM) | 3,094 | 3,094 (1.) | 3,422 | lgbm (LightGBM) (17/33) |
 
 **Veri grubuna göre en iyi model (ortalama MASE)**
 
 | Grup | En iyi model | Ort. MASE | LightGBM ort. MASE (sıra) | Naive ort. MASE | En çok kazanan (hücre) |
 |---|---|---:|---:|---:|---|
-| GS – RU (iddia) | lgbm (LightGBM) | 4,107 | 4,107 (1.) | 4,347 | lgbm (LightGBM) (25/65) |
-| Oryx – RU | ets (sönümlü trend) | 0,671 | 0,690 (2.) | 0,815 | ets (sönümlü trend) (27/55) |
-| Oryx – UA | ets (sönümlü trend) | 0,587 | 0,602 (2.) | 0,674 | ets (sönümlü trend) (23/55) |
+| GS – RU (iddia) | lgbm (LightGBM) | 4,114 | 4,114 (1.) | 4,347 | naive (son değer) (25/65) |
+| Oryx – RU | ets (sönümlü trend) | 0,633 | 0,647 (2.) | 0,742 | ets (sönümlü trend) (24/50) |
+| Oryx – UA | ets (sönümlü trend) | 0,641 | 0,659 (2.) | 0,742 | ets (sönümlü trend) (21/50) |
 
 Bulgular (yalnızca yukarıdaki sayılardan):
 
-- Ortalama MASE'ye göre en iyi model lgbm (LightGBM) (1,932), medyan MASE'ye göre en iyi model ets (sönümlü trend) (0,706). Tüm modellerde ortalama MASE medyandan yüksektir; yani hata dağılımı sağa çarpıktır ve az sayıda hücredeki büyük hatalar ortalamayı yükseltir.
-- LightGBM genel sıralamada 1. sıradadır (ortalama MASE 1,932, medyan 0,760); 175 hücrenin 64 tanesini kazanır ve hücrelerin %65 kadarında naive'den daha düşük MASE'ye sahiptir. En çok hücre kazanan model: ets (sönümlü trend) (67 hücre).
+- Ortalama MASE'ye göre en iyi model lgbm (LightGBM) (2,016), medyan MASE'ye göre en iyi model ets (sönümlü trend) (0,706). Tüm modellerde ortalama MASE medyandan yüksektir; yani hata dağılımı sağa çarpıktır ve az sayıda hücredeki büyük hatalar ortalamayı yükseltir.
+- LightGBM genel sıralamada 1. sıradadır (ortalama MASE 2,016, medyan 0,784); 165 hücrenin 61 tanesini kazanır ve hücrelerin %63 kadarında naive'den daha düşük MASE'ye sahiptir. En çok hücre kazanan model: ets (sönümlü trend) (63 hücre).
 - Ufuklara göre LightGBM, ortalama MASE'de h = 1, 2, 3, 4, 5 için en iyi modeldir.
 - Gruplara göre LightGBM'in sırası: GS – RU (iddia) 1., Oryx – RU 2., Oryx – UA 2.; kategori bazında (13 kategori) LightGBM 5 kategoride ortalama MASE'de birinci sıradadır (Zırhlı muharebe araçları, Topçu, Tanklar, İHA'lar, Araçlar ve yakıt tankerleri).
-- Basit modeller: naive (son değer) genel sıralamada 2. sıradadır (ortalama MASE 2,083); en zayıf model ets (sönümlü trend) (ortalama MASE 2,354, naive'i hücrelerin yalnızca %62 kadarında yener).
+- Basit modeller: naive (son değer) genel sıralamada 2. sıradadır (ortalama MASE 2,162); en zayıf model ets (sönümlü trend) (ortalama MASE 2,463, naive'i hücrelerin yalnızca %63 kadarında yener).
 
 **Parasallaştırılmış GS toplamı (fiyatlı kategorilerin değeri) için geriye dönük test MAPE'si, son 12 ay**
 
 | h | MAPE LightGBM | MAPE naive | Nokta |
 |---:|---:|---:|---:|
-| 1 | %12,9 | %12,3 | 12 |
-| 2 | %20,7 | %20,3 | 11 |
-| 3 | %29,6 | %28,8 | 10 |
-| 4 | %30,8 | %34,2 | 9 |
-| 5 | %34,7 | %39,6 | 8 |
+| 1 | %12,3 | %12,3 | 12 |
+| 2 | %18,4 | %20,3 | 11 |
+| 3 | %27,7 | %28,8 | 10 |
+| 4 | %32,2 | %34,2 | 9 |
+| 5 | %34,4 | %39,6 | 8 |
 
 ## 6. Düşman harcama tahmini
 
@@ -282,77 +271,76 @@ Birincil kaynak GS iddialarıdır. Birim = LightGBM tahmini (pencere içindeki a
 
 | Kategori | Birim (adet) | Birim maliyet | Değer | Düşük – yüksek maliyet | Tahmin(h=5)/son ay | Not |
 |---|---:|---:|---:|---:|---:|---|
-| İHA'lar | 47.464 | 0,089377 | 4.242,2 milyon USD | 2.121,1 – 6.363,3 | 1,56 | güçlü değişim öngörüsü |
-| Araçlar ve yakıt tankerleri | 12.937 | 0,14986 | 1.938,7 milyon USD | 969,3 – 2.908,0 | 1,52 | güçlü değişim öngörüsü |
-| Personel | 54.770 | 0,024286 | 1.330,1 milyon USD | 665,1 – 1.995,2 | 0,98 |  |
-| Topçu | 1.263 | 0,8019 | 1.012,6 milyon USD | 506,3 – 1.519,0 | 1,38 |  |
-| Hava savunma sistemleri | 46,9 | 7,0079 | 328,7 milyon USD | 164,3 – 493,0 | 1,20 |  |
-| Zırhlı muharebe araçları | 150 | 0,59767 | 89,9 milyon USD | 44,9 – 134,8 | 1,15 |  |
-| Tanklar | 56,0 | 1,5507 | 86,9 milyon USD | 43,4 – 130,3 | 1,04 |  |
-| Seyir füzeleri | 26,5 | 3 | 79,4 milyon USD | 39,7 – 119,1 | 1,57 | güçlü değişim öngörüsü |
-| Çok namlulu roketatarlar | 73,9 | 0,90336 | 66,8 milyon USD | 33,4 – 100,2 | 1,36 |  |
-| Uçaklar | 2,3 | 18,799 | 43,8 milyon USD | 21,9 – 65,7 | 0,21 | güçlü değişim öngörüsü |
-| Helikopterler | 0,3 | 10,437 | 3,6 milyon USD | 1,8 – 5,3 | ∞ | güçlü değişim öngörüsü |
-| Deniz unsurları | 0,0 | 50,595 | 2,0 milyon USD | 1,0 – 3,0 | ∞ | güçlü değişim öngörüsü |
-| Özel teçhizat | 109 | — | — | — | 1,65 | güçlü değişim öngörüsü, fiyatlanmadı |
+| İHA'lar | 48.498 | 0,089377 | 4.334,6 milyon USD | 2.167,3 – 6.501,9 | 1,36 |  |
+| Araçlar ve yakıt tankerleri | 13.234 | 0,14986 | 1.983,2 milyon USD | 991,6 – 2.974,8 | 1,58 | güçlü değişim öngörüsü |
+| Personel | 53.978 | 0,024286 | 1.310,9 milyon USD | 655,5 – 1.966,4 | 0,95 |  |
+| Topçu | 1.216 | 0,8019 | 975,4 milyon USD | 487,7 – 1.463,2 | 1,46 |  |
+| Hava savunma sistemleri | 51,2 | 7,0079 | 358,6 milyon USD | 179,3 – 537,9 | 1,19 |  |
+| Zırhlı muharebe araçları | 149 | 0,59767 | 88,9 milyon USD | 44,5 – 133,4 | 1,09 |  |
+| Tanklar | 56,2 | 1,5507 | 87,1 milyon USD | 43,6 – 130,7 | 0,90 |  |
+| Seyir füzeleri | 24,3 | 3 | 72,8 milyon USD | 36,4 – 109,2 | 2,03 | güçlü değişim öngörüsü |
+| Çok namlulu roketatarlar | 73,6 | 0,90336 | 66,4 milyon USD | 33,2 – 99,7 | 1,32 |  |
+| Uçaklar | 2,6 | 18,799 | 48,7 milyon USD | 24,3 – 73,0 | 0,20 | güçlü değişim öngörüsü |
+| Helikopterler | 0,4 | 10,437 | 4,5 milyon USD | 2,3 – 6,8 | ∞ | güçlü değişim öngörüsü |
+| Deniz unsurları | 0,1 | 50,595 | 2,6 milyon USD | 1,3 – 3,9 | ∞ | güçlü değişim öngörüsü |
+| Özel teçhizat | 98,0 | — | — | — | 1,50 | güçlü değişim öngörüsü, fiyatlanmadı |
 | İnsansız kara araçları | 321 | — | — | — | 1,26 | fiyatlanmadı, yetersiz geçmiş (ma3) |
-| TOPLAM (fiyatlı) | — | — | 9.224,7 milyon USD (9,22 milyar USD) | 4.612,3 – 13.837,0 | — |  |
+| TOPLAM (fiyatlı) | — | — | 9.333,8 milyon USD (9,33 milyar USD) | 4.666,9 – 14.000,8 | — |  |
 
 **GS – 3 aylık pencere (Kasım 2026 – Ocak 2027)**
 
 | Kategori | Birim (adet) | Birim maliyet | Değer | Düşük – yüksek maliyet | Tahmin(h=5)/son ay | Not |
 |---|---:|---:|---:|---:|---:|---|
-| İHA'lar | 144.775 | 0,089377 | 12.939,5 milyon USD | 6.469,8 – 19.409,3 | 1,56 | güçlü değişim öngörüsü |
-| Araçlar ve yakıt tankerleri | 41.691 | 0,14986 | 6.247,9 milyon USD | 3.123,9 – 9.371,8 | 1,52 | güçlü değişim öngörüsü |
-| Personel | 154.532 | 0,024286 | 3.753,0 milyon USD | 1.876,5 – 5.629,4 | 0,98 |  |
-| Topçu | 4.139 | 0,8019 | 3.319,4 milyon USD | 1.659,7 – 4.979,1 | 1,38 |  |
-| Hava savunma sistemleri | 153 | 7,0079 | 1.072,3 milyon USD | 536,1 – 1.608,4 | 1,20 |  |
-| Seyir füzeleri | 105 | 3 | 316,4 milyon USD | 158,2 – 474,6 | 1,57 | güçlü değişim öngörüsü |
-| Tanklar | 185 | 1,5507 | 287,5 milyon USD | 143,7 – 431,2 | 1,04 |  |
-| Zırhlı muharebe araçları | 478 | 0,59767 | 285,5 milyon USD | 142,7 – 428,2 | 1,15 |  |
-| Çok namlulu roketatarlar | 233 | 0,90336 | 210,1 milyon USD | 105,1 – 315,2 | 1,36 |  |
-| Uçaklar | 8,0 | 18,799 | 151,3 milyon USD | 75,7 – 227,0 | 0,21 | güçlü değişim öngörüsü |
-| Helikopterler | 0,8 | 10,437 | 8,8 milyon USD | 4,4 – 13,2 | ∞ | güçlü değişim öngörüsü |
-| Deniz unsurları | 0,1 | 50,595 | 6,7 milyon USD | 3,3 – 10,0 | ∞ | güçlü değişim öngörüsü |
-| Özel teçhizat | 347 | — | — | — | 1,65 | güçlü değişim öngörüsü, fiyatlanmadı |
+| İHA'lar | 143.462 | 0,089377 | 12.822,2 milyon USD | 6.411,1 – 19.233,3 | 1,36 |  |
+| Araçlar ve yakıt tankerleri | 42.142 | 0,14986 | 6.315,4 milyon USD | 3.157,7 – 9.473,0 | 1,58 | güçlü değişim öngörüsü |
+| Personel | 148.186 | 0,024286 | 3.598,9 milyon USD | 1.799,4 – 5.398,3 | 0,95 |  |
+| Topçu | 4.158 | 0,8019 | 3.334,4 milyon USD | 1.667,2 – 5.001,6 | 1,46 |  |
+| Hava savunma sistemleri | 166 | 7,0079 | 1.164,1 milyon USD | 582,0 – 1.746,1 | 1,19 |  |
+| Seyir füzeleri | 111 | 3 | 333,2 milyon USD | 166,6 – 499,8 | 2,03 | güçlü değişim öngörüsü |
+| Tanklar | 190 | 1,5507 | 295,0 milyon USD | 147,5 – 442,5 | 0,90 |  |
+| Zırhlı muharebe araçları | 474 | 0,59767 | 283,1 milyon USD | 141,6 – 424,7 | 1,09 |  |
+| Çok namlulu roketatarlar | 244 | 0,90336 | 220,0 milyon USD | 110,0 – 330,0 | 1,32 |  |
+| Uçaklar | 8,1 | 18,799 | 152,9 milyon USD | 76,4 – 229,3 | 0,20 | güçlü değişim öngörüsü |
+| Deniz unsurları | 0,4 | 50,595 | 21,3 milyon USD | 10,7 – 32,0 | ∞ | güçlü değişim öngörüsü |
+| Helikopterler | 0,9 | 10,437 | 9,7 milyon USD | 4,9 – 14,6 | ∞ | güçlü değişim öngörüsü |
+| Özel teçhizat | 322 | — | — | — | 1,50 | güçlü değişim öngörüsü, fiyatlanmadı |
 | İnsansız kara araçları | 964 | — | — | — | 1,26 | fiyatlanmadı, yetersiz geçmiş (ma3) |
-| TOPLAM (fiyatlı) | — | — | 28.598,3 milyon USD (28,60 milyar USD) | 14.299,2 – 42.897,5 | — |  |
+| TOPLAM (fiyatlı) | — | — | 28.550,2 milyon USD (28,55 milyar USD) | 14.275,1 – 42.825,4 | — |  |
 
 **GS – 5 aylık pencere (Kasım 2026 – Mart 2027)**
 
 | Kategori | Birim (adet) | Birim maliyet | Değer | Düşük – yüksek maliyet | Tahmin(h=5)/son ay | Not |
 |---|---:|---:|---:|---:|---:|---|
-| İHA'lar | 293.069 | 0,089377 | 26.193,6 milyon USD | 13.096,8 – 39.290,4 | 1,56 | güçlü değişim öngörüsü |
-| Araçlar ve yakıt tankerleri | 79.774 | 0,14986 | 11.955,0 milyon USD | 5.977,5 – 17.932,4 | 1,52 | güçlü değişim öngörüsü |
-| Personel | 259.470 | 0,024286 | 6.301,5 milyon USD | 3.150,7 – 9.452,2 | 0,98 |  |
-| Topçu | 7.537 | 0,8019 | 6.044,0 milyon USD | 3.022,0 – 9.066,0 | 1,38 |  |
-| Hava savunma sistemleri | 277 | 7,0079 | 1.942,0 milyon USD | 971,0 – 2.913,0 | 1,20 |  |
-| Seyir füzeleri | 169 | 3 | 508,0 milyon USD | 254,0 – 762,0 | 1,57 | güçlü değişim öngörüsü |
-| Tanklar | 321 | 1,5507 | 498,3 milyon USD | 249,1 – 747,4 | 1,04 |  |
-| Zırhlı muharebe araçları | 832 | 0,59767 | 497,2 milyon USD | 248,6 – 745,8 | 1,15 |  |
-| Çok namlulu roketatarlar | 441 | 0,90336 | 398,3 milyon USD | 199,2 – 597,5 | 1,36 |  |
-| Uçaklar | 12,0 | 18,799 | 226,0 milyon USD | 113,0 – 339,0 | 0,21 | güçlü değişim öngörüsü |
-| Deniz unsurları | 0,6 | 50,595 | 28,2 milyon USD | 14,1 – 42,2 | ∞ | güçlü değişim öngörüsü |
-| Helikopterler | 1,6 | 10,437 | 17,1 milyon USD | 8,6 – 25,7 | ∞ | güçlü değişim öngörüsü |
-| Özel teçhizat | 656 | — | — | — | 1,65 | güçlü değişim öngörüsü, fiyatlanmadı |
+| İHA'lar | 275.101 | 0,089377 | 24.587,7 milyon USD | 12.293,8 – 36.881,5 | 1,36 |  |
+| Araçlar ve yakıt tankerleri | 81.012 | 0,14986 | 12.140,5 milyon USD | 6.070,3 – 18.210,8 | 1,58 | güçlü değişim öngörüsü |
+| Topçu | 7.783 | 0,8019 | 6.240,8 milyon USD | 3.120,4 – 9.361,2 | 1,46 |  |
+| Personel | 252.496 | 0,024286 | 6.132,1 milyon USD | 3.066,1 – 9.198,2 | 0,95 |  |
+| Hava savunma sistemleri | 291 | 7,0079 | 2.042,7 milyon USD | 1.021,4 – 3.064,1 | 1,19 |  |
+| Seyir füzeleri | 180 | 3 | 539,9 milyon USD | 270,0 – 809,9 | 2,03 | güçlü değişim öngörüsü |
+| Zırhlı muharebe araçları | 839 | 0,59767 | 501,6 milyon USD | 250,8 – 752,4 | 1,09 |  |
+| Tanklar | 313 | 1,5507 | 484,6 milyon USD | 242,3 – 727,0 | 0,90 |  |
+| Çok namlulu roketatarlar | 455 | 0,90336 | 410,6 milyon USD | 205,3 – 615,9 | 1,32 |  |
+| Uçaklar | 12,0 | 18,799 | 225,3 milyon USD | 112,7 – 338,0 | 0,20 | güçlü değişim öngörüsü |
+| Deniz unsurları | 0,8 | 50,595 | 39,0 milyon USD | 19,5 – 58,6 | ∞ | güçlü değişim öngörüsü |
+| Helikopterler | 1,7 | 10,437 | 18,2 milyon USD | 9,1 – 27,3 | ∞ | güçlü değişim öngörüsü |
+| Özel teçhizat | 586 | — | — | — | 1,50 | güçlü değişim öngörüsü, fiyatlanmadı |
 | İnsansız kara araçları | 1.607 | — | — | — | 1,26 | fiyatlanmadı, yetersiz geçmiş (ma3) |
-| TOPLAM (fiyatlı) | — | — | 54.609,2 milyon USD (54,61 milyar USD) | 27.304,6 – 81.913,8 | — |  |
+| TOPLAM (fiyatlı) | — | — | 53.363,2 milyon USD (53,36 milyar USD) | 26.681,6 – 80.044,9 | — |  |
 
 **Oryx-RU karşılaştırması: tahmini değer (milyon USD); Oryx görsel olarak doğrulanmış alt sınırdır**
 
 | Kategori | GS 1 ay | Oryx 1 ay | GS 3 ay | Oryx 3 ay | GS 5 ay | Oryx 5 ay |
 |---|---:|---:|---:|---:|---:|---:|
-| Zırhlı muharebe araçları | 89,9 | 8,9 | 285,5 | 23,1 | 497,2 | 42,1 |
-| Hava savunma sistemleri | 328,7 | 48,3 | 1.072,3 | 139,0 | 1.942,0 | 250,6 |
-| Uçaklar | 43,8 | 58,5 | 151,3 | 183,3 | 226,0 | 282,3 |
-| Topçu | 1.012,6 | 12,7 | 3.319,4 | 36,8 | 6.044,0 | 65,9 |
-| Helikopterler | 3,6 | 15,0 | 8,8 | 36,1 | 17,1 | 73,7 |
-| Çok namlulu roketatarlar | 66,8 | 4,7 | 210,1 | 14,7 | 398,3 | 26,2 |
-| Deniz unsurları | 2,0 | 27,3 | 6,7 | 77,5 | 28,2 | 147,8 |
-| Tanklar | 86,9 | 8,8 | 287,5 | 31,8 | 498,3 | 53,8 |
-| İHA'lar | 4.242,2 | 0,0 | 12.939,5 | 0,0 | 26.193,6 | 0,1 |
-| Araçlar ve yakıt tankerleri | 1.938,7 | 5,3 | 6.247,9 | 15,0 | 11.955,0 | 26,6 |
-| TOPLAM (fiyatlı) | 9.224,7 | 189,3 | 28.598,3 | 557,3 | 54.609,2 | 969,2 |
+| Zırhlı muharebe araçları | 88,9 | 9,0 | 283,1 | 25,2 | 501,6 | 40,1 |
+| Hava savunma sistemleri | 358,6 | 44,1 | 1.164,1 | 139,9 | 2.042,7 | 252,1 |
+| Uçaklar | 48,7 | 60,2 | 152,9 | 177,2 | 225,3 | 290,1 |
+| Topçu | 975,4 | 14,1 | 3.334,4 | 40,4 | 6.240,8 | 69,7 |
+| Helikopterler | 4,5 | 15,8 | 9,7 | 39,4 | 18,2 | 74,5 |
+| Çok namlulu roketatarlar | 66,4 | 4,6 | 220,0 | 15,3 | 410,6 | 26,1 |
+| Deniz unsurları | 2,6 | 29,5 | 21,3 | 84,9 | 39,0 | 149,3 |
+| Tanklar | 87,1 | 10,2 | 295,0 | 32,1 | 484,6 | 55,7 |
+| Araçlar ve yakıt tankerleri | 1.983,2 | 5,5 | 6.315,4 | 16,0 | 12.140,5 | 27,6 |
+| TOPLAM (fiyatlı) | 9.333,8 | 193,2 | 28.550,2 | 570,5 | 53.363,2 | 985,3 |
 
 ![Şekil 1 – GS düşman tahmini değeri, 1/3/5 aylık pencereler, kategori kırılımı (ilk 7 kategori + Diğer)](figures/fig1_dusman_deger.png)
 
@@ -366,50 +354,50 @@ _Şekil 2 – W = 5 değerine göre en büyük 4 düşman kategorisi: son 24 ay 
 
 İhtiyaç = ikame (kendi kayıplarımızın değeri, Oryx UA) + tehdit karşılığı (κ = 0,442632 × threat_map ile eşlenen düşman değeri, kaynak: GS).
 
-**1 aylık ihtiyaç (milyon USD); toplam = 4.173,6 milyon USD (4,17 milyar USD)**
+**1 aylık ihtiyaç (milyon USD); toplam = 4.227,5 milyon USD (4,23 milyar USD)**
 
 | Kategori | İkame | Tehdit | Toplam | Pay |
 |---|---:|---:|---:|---:|
-| Personel ve kuvvet üretimi | 0,0 | 588,8 | 588,8 | %14,1 |
-| Zırhlı/mekanize ve tanksavar | 40,8 | 78,2 | 119,0 | %2,9 |
-| Topçu ve roket ateş desteği | 22,8 | 906,9 | 929,7 | %22,3 |
-| Hava ve füze savunması | 5,0 | 995,0 | 1.000,0 | %24,0 |
-| İHA, karşı-İHA ve elektronik harp | 0,0 | 1.440,7 | 1.440,7 | %34,5 |
-| Hava araçları | 20,4 | 72,7 | 93,1 | %2,2 |
-| Lojistik ve araçlar | 1,4 | 0,0 | 1,4 | %0,0 |
-| Deniz kuvvetleri | 0,0 | 0,9 | 0,9 | %0,0 |
+| Personel ve kuvvet üretimi | 0,0 | 580,3 | 580,3 | %13,7 |
+| Zırhlı/mekanize ve tanksavar | 43,4 | 77,9 | 121,4 | %2,9 |
+| Topçu ve roket ateş desteği | 23,8 | 900,1 | 923,9 | %21,9 |
+| Hava ve füze savunması | 5,9 | 1.015,1 | 1.021,0 | %24,2 |
+| İHA, karşı-İHA ve elektronik harp | 0,0 | 1.477,6 | 1.477,6 | %35,0 |
+| Hava araçları | 21,3 | 79,4 | 100,7 | %2,4 |
+| Lojistik ve araçlar | 1,6 | 0,0 | 1,6 | %0,0 |
+| Deniz kuvvetleri | 0,0 | 1,1 | 1,1 | %0,0 |
 | Özel teçhizat (mühendislik, radar, K2) | 0,0 | 0,0 | 0,0 | %0,0 |
-| TOPLAM | 90,4 | 4.083,1 | 4.173,6 | %100,0 |
+| TOPLAM | 96,0 | 4.131,5 | 4.227,5 | %100,0 |
 
-**3 aylık ihtiyaç (milyon USD); toplam = 12.954,7 milyon USD (12,95 milyar USD)**
+**3 aylık ihtiyaç (milyon USD); toplam = 12.955,9 milyon USD (12,96 milyar USD)**
 
 | Kategori | İkame | Tehdit | Toplam | Pay |
 |---|---:|---:|---:|---:|
-| Personel ve kuvvet üretimi | 0,0 | 1.661,2 | 1.661,2 | %12,8 |
-| Zırhlı/mekanize ve tanksavar | 149,4 | 253,6 | 403,0 | %3,1 |
-| Topçu ve roket ateş desteği | 71,4 | 2.945,0 | 3.016,4 | %23,3 |
-| Hava ve füze savunması | 15,9 | 3.074,6 | 3.090,6 | %23,9 |
-| İHA, karşı-İHA ve elektronik harp | 0,0 | 4.483,8 | 4.483,8 | %34,6 |
-| Hava araçları | 54,8 | 237,3 | 292,1 | %2,3 |
-| Lojistik ve araçlar | 4,7 | 0,0 | 4,7 | %0,0 |
-| Deniz kuvvetleri | 0,0 | 2,9 | 2,9 | %0,0 |
+| Personel ve kuvvet üretimi | 0,0 | 1.593,0 | 1.593,0 | %12,3 |
+| Zırhlı/mekanize ve tanksavar | 155,1 | 255,9 | 411,0 | %3,2 |
+| Topçu ve roket ateş desteği | 72,2 | 2.971,0 | 3.043,2 | %23,5 |
+| Hava ve füze savunması | 21,0 | 3.057,2 | 3.078,2 | %23,8 |
+| İHA, karşı-İHA ve elektronik harp | 0,0 | 4.493,1 | 4.493,1 | %34,7 |
+| Hava araçları | 64,6 | 257,6 | 322,3 | %2,5 |
+| Lojistik ve araçlar | 5,3 | 0,0 | 5,3 | %0,0 |
+| Deniz kuvvetleri | 0,6 | 9,4 | 10,0 | %0,1 |
 | Özel teçhizat (mühendislik, radar, K2) | 0,0 | 0,0 | 0,0 | %0,0 |
-| TOPLAM | 296,2 | 12.658,5 | 12.954,7 | %100,0 |
+| TOPLAM | 318,7 | 12.637,2 | 12.955,9 | %100,0 |
 
-**5 aylık ihtiyaç (milyon USD); toplam = 24.688,3 milyon USD (24,69 milyar USD)**
+**5 aylık ihtiyaç (milyon USD); toplam = 24.151,7 milyon USD (24,15 milyar USD)**
 
 | Kategori | İkame | Tehdit | Toplam | Pay |
 |---|---:|---:|---:|---:|
-| Personel ve kuvvet üretimi | 0,0 | 2.789,2 | 2.789,2 | %11,3 |
-| Zırhlı/mekanize ve tanksavar | 259,0 | 440,6 | 699,6 | %2,8 |
-| Topçu ve roket ateş desteği | 125,8 | 5.497,4 | 5.623,2 | %22,8 |
-| Hava ve füze savunması | 23,9 | 6.129,5 | 6.153,4 | %24,9 |
-| İHA, karşı-İHA ve elektronik harp | 0,0 | 8.872,7 | 8.872,7 | %35,9 |
-| Hava araçları | 96,9 | 429,8 | 526,7 | %2,1 |
-| Lojistik ve araçlar | 8,3 | 0,0 | 8,3 | %0,0 |
-| Deniz kuvvetleri | 2,8 | 12,5 | 15,2 | %0,1 |
+| Personel ve kuvvet üretimi | 0,0 | 2.714,3 | 2.714,3 | %11,2 |
+| Zırhlı/mekanize ve tanksavar | 257,4 | 436,5 | 694,0 | %2,9 |
+| Topçu ve roket ateş desteği | 122,0 | 5.631,0 | 5.753,0 | %23,8 |
+| Hava ve füze savunması | 31,7 | 5.788,4 | 5.820,2 | %24,1 |
+| İHA, karşı-İHA ve elektronik harp | 0,0 | 8.580,6 | 8.580,6 | %35,5 |
+| Hava araçları | 109,3 | 452,1 | 561,4 | %2,3 |
+| Lojistik ve araçlar | 9,5 | 0,0 | 9,5 | %0,0 |
+| Deniz kuvvetleri | 1,5 | 17,3 | 18,8 | %0,1 |
 | Özel teçhizat (mühendislik, radar, K2) | 0,0 | 0,0 | 0,0 | %0,0 |
-| TOPLAM | 516,6 | 24.171,7 | 24.688,3 | %100,0 |
+| TOPLAM | 531,5 | 23.620,3 | 24.151,7 | %100,0 |
 
 ![Şekil 3 – Pencereye göre ihtiyaç bütçesi](figures/fig3_ihtiyac.png)
 
@@ -419,48 +407,48 @@ _Şekil 3 – Pencereye göre ihtiyaç bütçesi_
 
 | Pencere | RUS resmî savunma bütçesi (aylık/12) | Tahmini düşman değeri | Oran | Bütçe durumu |
 |---|---:|---:|---:|---|
-| 1 ay | 11.966,3 milyon USD | 9.224,7 milyon USD | %77,1 | budget_law |
-| 3 ay | 40.814,2 milyon USD | 28.598,3 milyon USD | %70,1 | budget_law, draft_2027_29_budget |
-| 5 ay | 74.577,6 milyon USD | 54.609,2 milyon USD | %73,2 | budget_law, draft_2027_29_budget |
+| 1 ay | 11.966,3 milyon USD | 9.333,8 milyon USD | %78,0 | budget_law |
+| 3 ay | 40.814,2 milyon USD | 28.550,2 milyon USD | %70,0 | budget_law, draft_2027_29_budget |
+| 5 ay | 74.577,6 milyon USD | 53.363,2 milyon USD | %71,6 | budget_law, draft_2027_29_budget |
 
 **UKR 2026 savunma ve güvenlik bütçesi 97,6 milyar USD (amended_budget); 2027 ayları için 2026 vekil olarak kullanılmıştır**
 
 | Pencere | UKR resmî savunma-güvenlik bütçesi (aylık/12) | Kendi ihtiyaç | Oran | 2026 vekil kullanılan aylar |
 |---|---:|---:|---:|---|
-| 1 ay | 8.133,3 milyon USD | 4.173,6 milyon USD | %51,3 | — |
-| 3 ay | 24.400,0 milyon USD | 12.954,7 milyon USD | %53,1 | 2027-01 |
-| 5 ay | 40.666,7 milyon USD | 24.688,3 milyon USD | %60,7 | 2027-01, 2027-02, 2027-03 |
+| 1 ay | 8.133,3 milyon USD | 4.227,5 milyon USD | %52,0 | — |
+| 3 ay | 24.400,0 milyon USD | 12.955,9 milyon USD | %53,1 | 2027-01 |
+| 5 ay | 40.666,7 milyon USD | 24.151,7 milyon USD | %59,4 | 2027-01, 2027-02, 2027-03 |
 
 ## 8. Verilen bütçeyle optimal dağılım
 
 Doğrusal program: toplam tahsis ≤ bütçe; her kategori için açık, artan cezalı dört banda ayrılır (dışbükey); kritiklik ağırlığı tehdit payına göre artar; ihtiyacın üzerindeki tahsis (en fazla %25) çok küçük bir ödülle (ε) değerlendirilir. Gölge değer, bütçe kısıtının dual değeridir (ek 1 milyon USD'nin amaç fonksiyonundaki azalışı). Bütçe, tabanların toplamından (personel için ihtiyacın %90'ı) küçük olduğunda tabanlar φ = bütçe / taban toplamı oranında küçültülür (durum: tabanlar gevşetildi); bu durumda bütçe kısıtının dual değeri bütçenin marjinal değerini göstermez ve gölge değer tabanlar gevşetildiği için tanımsız olarak verilir (CSV'de boş/NaN).
 
-**3 ay, bütçe = 0,8 × ihtiyaç = 10.363,8 milyon USD — durum: optimal, φ = 1,000, toplam açık 2.590,9 milyon USD, dağıtılmayan 0,0 milyon USD, gölge değer 2,943**
+**3 ay, bütçe = 0,8 × ihtiyaç = 10.364,8 milyon USD — durum: optimal, φ = 1,000, toplam açık 2.591,2 milyon USD, dağıtılmayan 0,0 milyon USD, gölge değer 2,935**
 
 | Kategori | İhtiyaç | Tahsis | Karşılama | Açık | Fazla | Kritiklik | Taban | Durum |
 |---|---:|---:|---:|---:|---:|---:|---:|---|
-| Personel ve kuvvet üretimi | 1.661,2 | 1.495,1 | %90,0 | 166,1 | 0,0 | 1,025 | %90 | aktif |
-| Zırhlı/mekanize ve tanksavar | 403,0 | 161,2 | %40,0 | 241,8 | 0,0 | 0,580 | %0 | aktif |
-| Topçu ve roket ateş desteği | 3.016,4 | 2.111,5 | %70,0 | 904,9 | 0,0 | 1,431 | %0 | aktif |
-| Hava ve füze savunması | 3.090,6 | 2.440,7 | %79,0 | 649,9 | 0,0 | 1,472 | %0 | aktif |
-| İHA, karşı-İHA ve elektronik harp | 4.483,8 | 4.035,4 | %90,0 | 448,4 | 0,0 | 1,917 | %0 | aktif |
-| Hava araçları | 292,1 | 116,8 | %40,0 | 175,2 | 0,0 | 0,575 | %0 | aktif |
-| Lojistik ve araçlar | 4,7 | 1,9 | %40,0 | 2,8 | 0,0 | 0,500 | %0 | aktif |
-| Deniz kuvvetleri | 2,9 | 1,2 | %40,0 | 1,8 | 0,0 | 0,501 | %0 | aktif |
+| Personel ve kuvvet üretimi | 1.593,0 | 1.433,7 | %90,0 | 159,3 | 0,0 | 1,004 | %90 | aktif |
+| Zırhlı/mekanize ve tanksavar | 411,0 | 164,4 | %40,0 | 246,6 | 0,0 | 0,581 | %0 | aktif |
+| Topçu ve roket ateş desteği | 3.043,2 | 2.130,2 | %70,0 | 913,0 | 0,0 | 1,440 | %0 | aktif |
+| Hava ve füze savunması | 3.078,2 | 2.457,7 | %79,8 | 620,5 | 0,0 | 1,468 | %0 | aktif |
+| İHA, karşı-İHA ve elektronik harp | 4.493,1 | 4.043,8 | %90,0 | 449,3 | 0,0 | 1,922 | %0 | aktif |
+| Hava araçları | 322,3 | 128,9 | %40,0 | 193,4 | 0,0 | 0,582 | %0 | aktif |
+| Lojistik ve araçlar | 5,3 | 2,1 | %40,0 | 3,2 | 0,0 | 0,500 | %0 | aktif |
+| Deniz kuvvetleri | 10,0 | 4,0 | %40,0 | 6,0 | 0,0 | 0,503 | %0 | aktif |
 | Özel teçhizat (mühendislik, radar, K2) | 0,0 | 0,0 | — | 0,0 | 0,0 | — | %0 | ihtiyaç yok |
 
-**3 ay, bütçe = 1,0 × ihtiyaç = 12.954,7 milyon USD — durum: optimal, φ = 1,000, toplam açık 0,0 milyon USD, dağıtılmayan 0,0 milyon USD, gölge değer 0,019**
+**3 ay, bütçe = 1,0 × ihtiyaç = 12.955,9 milyon USD — durum: optimal, φ = 1,000, toplam açık 0,0 milyon USD, dağıtılmayan 0,0 milyon USD, gölge değer 0,019**
 
 | Kategori | İhtiyaç | Tahsis | Karşılama | Açık | Fazla | Kritiklik | Taban | Durum |
 |---|---:|---:|---:|---:|---:|---:|---:|---|
-| Personel ve kuvvet üretimi | 1.661,2 | 1.661,2 | %100,0 | 0,0 | 0,0 | 1,025 | %90 | aktif |
-| Zırhlı/mekanize ve tanksavar | 403,0 | 403,0 | %100,0 | 0,0 | 0,0 | 0,580 | %0 | aktif |
-| Topçu ve roket ateş desteği | 3.016,4 | 3.016,4 | %100,0 | 0,0 | 0,0 | 1,431 | %0 | aktif |
-| Hava ve füze savunması | 3.090,6 | 3.090,6 | %100,0 | 0,0 | 0,0 | 1,472 | %0 | aktif |
-| İHA, karşı-İHA ve elektronik harp | 4.483,8 | 4.483,8 | %100,0 | 0,0 | 0,0 | 1,917 | %0 | aktif |
-| Hava araçları | 292,1 | 292,1 | %100,0 | 0,0 | 0,0 | 0,575 | %0 | aktif |
-| Lojistik ve araçlar | 4,7 | 4,7 | %100,0 | 0,0 | 0,0 | 0,500 | %0 | aktif |
-| Deniz kuvvetleri | 2,9 | 2,9 | %100,0 | 0,0 | 0,0 | 0,501 | %0 | aktif |
+| Personel ve kuvvet üretimi | 1.593,0 | 1.593,0 | %100,0 | 0,0 | 0,0 | 1,004 | %90 | aktif |
+| Zırhlı/mekanize ve tanksavar | 411,0 | 411,0 | %100,0 | 0,0 | 0,0 | 0,581 | %0 | aktif |
+| Topçu ve roket ateş desteği | 3.043,2 | 3.043,2 | %100,0 | 0,0 | 0,0 | 1,440 | %0 | aktif |
+| Hava ve füze savunması | 3.078,2 | 3.078,2 | %100,0 | 0,0 | 0,0 | 1,468 | %0 | aktif |
+| İHA, karşı-İHA ve elektronik harp | 4.493,1 | 4.493,1 | %100,0 | 0,0 | 0,0 | 1,922 | %0 | aktif |
+| Hava araçları | 322,3 | 322,3 | %100,0 | 0,0 | 0,0 | 0,582 | %0 | aktif |
+| Lojistik ve araçlar | 5,3 | 5,3 | %100,0 | 0,0 | 0,0 | 0,500 | %0 | aktif |
+| Deniz kuvvetleri | 10,0 | 10,0 | %100,0 | 0,0 | 0,0 | 0,503 | %0 | aktif |
 | Özel teçhizat (mühendislik, radar, K2) | 0,0 | 0,0 | — | 0,0 | 0,0 | — | %0 | ihtiyaç yok |
 
 Kullanıcı bütçesi verilmedi (python -I -m sbai all --budget-usd-m B veya optimize komutuyla eklenebilir).
@@ -481,17 +469,17 @@ _Şekil 6 – Bütçe taraması: kategori bazında karşılama oranı (3 ay); ya
 
 | Bütçe / ihtiyaç | Bütçe | Toplam açık | Amaç değeri |
 |---:|---:|---:|---:|
-| 0,5 | 6.477,4 | 6.477,4 | 26.116,5 |
-| 0,6 | 7.772,8 | 5.181,9 | 17.423,9 |
-| 0,7 | 9.068,3 | 3.886,4 | 10.145,5 |
-| 0,8 | 10.363,8 | 2.590,9 | 5.334,7 |
-| 0,9 | 11.659,2 | 1.295,5 | 1.849,4 |
-| 1,0 | 12.954,7 | 0,0 | 0,0 |
-| 1,1 | 14.250,2 | 0,0 | -24,1 |
-| 1,2 | 15.545,7 | 0,0 | -42,8 |
-| 1,3 | 16.841,1 | 0,0 | -48,9 |
-| 1,4 | 18.136,6 | 0,0 | -48,9 |
-| 1,5 | 19.432,1 | 0,0 | -48,9 |
+| 0,5 | 6.478,0 | 6.478,0 | 25.960,3 |
+| 0,6 | 7.773,6 | 5.182,4 | 17.355,4 |
+| 0,7 | 9.069,2 | 3.886,8 | 10.099,6 |
+| 0,8 | 10.364,8 | 2.591,2 | 5.322,5 |
+| 0,9 | 11.660,3 | 1.295,6 | 1.842,9 |
+| 1,0 | 12.955,9 | 0,0 | 0,0 |
+| 1,1 | 14.251,5 | 0,0 | -24,1 |
+| 1,2 | 15.547,1 | 0,0 | -42,9 |
+| 1,3 | 16.842,7 | 0,0 | -48,9 |
+| 1,4 | 18.138,3 | 0,0 | -48,9 |
+| 1,5 | 19.433,9 | 0,0 | -48,9 |
 
 ## 9. Varsayımlar ve sınırlılıklar
 
@@ -499,10 +487,10 @@ _Şekil 6 – Bütçe taraması: kategori bazında karşılama oranı (3 ay); ya
 - Oryx yalnızca görsel olarak doğrulanmış kayıpları içerir; bu nedenle bir alt sınırdır ve kaybın gerçekleştiği tarihi değil belgelenme tarihini yansıtır (toplu güncellemeler aylık akışlarda sıçramalara yol açar).
 - Birim maliyetler, Forbes Ukraine temelli toplamlardan (index.minfin.com.ua) türetilmiş ortalama örtük değerlerdir; İHA birim maliyeti özellikle belirsizdir (GS İHA sayıları son 6 ayda bir yıl önceki aynı ayların 7,79 katıdır ve tür karışımı bilinmiyor; gerçek ortalama birim maliyet çok daha düşük olabilir). Kendi kayıplarımıza aynı ortalamalar uygulanmıştır.
 - Personel maliyeti yalnızca işe alım (imza) primini kapsar; maaş, ölüm/yaralanma tazminatları dahil değildir.
-- threat_map (düşman kategorisi → kendi yetenek alanı eşlemesi) ve κ politika varsayımlarıdır. Eşleme revizyonu (rev. 4b): düşmanın araç kayıpları ('vehicles') %50 'İHA, karşı-İHA ve elektronik harp', %50 'Topçu ve roket ateş desteği' olarak eşlenir (araç hareketinin İHA/elektronik harp ve ateş desteğiyle engellenmesi; önceki sürümde tamamı 'Lojistik ve araçlar' kategorisine gidiyordu). Böylece kendi 'Lojistik ve araçlar' ihtiyacı yalnızca kendi araç kayıplarımızın ikamesinden gelir (5 ay: 8,3 milyon USD).
+- threat_map (düşman kategorisi → kendi yetenek alanı eşlemesi) ve κ politika varsayımlarıdır. Eşleme revizyonu (rev. 4b): düşmanın araç kayıpları ('vehicles') %50 'İHA, karşı-İHA ve elektronik harp', %50 'Topçu ve roket ateş desteği' olarak eşlenir (araç hareketinin İHA/elektronik harp ve ateş desteğiyle engellenmesi; önceki sürümde tamamı 'Lojistik ve araçlar' kategorisine gidiyordu). Böylece kendi 'Lojistik ve araçlar' ihtiyacı yalnızca kendi araç kayıplarımızın ikamesinden gelir (5 ay: 9,5 milyon USD).
 - Mühimmat, yakıt, maaşlar ve dış yardım modellenmemiştir; özel teçhizat ve insansız kara araçları fiyatlanmamıştır ve para toplamlarına girmez.
 - 2026'daki yapısal değişimler geçmişe dayalı modellerin güvenilirliğini azaltır (son 6 ayın bir yıl önceki aynı aylara oranı > 1,5 olan GS serileri: İHA'lar 7,79×, Özel teçhizat 5,65×, Hava savunma sistemleri 4,35×, Araçlar ve yakıt tankerleri 3,89×, Çok namlulu roketatarlar 3,21×, Topçu 1,56×). Tahminler tek bir değerdir (tahmin aralığı verilmez); olası hata büyüklüğü için bölüm 5'teki geriye dönük test hatalarına bakılabilir.
-- Seri başlangıç düzeltmelerinden sonra Oryx'in muharebe İHA'sı sayıları çok küçüktür (RU: 47 ayda toplam 22 adet, UA: 43 ayda toplam 12 adet). Bu nedenle kendi İHA ikame ihtiyacı ≈ 0'dır ve 'İHA, karşı-İHA ve elektronik harp' bütçesi neredeyse tamamen tehdit tarafından gelir (5 ay: ikame 0,0 milyon USD, tehdit 8.872,7 milyon USD).
+- Oryx yalnızca enkazı fotoğraflanıp tanınan İHA'ları sayar; keşif İHA listesi Mayıs 2026'da kesildi, muharebe İHA sayıları ise neredeyse sıfırdır. Bu nedenle Oryx İHA serileri panelden çıkarılmıştır; kendi İHA ikame ihtiyacı 0'dır ve 'İHA, karşı-İHA ve elektronik harp' bütçesi neredeyse tamamen tehdit tarafından gelir (5 ay: ikame 0,0 milyon USD, tehdit 8.580,6 milyon USD).
 - LightGBM tüm seriler için tek model olarak kullanılır; bölüm 5'e göre geriye dönük testte genel sıralamada 1. sıradadır ve bazı ufuk/gruplarda başka modeller daha düşük ortalama MASE vermiştir.
 - RUS 2027 savunma bütçesi taslaktır; UKR için 2027 aylarında 2026 bütçesi vekil olarak kullanılmıştır. Resmî bütçe karşılaştırmaları yalnızca makullük bağlamıdır.
 - Sonuçlar tahmine dayalı ve korelasyoneldir; hiçbir nedensel iddia içermez.

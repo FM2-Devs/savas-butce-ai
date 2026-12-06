@@ -1,7 +1,7 @@
 # Data quality report
-Generated (UTC): 2026-12-06T01:05:50Z  
+Generated (UTC): 2026-12-06T12:15:55Z  
 Panel months: 2022-03 .. 2026-10 (end_month setting: auto; last complete month GS = 2026-10, Oryx = 2026-10)  
-Series: 36 (35 eligible with >= 24 months; ineligible: gs:RU:ugv)
+Series: 34 (33 eligible with >= 24 months; ineligible: gs:RU:ugv)
 ## Sources
 | source | commit | commit_date | fetch_mode | files |
 |---|---|---|---|---|
@@ -27,7 +27,7 @@ Fields deliberately ignored (`mappings.gs_ignored_fields`; any other unused fiel
 | russia_losses_equipment_correction.json | day | 28 | 2022-10-13 | 2025-12-31 | int |
 
 ### Oryx (visually confirmed, leedrake5 byType snapshots)
-Files: 1734 (2022-02-24 .. 2026-11-23); rows read: 89854; rows kept: 79687; missing dates: none
+Files: 1734 (2022-02-24 .. 2026-11-23); rows read: 89854; rows kept: 76105; missing dates: none
 
 ## Series (panel, after series start overrides)
 | series_id | start | end | n_months | eligible | n_clipped | total |
@@ -55,7 +55,6 @@ Files: 1734 (2022-02-24 .. 2026-11-23); rows read: 89854; rows kept: 79687; miss
 | oryx:RU:naval | 2022-04 | 2026-10 | 55 | True | 1 | 38 |
 | oryx:RU:special | 2022-03 | 2026-10 | 56 | True | 0 | 1423 |
 | oryx:RU:tank | 2022-03 | 2026-10 | 56 | True | 0 | 4418 |
-| oryx:RU:uav | 2022-12 | 2026-10 | 47 | True | 0 | 22 |
 | oryx:RU:vehicles | 2022-03 | 2026-10 | 56 | True | 0 | 4866 |
 | oryx:UA:afv | 2022-03 | 2026-10 | 56 | True | 0 | 6836 |
 | oryx:UA:air_defense | 2022-03 | 2026-10 | 56 | True | 2 | 243 |
@@ -66,19 +65,15 @@ Files: 1734 (2022-02-24 .. 2026-11-23); rows read: 89854; rows kept: 79687; miss
 | oryx:UA:naval | 2022-04 | 2026-10 | 55 | True | 0 | 30 |
 | oryx:UA:special | 2022-03 | 2026-10 | 56 | True | 0 | 624 |
 | oryx:UA:tank | 2022-03 | 2026-10 | 56 | True | 0 | 1461 |
-| oryx:UA:uav | 2023-04 | 2026-10 | 43 | True | 0 | 12 |
 | oryx:UA:vehicles | 2022-03 | 2026-10 | 56 | True | 1 | 1429 |
 
-## Series start overrides (`panel.series_start_overrides`): 2
+## Series start overrides (`panel.series_start_overrides`): 0
 
 Months before the override start are dropped from the panel and from everything downstream.
 
-| series_id | natural_start | override_start | n_dropped_months | dropped_months |
-|---|---|---|---|---|
-| oryx:RU:uav | 2022-04 | 2022-12 | 8 | 2022-04:31, 2022-05:27, 2022-06:15, 2022-07:11, 2022-08:19, 2022-09:12, 2022-10:8, 2022-11:7 |
-| oryx:UA:uav | 2022-04 | 2023-04 | 12 | 2022-04:8, 2022-05:0, 2022-06:6, 2022-07:4, 2022-08:4, 2022-09:3, 2022-10:11, 2022-11:6, 2022-12:4, 2023-01:12, 2023-02:16, 2023-03:7 |
+_none_
 
-## Clipped months (raw_value < 0 set to 0): 14 (13 inside the panel, 1 in months dropped by an override)
+## Clipped months (raw_value < 0 set to 0): 13 (13 inside the panel, 0 in months dropped by an override)
 
 | series_id | month | raw_value | in_panel |
 |---|---|---|---|
@@ -94,10 +89,9 @@ Months before the override start are dropped from the panel and from everything 
 | oryx:UA:helicopter | 2025-03 | -1 | True |
 | oryx:UA:mrl | 2023-10 | -1 | True |
 | oryx:UA:mrl | 2024-04 | -1 | True |
-| oryx:UA:uav | 2022-05 | -1 | False |
 | oryx:UA:vehicles | 2023-11 | -1 | True |
 
-## Oryx taxonomy events: 77
+## Oryx taxonomy events: 72
 
 Per (side, category):
 
@@ -110,7 +104,6 @@ Per (side, category):
 | RU:naval | 2 |
 | RU:special | 12 |
 | RU:tank | 4 |
-| RU:uav | 2 |
 | RU:vehicles | 8 |
 | UA:afv | 4 |
 | UA:air_defense | 5 |
@@ -121,10 +114,9 @@ Per (side, category):
 | UA:naval | 1 |
 | UA:special | 8 |
 | UA:tank | 2 |
-| UA:uav | 3 |
 | UA:vehicles | 4 |
 
-Rule (SPEC §17.3): `d_cont` = change over the continuing type names, `d_rename` = change over verified pure renames (`mappings.oryx_renames`), `d` = d_cont + d_rename (or the category-sum change `d_sum` when the category's names did not change); on side-level taxonomy-change days (the side's set of valid names changed, incl. lists mapped to null) `flow` = max(d, 0) for every category of that side. 77 of the 77 event rows fall on side-level change days; 28 were floored.
+Rule (SPEC §17.3): `d_cont` = change over the continuing type names, `d_rename` = change over verified pure renames (`mappings.oryx_renames`), `d` = d_cont + d_rename (or the category-sum change `d_sum` when the category's names did not change); on side-level taxonomy-change days (the side's set of valid names changed, incl. lists mapped to null) `flow` = max(d, 0) for every category of that side. 72 of the 72 event rows fall on side-level change days; 27 were floored.
 
 | side | category | date | side_level_change | d_sum | d_cont | d_rename | d | flow | new_types | gone_types |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -163,8 +155,6 @@ Rule (SPEC §17.3): `d_cont` = change over the continuing type names, `d_rename`
 | RU | tank | 2022-11-21 | True | -1 | -1 | 0 | -1 | 0 |  |  |
 | RU | tank | 2025-05-26 | True | -1 | -1 | 0 | -1 | 0 |  |  |
 | RU | tank | 2026-05-10 | True | -4 | -4 | 0 | -4 | 0 |  |  |
-| RU | uav | 2022-03-02 | True | 1 | 0 | 0 | 0 | 0 | unmanned aerial vehicles |  |
-| RU | uav | 2022-11-15 | True | -144 | 0 | 0 | 0 | 0 | unmanned combat aerial vehicles | unmanned aerial vehicles |
 | RU | vehicles | 2022-03-01 | True | 11 | 9 | 0 | 9 | 9 | logistics trains |  |
 | RU | vehicles | 2022-08-13 | True | -11 | -11 | 0 | -11 | 0 |  |  |
 | RU | vehicles | 2022-11-21 | True | -4 | 2 | 0 | 2 | 2 |  | logistics trains |
@@ -198,9 +188,6 @@ Rule (SPEC §17.3): `d_cont` = change over the continuing type names, `d_rename`
 | UA | special | 2025-09-23 | True | 7 | 4 | 0 | 4 | 4 | artillery and missile support vehicles and equipment | artillery support vehicles and equipment |
 | UA | tank | 2022-08-06 | True | -2 | -2 | 0 | -2 | 0 |  |  |
 | UA | tank | 2023-04-04 | True | -2 | -2 | 0 | -2 | 0 |  |  |
-| UA | uav | 2022-03-08 | True | 1 | 0 | 0 | 0 | 0 | unmanned aerial vehicles |  |
-| UA | uav | 2022-11-15 | True | 0 | -17 | 0 | -17 | 0 | unmanned combat aerial vehicles |  |
-| UA | uav | 2023-03-27 | True | -75 | 0 | 0 | 0 | 0 |  | unmanned aerial vehicles |
 | UA | vehicles | 2022-08-07 | True | -2 | -2 | 0 | -2 | 0 |  |  |
 | UA | vehicles | 2023-04-04 | True | -5 | 0 | -5 | -5 | 0 | trucks, vehicles, and jeeps | trucks, vehicles and jeeps |
 | UA | vehicles | 2026-05-04 | True | -57 | -57 | 0 | -57 | 0 |  |  |
@@ -248,6 +235,8 @@ Rule (SPEC §17.3): `d_cont` = change over the continuing type names, `d_rename`
 | known garbage | tured: 569) | 2 |
 | mapped to null | all types | 3468 |
 | mapped to null | reconnaissance unmanned aerial vehicles | 2400 |
+| mapped to null | unmanned aerial vehicles | 642 |
+| mapped to null | unmanned combat aerial vehicles | 2940 |
 | mapped to null | unmanned ground vehicles | 1430 |
 
 ## GS corrections applied (subtracted from monthly flows)
@@ -298,7 +287,6 @@ ratio = mean(last 6 months) / mean(the same 6 calendar months one year earlier);
 | oryx:RU:naval | 2026-05..2026-10 | 2025-05..2025-10 | 1.333 | 0 | NaN |
 | oryx:RU:special | 2026-05..2026-10 | 2025-05..2025-10 | 8 | 11.833 | 0.676 |
 | oryx:RU:tank | 2026-05..2026-10 | 2025-05..2025-10 | 11 | 44.500 | 0.247 |
-| oryx:RU:uav | 2026-05..2026-10 | 2025-05..2025-10 | 0.833 | 0.167 | 5.000 |
 | oryx:RU:vehicles | 2026-05..2026-10 | 2025-05..2025-10 | 51.833 | 58.833 | 0.881 |
 | oryx:UA:afv | 2026-05..2026-10 | 2025-05..2025-10 | 122.667 | 152.167 | 0.806 |
 | oryx:UA:air_defense | 2026-05..2026-10 | 2025-05..2025-10 | 0.500 | 2 | 0.250 |
@@ -309,7 +297,6 @@ ratio = mean(last 6 months) / mean(the same 6 calendar months one year earlier);
 | oryx:UA:naval | 2026-05..2026-10 | 2025-05..2025-10 | 0.333 | 0.167 | 2 |
 | oryx:UA:special | 2026-05..2026-10 | 2025-05..2025-10 | 6.667 | 9.667 | 0.690 |
 | oryx:UA:tank | 2026-05..2026-10 | 2025-05..2025-10 | 8.833 | 26.167 | 0.338 |
-| oryx:UA:uav | 2026-05..2026-10 | 2025-05..2025-10 | 0 | 0 | NaN |
 | oryx:UA:vehicles | 2026-05..2026-10 | 2025-05..2025-10 | 10 | 20.500 | 0.488 |
 
 ## Partial month 2026-11 (sanity check only; never used for training or evaluation)
@@ -339,7 +326,6 @@ ratio = mean(last 6 months) / mean(the same 6 calendar months one year earlier);
 | oryx:RU:naval | 1 | 23 | 2026-11-23 |
 | oryx:RU:special | 13 | 23 | 2026-11-23 |
 | oryx:RU:tank | 9 | 23 | 2026-11-23 |
-| oryx:RU:uav | 0 | 23 | 2026-11-23 |
 | oryx:RU:vehicles | 22 | 23 | 2026-11-23 |
 | oryx:UA:afv | 71 | 23 | 2026-11-23 |
 | oryx:UA:air_defense | 0 | 23 | 2026-11-23 |
@@ -350,5 +336,4 @@ ratio = mean(last 6 months) / mean(the same 6 calendar months one year earlier);
 | oryx:UA:naval | 0 | 23 | 2026-11-23 |
 | oryx:UA:special | 4 | 23 | 2026-11-23 |
 | oryx:UA:tank | 3 | 23 | 2026-11-23 |
-| oryx:UA:uav | 0 | 23 | 2026-11-23 |
 | oryx:UA:vehicles | 7 | 23 | 2026-11-23 |

@@ -732,10 +732,9 @@ def build_report(settings: Settings, d: dict) -> tuple[Doc, dict, list[tuple[str
     doc.table(["Seri", "Son 6 ay ort.", "Önceki yıl ort.", "Oran", "İşaret"], rows, numeric=[1, 2, 3])
     rows = [[series_label(r["series_id"]), r["natural_start"], r["override_start"], str(r["n_dropped_months"])]
             for r in q["series_start_overrides"]]
-    doc.p("Seri başlangıç düzeltmeleri: Oryx birleşik İHA listesini keşif (hariç) ve muharebe listelerine böldüğü için "
-          "(RU 2022-11-15, UA 2023-03-27) oryx:*:uav serilerinin önceki ayları farklı tanıma dayanır ve panelden "
-          "çıkarılmıştır.")
-    doc.table(["Seri", "Doğal başlangıç", "Kullanılan başlangıç", "Çıkarılan ay"], rows, numeric=[3])
+    if rows:
+        doc.p("Seri başlangıç düzeltmeleri (panel.series_start_overrides):")
+        doc.table(["Seri", "Doğal başlangıç", "Kullanılan başlangıç", "Çıkarılan ay"], rows, numeric=[3])
     part = d["partial"]
     fm = d["fmonthly"]
     days_in = calendar.monthrange(*parse_month(pm))[1]
@@ -1016,12 +1015,11 @@ def build_report(settings: Settings, d: dict) -> tuple[Doc, dict, list[tuple[str
 
     # ===== 9. Varsayımlar ve sınırlılıklar =====
     doc.h(1, "9. Varsayımlar ve sınırlılıklar")
-    uav = {sd: panel[panel["series_id"] == f"oryx:{sd}:uav"] for sd in ("RU", "UA")}
     Wmax = max(windows)
     ue = need[(need["window"] == Wmax) & (need["category_id"] == "uas_ew")].iloc[0]
-    uav_note = (f"Seri başlangıç düzeltmelerinden sonra Oryx'in muharebe İHA'sı sayıları çok küçüktür (RU: "
-                f"{len(uav['RU'])} ayda toplam {tr_num(uav['RU']['value'].sum())} adet, UA: {len(uav['UA'])} ayda "
-                f"toplam {tr_num(uav['UA']['value'].sum())} adet). Bu nedenle kendi İHA ikame ihtiyacı ≈ 0'dır ve "
+    uav_note = (f"Oryx yalnızca enkazı fotoğraflanıp tanınan İHA'ları sayar; keşif İHA listesi Mayıs 2026'da kesildi, "
+                f"muharebe İHA sayıları ise neredeyse sıfırdır. Bu nedenle Oryx İHA serileri panelden çıkarılmıştır; "
+                f"kendi İHA ikame ihtiyacı 0'dır ve "
                 f"'{names['uas_ew']}' bütçesi neredeyse tamamen tehdit tarafından gelir ({Wmax} ay: ikame "
                 f"{tr_money(ue['replacement_usd_m'])}, tehdit {tr_money(ue['threat_usd_m'])}).")
     # SPEC §17.7b (rev. 4b): the vehicles row of threat_map is a policy assumption; described from the mappings in use

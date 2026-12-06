@@ -34,8 +34,6 @@ RU,tank,2022-05-07,True,-2,-2,0,-2,0,,
 RU,tank,2022-11-21,True,-1,-1,0,-1,0,,
 RU,tank,2025-05-26,True,-1,-1,0,-1,0,,
 RU,tank,2026-05-10,True,-4,-4,0,-4,0,,
-RU,uav,2022-03-02,True,1,0,0,0,0,unmanned aerial vehicles,
-RU,uav,2022-11-15,True,-144,0,0,0,0,unmanned combat aerial vehicles,unmanned aerial vehicles
 RU,vehicles,2022-03-01,True,11,9,0,9,9,logistics trains,
 RU,vehicles,2022-08-13,True,-11,-11,0,-11,0,,
 RU,vehicles,2022-11-21,True,-4,2,0,2,2,,logistics trains
@@ -69,9 +67,6 @@ UA,special,2022-08-07,True,9,-2,0,-2,0,artillery support vehicles and equipment,
 UA,special,2025-09-23,True,7,4,0,4,4,artillery and missile support vehicles and equipment,artillery support vehicles and equipment
 UA,tank,2022-08-06,True,-2,-2,0,-2,0,,
 UA,tank,2023-04-04,True,-2,-2,0,-2,0,,
-UA,uav,2022-03-08,True,1,0,0,0,0,unmanned aerial vehicles,
-UA,uav,2022-11-15,True,0,-17,0,-17,0,unmanned combat aerial vehicles,
-UA,uav,2023-03-27,True,-75,0,0,0,0,,unmanned aerial vehicles
 UA,vehicles,2022-08-07,True,-2,-2,0,-2,0,,
 UA,vehicles,2023-04-04,True,-5,0,-5,-5,0,"trucks, vehicles, and jeeps","trucks, vehicles and jeeps"
 UA,vehicles,2026-05-04,True,-57,-57,0,-57,0,,

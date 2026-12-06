@@ -41,9 +41,7 @@ panel:
   start_month: "2022-03"     # first full month of the full-scale war
   end_month: auto            # = last complete month common to all sources
   month_end_tolerance_days: 3
-  series_start_overrides:    # rev. 2 — consistent Oryx UAV definition (combat UAVs only, after the list split)
-    "oryx:RU:uav": "2022-12"
-    "oryx:UA:uav": "2023-04"
+  series_start_overrides: {} # rev. 8 — the oryx:*:uav overrides were removed together with the Oryx UAV series
 
 forecast:
   horizons: [1, 2, 3, 4, 5]

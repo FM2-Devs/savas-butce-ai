@@ -1,13 +1,13 @@
 {
   "step": "forecast",
-  "created_at_utc": "2026-12-06T01:06:06Z",
+  "created_at_utc": "2026-12-06T12:16:15Z",
   "inputs": {
-    "config/default.yaml": "dad4422a4b83e6331f72e961c4a10ef56a15368144d6bb7e49fd795bc52861c5",
-    "config/reference/mappings.yaml": "0ebb14647238b9a544ddcb9983974e981f8d2de68a0e0644a811ce2df1a85c48",
-    "data/processed/monthly_panel.csv": "b94d58f131f188188cc624beaf918c0ec0ba9ac4b2c70781319df0114786ed8f"
+    "config/default.yaml": "6ce20c9d39ea07f21d4aaa495b19d9bf8c2552b1adaecb9f129455190b91a0b7",
+    "config/reference/mappings.yaml": "042611d52d0db9c7f031c3f4a2e3b1e8919c573d943893315263a4ba47dd0a85",
+    "data/processed/monthly_panel.csv": "0f56a2c57b5297d3fd27570d2261bbfd43dda9a0c7f4fecf3afd58104e3d9b9d"
   },
   "outputs": {
-    "outputs/forecasts_monthly.csv": "60f547d8478da2e6ae94f43629da82001de92017ed20d4a7b062654c730a8669",
-    "outputs/forecasts_windows.csv": "5afded2c8cca7f16925ead2da4d66a12b17f30fc81926e67562a7923d250d5ba"
+    "outputs/forecasts_monthly.csv": "f662d09657856f028be6302b4ce70a9e8fc6471f3c97df64a9320ad4805a2981",
+    "outputs/forecasts_windows.csv": "ee912a32fdcebc63b690ce52b562c5a7d25c697e546d3d287498f00bc93775a5"
   }
 }
