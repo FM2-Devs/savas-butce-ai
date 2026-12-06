@@ -5,8 +5,8 @@
 `sbai`, Rusya–Ukrayna savaşının (tam ölçekli evre, 2022-02-24'ten itibaren) **gerçek** kayıp verilerinden şunları üretir:
 
 1. Kaynak × taraf × kategori bazında aylık kayıp akışlarından oluşan bir **aylık panel**;
-2. Her seri için 1–5 ay ilerisine **tahminler**: tüm seriler için tek model, global **LightGBM**; altı model
-   (naive, ma3, snaive12, ets, lgbm, ens) son 12 ay üzerinde geriye dönük testle **karşılaştırılır**;
+2. Her seri için 1–5 ay ilerisine **tahminler**: tüm seriler için tek model, global **LightGBM**; üç model (naive, ETS, LightGBM)
+   (naive, ets, lgbm) son 12 ay üzerinde geriye dönük testle **karşılaştırılır**;
 3. Tahmin edilen adetlerin belgelenmiş birim maliyetlerle çarpılmasıyla **düşmanın 1, 3 ve 5 ay içinde neye ve ne kadar
    harcayacağının / kaybedeceğinin parasal tahmini** (milyon USD);
 4. Kendi yetenek kategorilerimiz için **ihtiyaç bütçesi** = kendi tahmini kayıplarımızın ikamesi + düşmanın tahmini
@@ -60,16 +60,16 @@ Küratörlü referans dosyaları (salt okunur, `config/reference/`):
   tutarlı tanım için `series_start_overrides` ile 2022-12 (RU) ve 2023-04 (UA) aylarından başlatılır.
 - **Panel:** `series_id = kaynak:taraf:kategori`; bitiş ayı = kaynakların ortak son tam ayı; seri içinde boşluk veya NaN
   varsa derleme durur. En az 24 aylık geçmişi olan seriler tahmine uygundur.
-- **Aday modeller:** `naive`, `ma3`, `snaive12`, `ets` (log1p ölçeğinde sönümlü toplamsal trend), `lgbm` (tüm uygun
-  serilerde eğitilen, her ufuk için ayrı doğrudan LightGBM modeli; yalnızca t ve öncesi veriden özellikler, takvim
-  özelliği yok), `ens` (ets, lgbm ve ma3 ortalaması).
+- **Karşılaştırılan 3 model (rev. 7):** `naive` (son ayın değeri, kıyas noktası), `ets` (log1p ölçeğinde sönümlü
+  toplamsal trend), `lgbm` (tüm uygun serilerde eğitilen, her ufuk için ayrı doğrudan LightGBM modeli; yalnızca t ve
+  öncesi veriden özellikler, takvim özelliği yok).
 - **Nihai tahmin (rev. 6):** tüm uygun seriler ve tüm ufuklar (h = 1–5) için tek model: LightGBM
   (`forecast.final_model: lgbm`). Seri bazında model seçimi ve tahmin aralığı yoktur; her seri-ay için tek bir tahmin
   değeri vardır. Geçmişi 24 aydan kısa olan seriler (şu an yalnızca `gs:RU:ugv`) son 3 ayın ortalamasıyla tahmin edilir
   (`ma3_fallback`).
 - **Model karşılaştırması (geriye dönük test):** yalnızca son 12 ay: başlangıç ayları T = bitiş − 12 … bitiş − 1, ufuklar
   T + h ≤ bitiş (seri başına h = 1..5 için 12, 11, 10, 9, 8 nokta). Her tahmin yalnızca T ve öncesindeki veriyi kullanır
-  (LightGBM her (T, h) için t + h ≤ T satırlarıyla yeniden eğitilir). Altı modelin tümü tüm uygun serilerde çalıştırılır;
+  (LightGBM her (T, h) için t + h ≤ T satırlarıyla yeniden eğitilir). Üç modelin (naive, ETS, LightGBM) tümü tüm uygun serilerde çalıştırılır;
   `model_comparison.csv`, (seri, ufuk) hücreleri üzerinden ortalama/medyan MASE, kazanılan hücre sayısı, naive'i yenme
   oranı ve sırayı genel, ufuk, grup ve kategori bazında verir (eşitlikte daha basit model kazanır).
 - **Maliyetlendirme:** değer = adet × birim maliyet (fiyatlanmamış kategoriler para toplamlarına girmez); pencere
@@ -113,7 +113,7 @@ Adım adım:
 |---|---|
 | `fetch [--latest] [--force]` | İki depoyu `git` ile sabitlenmiş commit'ten (veya `--latest` ile uzak HEAD'den) indirir, `data/raw/MANIFEST.json` yazar. Var olan dizin yalnızca adres, commit, temiz çalışma ağacı ve önceki MANIFEST özetleri tutuyorsa yeniden kullanılır; aksi halde `--force` gerekir. |
 | `build` | Ham verileri okur; GS ve Oryx aylık serilerini, paneli, kısmi ay dosyasını ve kalite raporunu üretir. |
-| `backtest` | Son 12 ay üzerinde altı modelin geriye dönük testi, metrikler ve model karşılaştırması. |
+| `backtest` | Son 12 ay üzerinde üç modelin geriye dönük testi, metrikler ve model karşılaştırması. |
 | `forecast` | Son tam aydan itibaren LightGBM ile 1–5 aylık tahminler ve 1/3/5 aylık pencere toplamları. |
 | `plan [--window W]` | Maliyetlendirme ve ihtiyaç bütçesi (tüm pencereler hesaplanır; `--window` yalnızca özeti seçer). |
 | `optimize --window W --budget-usd-m B` | B bütçesinin optimal dağılımı. |

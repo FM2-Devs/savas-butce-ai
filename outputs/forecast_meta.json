@@ -1,8 +1,8 @@
 {
   "step": "forecast",
-  "created_at_utc": "2026-12-06T00:59:06Z",
+  "created_at_utc": "2026-12-06T01:06:06Z",
   "inputs": {
-    "config/default.yaml": "7bec20974f93a121d2ed0347de4bb50715af1c42e67ee57c00b0e45f9ef09405",
+    "config/default.yaml": "dad4422a4b83e6331f72e961c4a10ef56a15368144d6bb7e49fd795bc52861c5",
     "config/reference/mappings.yaml": "0ebb14647238b9a544ddcb9983974e981f8d2de68a0e0644a811ce2df1a85c48",
     "data/processed/monthly_panel.csv": "b94d58f131f188188cc624beaf918c0ec0ba9ac4b2c70781319df0114786ed8f"
   },

@@ -1,14 +1,14 @@
 {
   "step": "report",
-  "created_at_utc": "2026-12-06T00:59:08Z",
+  "created_at_utc": "2026-12-06T01:06:07Z",
   "inputs": {
-    "config/default.yaml": "7bec20974f93a121d2ed0347de4bb50715af1c42e67ee57c00b0e45f9ef09405",
+    "config/default.yaml": "dad4422a4b83e6331f72e961c4a10ef56a15368144d6bb7e49fd795bc52861c5",
     "config/reference/mappings.yaml": "0ebb14647238b9a544ddcb9983974e981f8d2de68a0e0644a811ce2df1a85c48",
     "config/reference/official_budgets.csv": "765e5816900aea4285aa20ff83c2a78c624297a4520f34f054572f11146aa8fe",
     "config/reference/unit_costs.csv": "b03f73aa89d53a8009b269ec62949ffbb6985083a5cd3d7fc8295872d1aa4250",
     "data/processed/monthly_panel.csv": "b94d58f131f188188cc624beaf918c0ec0ba9ac4b2c70781319df0114786ed8f",
     "data/processed/partial_month.csv": "3e3a86e4292ab840d04b185b1360effaea3f869b223237f1670f3140b4fcc908",
-    "data/processed/quality_report.json": "a5fcd28e13022628c647efa5b98d13d3360a3a45d6c50b926f49c5d62e531e5a",
+    "data/processed/quality_report.json": "a643e8f9b159e140ef1b18cf8480eeb9da1c5d0b928cd4ad755ef14b9a67d91c",
     "data/raw/MANIFEST.json": "81ae6474d32d671589f3439c5889ed3a835b1375231d21ee2ae0dd2c82c64a70",
     "outputs/allocation_W1_B3339.csv": "1d6569d288517258e4b645e1ea0e7f671efcb708891b5596cfecc0ae4b01929e",
     "outputs/allocation_W1_B4174.csv": "0e6e1db3a20a78be446906b186fae265e88703295bb24d0e674e2a3236e95816",
@@ -22,7 +22,7 @@
     "outputs/budget_sweep.csv": "b98b9a0ac4f1a8f169bcf5b89468115dc01a8c22618370d2204394cab9ce7938",
     "outputs/enemy_spending_forecast.csv": "60d2dd6b49b932957fc80339427f766f63543f875d8841eedc4302fad35efde0",
     "outputs/forecasts_monthly.csv": "60f547d8478da2e6ae94f43629da82001de92017ed20d4a7b062654c730a8669",
-    "outputs/model_comparison.csv": "88b9dc06bc352e1c62b7a0acdff4be78cd5c4e9ccfdc4d006992c2794e21971e",
+    "outputs/model_comparison.csv": "a34a6438fe687b3c4ce78c82158918c595e3622a416eb2fba892cb496daef213",
     "outputs/own_loss_forecast.csv": "8118a2956a91faf1e96fe52088bcf128b40102c1d3d39d2755b6120b70137689",
     "outputs/planner_context.json": "e3716c26488c891620bd74ed537823a35dcd9b5882380714edb8317f3d10e4ab"
   },
@@ -33,8 +33,8 @@
     "outputs/figures/fig4_dagilim_W3.png": "f4f9fd16fc83bf8bda6dc7334a1c8504c1fb4dba1d070de6f4b8463fb508fd90",
     "outputs/figures/fig5_tarama_acik.png": "a5091037573e508eb5148bb63327bc81b59fff7a25e1e65910c0208843763fd8",
     "outputs/figures/fig6_tarama_karsilama.png": "1c44a1f33186aa96df71d70e7de27129064d8fc00bb662f509b19e9dde0097c9",
-    "outputs/report.html": "bad16e3dac9850f4cc8dd2f1e815b8105a9e7d56c8019447909925c214a0878d",
-    "outputs/report.md": "04cde9a57b7c734632f629f795e10c05cdece205f7e19875263969d3205c279b",
-    "outputs/run_summary.json": "68c6da39869830f5b80a860cfa2818fe18152030bb8f6587873e92e38acb5ed4"
+    "outputs/report.html": "be0b7db9aef8f0d188d606975b2048c0038a66c2ed5c73b8be3515100352964b",
+    "outputs/report.md": "6cf25de871ab2e5e9031b3c8f49bd3e3d29331083ebbdec2f5e8d2e6187352cb",
+    "outputs/run_summary.json": "50c491125243a51c8100a339ab886ba2f9bae6f707a5f49256b265d7e47290d4"
   }
 }

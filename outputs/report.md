@@ -1,6 +1,6 @@
 # Savaş Verisiyle Düşman Harcama Tahmini ve Bütçe Optimizasyonu — Rusya–Ukrayna
 
-_Oluşturulma (UTC): 2026-12-06T00:59:08Z · son tam ay: 2026-10 · seriler: 36 · sbai_
+_Oluşturulma (UTC): 2026-12-06T01:06:07Z · son tam ay: 2026-10 · seriler: 36 · sbai_
 
 ## 1. Yönetici özeti
 
@@ -216,10 +216,10 @@ Kısmi ay sağlama kontrolü (Kasım 2026, ilk 23 gün; yalnızca gösterim — 
 
 - Aylık panel: GS kümülatif iddialarının ay sonu farkları (düzeltmeler düşülerek) ve Oryx günlük anlık görüntülerinin günlük farklarının aylık toplamı; negatif aylık değerler 0'a kırpılır ve raporlanır.
 - Oryx günlük akışı (rev. 4): liste değişmeyen kategorilerde toplam farkı; liste değişen kategorilerde süren listelerin ve doğrulanmış saf yeniden adlandırmaların farkı; tarafın liste kümesinin değiştiği günlerde o tarafın her kategorisinde akış = max(fark, 0) (yeniden sınıflandırma negatif kayıp sayılmaz).
-- Aday modeller: naive (son ay), ma3 (son 3 ay ortalaması), snaive12 (12 ay önceki değer), ets (log1p ölçeğinde sönümlü toplamsal trendli üstel düzeltme; başarısızlıkta ma3), lgbm (tüm uygun serilerde eğitilen global LightGBM, her ufuk için ayrı doğrudan model), ens (ets, lgbm ve ma3 ortalaması).
+- Karşılaştırılan 3 model: naive (son ayın değeri; en basit kıyas noktası), ets (log1p ölçeğinde sönümlü toplamsal trendli üstel düzeltme; başarısızlıkta son 3 ay ortalaması), lgbm (tüm uygun serilerde eğitilen global LightGBM, her ufuk için ayrı doğrudan model).
 - LightGBM özellikleri (yalnızca t ve öncesi veri): log1p gecikmeler 1–6, 3/6/12 aylık ortalamalar, 6 aylık standart sapma, momentum (lag1−lag2, lag1−lag4), 6 aylık ortalamadan sapma, kategori ve grup, GS personel/topçu/İHA dışsal değişkenleri ve eş seri (RU↔UA veya GS↔Oryx-RU). Takvim özellikleri yoktur (rev. 3): az sayıda yıllık döngüde tek seferlik rejim değişimlerini mevsimsellik gibi ezberliyordu. Hedef: log1p(y_{t+h}) − log1p(ma3_t).
 - Nihai model: tüm uygun seriler (en az 24 aylık geçmiş) ve tüm ufuklar (h = 1–5) için tek model, LightGBM kullanılır (her ufuk için tüm serilerde ortak eğitilen ayrı bir doğrudan model; başlangıç T = 2026-10, eğitim satırları t + h ≤ T). Geçmişi kısa olan seriler (yalnızca GS RU – İnsansız kara araçları) son 3 ayın ortalamasıyla (ma3) tahmin edilir. Seri bazında model seçimi ve tahmin aralığı yoktur; tahmin tek bir değerdir.
-- Model karşılaştırması (geriye dönük test): yalnızca son 12 ay; başlangıçlar T = 2025-10 – 2026-09, ufuklar T + h ≤ 2026-10 olacak şekilde. Her tahmin yalnızca T ve öncesindeki veriyi kullanır; LightGBM her (T, h) için yeniden eğitilir. Altı aday modelin tümü tüm uygun serilerde çalıştırılır ve MASE ile karşılaştırılır (bölüm 5).
+- Model karşılaştırması (geriye dönük test): yalnızca son 12 ay; başlangıçlar T = 2025-10 – 2026-09, ufuklar T + h ≤ 2026-10 olacak şekilde. Her tahmin yalnızca T ve öncesindeki veriyi kullanır; LightGBM her (T, h) için yeniden eğitilir. Üç modelin tümü tüm uygun serilerde çalıştırılır ve MASE ile karşılaştırılır (bölüm 5).
 - Pencere toplamları (1, 3, 5 ay): aylık tahminlerin toplamı.
 - Bütçe planı: ikame_j = kendi (Oryx UA) kayıplarının değeri; tehdit_j = κ × Σ_c threat_map[c][j] × düşman değeri_c; κ = UKR / RUS SIPRI 2025 askerî harcaması = 0,442632.
 - Optimizasyon: dışbükey parçalı doğrusal açık cezası (bantlar %10/%20/%30/%40, cezalar 1/2/4/8), kritiklik ağırlığı c_j = (1−β) + β·T_j/ort(T), personel tabanı %90, tavan 1,25 × ihtiyaç; scipy linprog (HiGHS).
@@ -234,38 +234,35 @@ Nihai tahminde, projenin ana modeli olarak tüm uygun seriler ve tüm ufuklar i�
 
 | Sıra | Model | Ortalama MASE | Medyan MASE | Kazandığı hücre sayısı | Naive'i yenme oranı |
 |---:|---|---:|---:|---:|---:|
-| 1 | lgbm (LightGBM) | 1,932 | 0,760 | 39 (%22) | %65 |
-| 2 | naive (son değer) | 2,083 | 0,846 | 39 (%22) | — |
-| 3 | ens (ets+lgbm+ma3 ort.) | 2,111 | 0,727 | 19 (%11) | %63 |
-| 4 | ma3 (3 aylık ortalama) | 2,233 | 0,812 | 16 (%9) | %56 |
-| 5 | ets (sönümlü trend) | 2,354 | 0,706 | 38 (%22) | %62 |
-| 6 | snaive12 (12 ay önceki) | 3,322 | 1,115 | 24 (%14) | %27 |
+| 1 | lgbm (LightGBM) | 1,932 | 0,760 | 64 (%37) | %65 |
+| 2 | naive (son değer) | 2,083 | 0,846 | 44 (%25) | — |
+| 3 | ets (sönümlü trend) | 2,354 | 0,706 | 67 (%38) | %62 |
 
 **Ufka göre en iyi model (ortalama MASE)**
 
 | Ufuk | En iyi model | Ort. MASE | LightGBM ort. MASE (sıra) | Naive ort. MASE | En çok kazanan (hücre) |
 |---|---|---:|---:|---:|---|
-| h = 1 | lgbm (LightGBM) | 0,979 | 0,979 (1.) | 1,043 | naive (son değer) (8/35) |
-| h = 2 | lgbm (LightGBM) | 1,435 | 1,435 (1.) | 1,456 | ets (sönümlü trend) (11/35) |
-| h = 3 | lgbm (LightGBM) | 1,981 | 1,981 (1.) | 2,019 | naive (son değer) (8/35) |
-| h = 4 | lgbm (LightGBM) | 2,356 | 2,356 (1.) | 2,626 | lgbm (LightGBM) (10/35) |
-| h = 5 | lgbm (LightGBM) | 2,908 | 2,908 (1.) | 3,269 | lgbm (LightGBM) (11/35) |
+| h = 1 | lgbm (LightGBM) | 0,979 | 0,979 (1.) | 1,043 | ets (sönümlü trend) (15/35) |
+| h = 2 | lgbm (LightGBM) | 1,435 | 1,435 (1.) | 1,456 | ets (sönümlü trend) (17/35) |
+| h = 3 | lgbm (LightGBM) | 1,981 | 1,981 (1.) | 2,019 | ets (sönümlü trend) (15/35) |
+| h = 4 | lgbm (LightGBM) | 2,356 | 2,356 (1.) | 2,626 | lgbm (LightGBM) (16/35) |
+| h = 5 | lgbm (LightGBM) | 2,908 | 2,908 (1.) | 3,269 | lgbm (LightGBM) (18/35) |
 
 **Veri grubuna göre en iyi model (ortalama MASE)**
 
 | Grup | En iyi model | Ort. MASE | LightGBM ort. MASE (sıra) | Naive ort. MASE | En çok kazanan (hücre) |
 |---|---|---:|---:|---:|---|
-| GS – RU (iddia) | lgbm (LightGBM) | 4,107 | 4,107 (1.) | 4,347 | naive (son değer) (23/65) |
-| Oryx – RU | ets (sönümlü trend) | 0,671 | 0,690 (3.) | 0,815 | ets (sönümlü trend), lgbm (LightGBM) (15/55) |
-| Oryx – UA | ens (ets+lgbm+ma3 ort.) | 0,570 | 0,602 (4.) | 0,674 | ets (sönümlü trend) (14/55) |
+| GS – RU (iddia) | lgbm (LightGBM) | 4,107 | 4,107 (1.) | 4,347 | lgbm (LightGBM) (25/65) |
+| Oryx – RU | ets (sönümlü trend) | 0,671 | 0,690 (2.) | 0,815 | ets (sönümlü trend) (27/55) |
+| Oryx – UA | ets (sönümlü trend) | 0,587 | 0,602 (2.) | 0,674 | ets (sönümlü trend) (23/55) |
 
 Bulgular (yalnızca yukarıdaki sayılardan):
 
 - Ortalama MASE'ye göre en iyi model lgbm (LightGBM) (1,932), medyan MASE'ye göre en iyi model ets (sönümlü trend) (0,706). Tüm modellerde ortalama MASE medyandan yüksektir; yani hata dağılımı sağa çarpıktır ve az sayıda hücredeki büyük hatalar ortalamayı yükseltir.
-- LightGBM genel sıralamada 1. sıradadır (ortalama MASE 1,932, medyan 0,760); 175 hücrenin 39 tanesini kazanır ve hücrelerin %65 kadarında naive'den daha düşük MASE'ye sahiptir. En çok hücre kazanan modeller (eşit): lgbm (LightGBM), naive (son değer) (39 hücre).
+- LightGBM genel sıralamada 1. sıradadır (ortalama MASE 1,932, medyan 0,760); 175 hücrenin 64 tanesini kazanır ve hücrelerin %65 kadarında naive'den daha düşük MASE'ye sahiptir. En çok hücre kazanan model: ets (sönümlü trend) (67 hücre).
 - Ufuklara göre LightGBM, ortalama MASE'de h = 1, 2, 3, 4, 5 için en iyi modeldir.
-- Gruplara göre LightGBM'in sırası: GS – RU (iddia) 1., Oryx – RU 3., Oryx – UA 4.; kategori bazında (13 kategori) LightGBM 3 kategoride ortalama MASE'de birinci sıradadır (Topçu, İHA'lar, Araçlar ve yakıt tankerleri).
-- Basit modeller: naive (son değer) genel sıralamada 2. sıradadır (ortalama MASE 2,083); en zayıf model snaive12 (12 ay önceki) (ortalama MASE 3,322, naive'i hücrelerin yalnızca %27 kadarında yener).
+- Gruplara göre LightGBM'in sırası: GS – RU (iddia) 1., Oryx – RU 2., Oryx – UA 2.; kategori bazında (13 kategori) LightGBM 5 kategoride ortalama MASE'de birinci sıradadır (Zırhlı muharebe araçları, Topçu, Tanklar, İHA'lar, Araçlar ve yakıt tankerleri).
+- Basit modeller: naive (son değer) genel sıralamada 2. sıradadır (ortalama MASE 2,083); en zayıf model ets (sönümlü trend) (ortalama MASE 2,354, naive'i hücrelerin yalnızca %62 kadarında yener).
 
 **Parasallaştırılmış GS toplamı (fiyatlı kategorilerin değeri) için geriye dönük test MAPE'si, son 12 ay**
 

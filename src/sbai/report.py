@@ -761,9 +761,9 @@ def build_report(settings: Settings, d: dict) -> tuple[Doc, dict, list[tuple[str
         "Oryx günlük akışı (rev. 4): liste değişmeyen kategorilerde toplam farkı; liste değişen kategorilerde süren "
         "listelerin ve doğrulanmış saf yeniden adlandırmaların farkı; tarafın liste kümesinin değiştiği günlerde o "
         "tarafın her kategorisinde akış = max(fark, 0) (yeniden sınıflandırma negatif kayıp sayılmaz).",
-        "Aday modeller: naive (son ay), ma3 (son 3 ay ortalaması), snaive12 (12 ay önceki değer), ets (log1p ölçeğinde "
-        "sönümlü toplamsal trendli üstel düzeltme; başarısızlıkta ma3), lgbm (tüm uygun serilerde eğitilen global "
-        "LightGBM, her ufuk için ayrı doğrudan model), ens (ets, lgbm ve ma3 ortalaması).",
+        "Karşılaştırılan 3 model: naive (son ayın değeri; en basit kıyas noktası), ets (log1p ölçeğinde sönümlü "
+        "toplamsal trendli üstel düzeltme; başarısızlıkta son 3 ay ortalaması), lgbm (tüm uygun serilerde eğitilen "
+        "global LightGBM, her ufuk için ayrı doğrudan model).",
         "LightGBM özellikleri (yalnızca t ve öncesi veri): log1p gecikmeler 1–6, 3/6/12 aylık ortalamalar, 6 aylık "
         "standart sapma, momentum (lag1−lag2, lag1−lag4), 6 aylık ortalamadan sapma, kategori ve grup, GS personel/"
         "topçu/İHA dışsal değişkenleri ve eş seri (RU↔UA veya GS↔Oryx-RU). Takvim özellikleri yoktur (rev. 3): az "
@@ -777,7 +777,7 @@ def build_report(settings: Settings, d: dict) -> tuple[Doc, dict, list[tuple[str
         f"değerdir.",
         f"Model karşılaştırması (geriye dönük test): yalnızca son {test_window} ay; başlangıçlar T = {first_origin} – "
         f"{last_origin}, ufuklar T + h ≤ {end_month} olacak şekilde. Her tahmin yalnızca T ve öncesindeki veriyi "
-        f"kullanır; LightGBM her (T, h) için yeniden eğitilir. Altı aday modelin tümü tüm uygun serilerde çalıştırılır "
+        f"kullanır; LightGBM her (T, h) için yeniden eğitilir. Üç modelin tümü tüm uygun serilerde çalıştırılır "
         f"ve MASE ile karşılaştırılır (bölüm 5).",
         "Pencere toplamları (1, 3, 5 ay): aylık tahminlerin toplamı.",
         f"Bütçe planı: ikame_j = kendi (Oryx UA) kayıplarının değeri; tehdit_j = κ × Σ_c threat_map[c][j] × düşman "

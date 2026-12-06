@@ -132,8 +132,9 @@ def test_t13_backtest_rows(recomputed, panel):
         if not close(r.pred, want) or r.flags != flag:
             bad[r.model].append((r.series_id, r.origin, r.h, r.pred, want, r.flags))
     assert not bad, {m: v[:3] for m, v in bad.items()}
-    wide = p.pivot_table(index=["series_id", "origin", "h"], columns="model", values="pred", aggfunc="first")
-    assert np.allclose(wide["ens"], (wide["ets"] + wide["lgbm"] + wide["ma3"]) / 3.0, rtol=1e-12, atol=1e-12)
+    if {"ens", "ets", "lgbm", "ma3"} <= set(p["model"]):
+        wide = p.pivot_table(index=["series_id", "origin", "h"], columns="model", values="pred", aggfunc="first")
+        assert np.allclose(wide["ens"], (wide["ets"] + wide["lgbm"] + wide["ma3"]) / 3.0, rtol=1e-12, atol=1e-12)
     assert (p["pred"] >= 0).all() and np.isfinite(p["pred"]).all()
 
 

@@ -500,7 +500,7 @@ The project must be easy to explain, so:
   (§9.6). Ineligible series keep the ma3 fallback.
 - **No per-series model selection and no prediction intervals:** removed `model_selection.csv`,
   `backtest_intervals.csv`, `backtest_metrics_group.csv`, the conformal code and the related config keys.
-- **Model comparison instead of selection:** all six models are backtested on the last 12 months only and compared in
+- **Model comparison instead of selection:** the three candidate models (naive, ets, lgbm; rev. 7 — ma3, snaive12 and ens dropped) are backtested on the last 12 months only and compared in
   `model_comparison.csv` (§9.5); the report presents the comparison in section 5 "Model karşılaştırması".
 - **Single scenario everywhere:** plain column names (`units`, `value_usd_m`, `value_low_usd_m`, `value_high_usd_m`),
   no `scenario` column in `budget_need.csv`, `allocations_summary.csv`, `budget_sweep.csv`; allocation files

@@ -1,5 +1,5 @@
 # Data quality report
-Generated (UTC): 2026-12-06T00:58:48Z  
+Generated (UTC): 2026-12-06T01:05:50Z  
 Panel months: 2022-03 .. 2026-10 (end_month setting: auto; last complete month GS = 2026-10, Oryx = 2026-10)  
 Series: 36 (35 eligible with >= 24 months; ineligible: gs:RU:ugv)
 ## Sources

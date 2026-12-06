@@ -16,7 +16,7 @@ from sbai.features import FEATURE_COLUMNS, Panel, all_categories, feature_table
 from sbai.models import candidate_forecasts, lgbm_forecasts
 
 RT = {"float_precision": "round_trip", "keep_default_na": False, "na_values": [""]}
-SIMPLE_FIRST = ["naive", "ma3", "snaive12", "ets", "lgbm", "ens"]
+SIMPLE_FIRST = ["naive", "ets", "lgbm"]
 
 
 def _add(m: str, k: int) -> str:

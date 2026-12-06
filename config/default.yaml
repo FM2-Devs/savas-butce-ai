@@ -50,7 +50,7 @@ forecast:
   report_windows: [1, 3, 5]
   min_history_months: 24
   final_model: lgbm         # rev. 6: ONE model (LightGBM) forecasts every eligible series and horizon
-  candidates: [naive, ma3, snaive12, ets, lgbm, ens]   # compared in the backtest; order = tie-break (simpler first)
+  candidates: [naive, ets, lgbm]   # compared in the backtest; order = tie-break (simpler first)
   test_window_months: 12    # backtest origins = the last 12 months (end_month - 12 .. end_month - 1)
   lgbm:
     objective: quantile

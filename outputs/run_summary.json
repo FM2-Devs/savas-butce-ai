@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-06T00:59:08Z",
+  "generated_at_utc": "2026-12-06T01:06:07Z",
   "end_month": "2026-10",
   "forecast_months": [
     "2026-11",
@@ -26,7 +26,7 @@
       "rank": 1,
       "mase_mean": 1.9316621520287816,
       "mase_median": 0.7604443058137972,
-      "wins": 39,
+      "wins": 64,
       "n_cells": 175,
       "beats_naive_share": 0.6514285714285715
     },
@@ -36,49 +36,19 @@
       "rank": 2,
       "mase_mean": 2.082617736184731,
       "mase_median": 0.846281786058065,
-      "wins": 39,
+      "wins": 44,
       "n_cells": 175,
       "beats_naive_share": null
     },
     {
       "key": "all",
-      "model": "ens",
-      "rank": 3,
-      "mase_mean": 2.1107779309095487,
-      "mase_median": 0.7271183563722128,
-      "wins": 19,
-      "n_cells": 175,
-      "beats_naive_share": 0.6342857142857142
-    },
-    {
-      "key": "all",
-      "model": "ma3",
-      "rank": 4,
-      "mase_mean": 2.233372255808689,
-      "mase_median": 0.811823461542199,
-      "wins": 16,
-      "n_cells": 175,
-      "beats_naive_share": 0.56
-    },
-    {
-      "key": "all",
       "model": "ets",
-      "rank": 5,
+      "rank": 3,
       "mase_mean": 2.353644204853933,
       "mase_median": 0.7059142343121942,
-      "wins": 38,
+      "wins": 67,
       "n_cells": 175,
       "beats_naive_share": 0.6228571428571429
-    },
-    {
-      "key": "all",
-      "model": "snaive12",
-      "rank": 6,
-      "mase_mean": 3.3224581438029976,
-      "mase_median": 1.1151630773392318,
-      "wins": 24,
-      "n_cells": 175,
-      "beats_naive_share": 0.2742857142857143
     }
   ],
   "best_model_by_horizon": [
