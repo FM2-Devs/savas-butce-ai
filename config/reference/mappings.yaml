@@ -127,7 +127,7 @@ oryx_country_to_side:
   Ukraine: UA
 
 # ---------------------------------------------------------------------------
-# 3) Own-side budget categories (the planner/optimizer work on these)
+# 3) Own-side budget categories (the planner works on these)
 # ---------------------------------------------------------------------------
 own_budget_categories:
   - {id: personnel,   name_tr: "Personel ve kuvvet üretimi"}

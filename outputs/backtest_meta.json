@@ -1,9 +1,9 @@
 {
   "step": "backtest",
-  "created_at_utc": "2026-12-06T12:29:50Z",
+  "created_at_utc": "2026-12-06T13:16:43Z",
   "inputs": {
-    "config/default.yaml": "088522e52c98ece3f6281cb7f4d4135db28c01d12dadd979bfebbfdeef72994c",
-    "config/reference/mappings.yaml": "042611d52d0db9c7f031c3f4a2e3b1e8919c573d943893315263a4ba47dd0a85",
+    "config/default.yaml": "7dae8e1c6583dd5e183030e2ea934be3a38e2d560f1ba9be0d7fcf975a7e0f45",
+    "config/reference/mappings.yaml": "c4428fdfd3b5d3d6ea70910073ad44da050fd8451353cf081d031e433ec71aae",
     "data/processed/monthly_panel.csv": "54d664387f06b867ec45ed763f082726fabb732496b64ef8a666cc71121b2ce8"
   },
   "outputs": {

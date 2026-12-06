@@ -1,6 +1,6 @@
-# Savaş Verisiyle Düşman Harcama Tahmini ve Bütçe Optimizasyonu — Rusya–Ukrayna
+# Savaş Verisiyle Düşman Harcama Tahmini ve Bütçe İhtiyacı — Rusya–Ukrayna
 
-_Oluşturulma (UTC): 2026-12-06T12:29:53Z · son tam ay: 2026-10 · seriler: 24 · sbai_
+_Oluşturulma (UTC): 2026-12-06T13:16:45Z · son tam ay: 2026-10 · seriler: 24 · sbai_
 
 ## 1. Yönetici özeti
 
@@ -28,23 +28,9 @@ Veri Ekim 2026 sonuna kadar tam aylar içerir (son tam ay: 2026-10); tahminler K
 | Deniz kuvvetleri | %0,0 | %0,1 | %0,1 |
 | Özel teçhizat (mühendislik, radar, K2) | %0,0 | %0,0 | %0,0 |
 
-**Optimal dağılım: 3 ay, bütçe = 0,8 × ihtiyaç = 10.441,0 milyon USD (durum: optimal)**
+Yorum: GS iddialarına dayalı LightGBM tahminine göre önümüzdeki 3 ayda düşman kayıplarının tahmini değeri 28.680,0 milyon USD (28,68 milyar USD); bunun %44,9 kadarı İHA'lar kaleminden gelir. Kendi ihtiyacın %97,3 kadarı tehdit karşılığından (κ = 0,4426 × eşlenmiş düşman değeri), kalanı Oryx'e göre kendi kayıplarımızın ikamesinden oluşur. 3 aylık pencerede en büyük ihtiyaç kalemleri: İHA, karşı-İHA ve elektronik harp 4.469,2 milyon USD (%34,2); Hava ve füze savunması 3.107,3 milyon USD (%23,8); Topçu ve roket ateş desteği 3.041,7 milyon USD (%23,3). Projenin sonucu, 1/3/5 aylık pencereler için kendi kategorilerimiz bazında bu ihtiyaç tutarlarıdır (outputs/budget_need.csv); sabit bir bütçe varsayılmadığından ayrıca bir bütçe dağıtma (tahsis) adımı yoktur. Sonuçlar birim maliyet, κ ve tehdit eşlemesi varsayımlarına duyarlıdır ve nedensel bir iddia içermez.
 
-| Kategori | İhtiyaç | Tahsis | Karşılama |
-|---|---:|---:|---:|
-| Personel ve kuvvet üretimi | 1.662,0 milyon USD | 1.495,8 milyon USD | %90 |
-| Zırhlı/mekanize ve tanksavar | 432,0 milyon USD | 172,8 milyon USD | %40 |
-| Topçu ve roket ateş desteği | 3.041,7 milyon USD | 2.129,2 milyon USD | %70 |
-| Hava ve füze savunması | 3.107,3 milyon USD | 2.485,3 milyon USD | %80 |
-| İHA, karşı-İHA ve elektronik harp | 4.469,2 milyon USD | 4.022,3 milyon USD | %90 |
-| Hava araçları | 326,7 milyon USD | 130,7 milyon USD | %40 |
-| Lojistik ve araçlar | 4,4 milyon USD | 1,8 milyon USD | %40 |
-| Deniz kuvvetleri | 7,9 milyon USD | 3,2 milyon USD | %40 |
-| Özel teçhizat (mühendislik, radar, K2) | 0,0 milyon USD | 0,0 milyon USD | — |
-
-Yorum: GS iddialarına dayalı LightGBM tahminine göre önümüzdeki 3 ayda düşman kayıplarının tahmini değeri 28.680,0 milyon USD (28,68 milyar USD); bunun %44,9 kadarı İHA'lar kaleminden gelir. Kendi ihtiyacın %97,3 kadarı tehdit karşılığından (κ = 0,4426 × eşlenmiş düşman değeri), kalanı Oryx'e göre kendi kayıplarımızın ikamesinden oluşur. Bütçe ihtiyacın %80'i olduğunda optimizasyon, kritikliği en yüksek kategorileri İHA, karşı-İHA ve elektronik harp (kritiklik 1,91, karşılama %90), Hava ve füze savunması (kritiklik 1,47, karşılama %80) öne alır; Personel ve kuvvet üretimi için %90 taban korunur (karşılama %90); en düşük karşılama %40 ile Zırhlı/mekanize ve tanksavar, Hava araçları, Lojistik ve araçlar, Deniz kuvvetleri kategorilerindedir. Bütçe kısıtının gölge değeri: 2,95 (ek 1 milyon USD'nin amaç fonksiyonunda sağladığı azalış). Sonuçlar birim maliyet, κ ve tehdit eşlemesi varsayımlarına duyarlıdır ve nedensel bir iddia içermez.
-
-Duyarlılık: ihtiyacın %97,3–%97,6 kadarı tehdit kaynaklıdır (1, 3, 5 ay) ve İHA kalemi, birim maliyeti çok belirsiz olduğu hâlde düşman değerinin (GS) %44,9–%46,5 kadarını oluşturur; bu nedenle bütçenin kategorilere dağılımı esas olarak threat_map, κ ve İHA birim maliyeti varsayımlarını yansıtır.
+Duyarlılık: ihtiyacın %97,3–%97,6 kadarı tehdit kaynaklıdır (1, 3, 5 ay) ve İHA kalemi, birim maliyeti çok belirsiz olduğu hâlde düşman değerinin (GS) %44,9–%46,5 kadarını oluşturur; bu nedenle ihtiyacın kategorilere dağılımı esas olarak threat_map, κ ve İHA birim maliyeti varsayımlarını yansıtır.
 
 ## 2. Veri kaynakları ve doğrulama
 
@@ -191,7 +177,7 @@ Kısmi ay sağlama kontrolü (Kasım 2026, ilk 23 gün; yalnızca gösterim — 
 - Model karşılaştırması (geriye dönük test): yalnızca son 12 ay; başlangıçlar T = 2025-10 – 2026-09, ufuklar T + h ≤ 2026-10 olacak şekilde. Her tahmin yalnızca T ve öncesindeki veriyi kullanır; LightGBM her (T, h) için yeniden eğitilir. Üç modelin tümü tüm uygun serilerde çalıştırılır ve MASE ile karşılaştırılır (bölüm 5).
 - Pencere toplamları (1, 3, 5 ay): aylık tahminlerin toplamı.
 - Bütçe planı: ikame_j = kendi (Oryx UA) kayıplarının değeri; tehdit_j = κ × Σ_c threat_map[c][j] × düşman değeri_c; κ = UKR / RUS SIPRI 2025 askerî harcaması = 0,442632.
-- Optimizasyon: dışbükey parçalı doğrusal açık cezası (bantlar %10/%20/%30/%40, cezalar 1/2/4/8), kritiklik ağırlığı c_j = (1−β) + β·T_j/ort(T), personel tabanı %90, tavan 1,25 × ihtiyaç; scipy linprog (HiGHS).
+- Sonuç, 1/3/5 aylık pencereler için kategori bazında ihtiyaçtır (ihtiyaç_j = ikame_j + tehdit_j). Sabit bir bütçe kısıtı olmadığından doğrusal programlama ile bütçe dağıtma adımı kaldırılmıştır (rev. 10).
 
 ## 5. Model karşılaştırması
 
@@ -316,7 +302,7 @@ _Şekil 2 – W = 5 değerine göre en büyük 4 düşman kategorisi: son 24 ay 
 
 ## 7. İhtiyaç bütçesi
 
-İhtiyaç = ikame (kendi kayıplarımızın değeri, Oryx UA) + tehdit karşılığı (κ = 0,442632 × threat_map ile eşlenen düşman değeri, kaynak: GS).
+İhtiyaç = ikame (kendi kayıplarımızın değeri, Oryx UA) + tehdit karşılığı (κ = 0,442632 × threat_map ile eşlenen düşman değeri, kaynak: GS). Bu tablolar projenin nihai çıktısıdır: 1/3/5 aylık pencereler için kendi kategorilerimiz bazında ihtiyaç (outputs/budget_need.csv). Sabit bir bütçe varsayılmadığından dağıtılacak bir bütçe yoktur; doğrusal programlama ile tahsis adımı tasarım gereği kaldırılmıştır (rev. 10).
 
 **1 aylık ihtiyaç (milyon USD); toplam = 4.173,6 milyon USD (4,17 milyar USD)**
 
@@ -383,69 +369,7 @@ _Şekil 3 – Pencereye göre ihtiyaç bütçesi_
 | 3 ay | 24.400,0 milyon USD | 13.051,3 milyon USD | %53,5 | 2027-01 |
 | 5 ay | 40.666,7 milyon USD | 24.173,8 milyon USD | %59,4 | 2027-01, 2027-02, 2027-03 |
 
-## 8. Verilen bütçeyle optimal dağılım
-
-Doğrusal program: toplam tahsis ≤ bütçe; her kategori için açık, artan cezalı dört banda ayrılır (dışbükey); kritiklik ağırlığı tehdit payına göre artar; ihtiyacın üzerindeki tahsis (en fazla %25) çok küçük bir ödülle (ε) değerlendirilir. Gölge değer, bütçe kısıtının dual değeridir (ek 1 milyon USD'nin amaç fonksiyonundaki azalışı). Bütçe, tabanların toplamından (personel için ihtiyacın %90'ı) küçük olduğunda tabanlar φ = bütçe / taban toplamı oranında küçültülür (durum: tabanlar gevşetildi); bu durumda bütçe kısıtının dual değeri bütçenin marjinal değerini göstermez ve gölge değer tabanlar gevşetildiği için tanımsız olarak verilir (CSV'de boş/NaN).
-
-**3 ay, bütçe = 0,8 × ihtiyaç = 10.441,0 milyon USD — durum: optimal, φ = 1,000, toplam açık 2.610,3 milyon USD, dağıtılmayan 0,0 milyon USD, gölge değer 2,946**
-
-| Kategori | İhtiyaç | Tahsis | Karşılama | Açık | Fazla | Kritiklik | Taban | Durum |
-|---|---:|---:|---:|---:|---:|---:|---:|---|
-| Personel ve kuvvet üretimi | 1.662,0 | 1.495,8 | %90,0 | 166,2 | 0,0 | 1,024 | %90 | aktif |
-| Zırhlı/mekanize ve tanksavar | 432,0 | 172,8 | %40,0 | 259,2 | 0,0 | 0,581 | %0 | aktif |
-| Topçu ve roket ateş desteği | 3.041,7 | 2.129,2 | %70,0 | 912,5 | 0,0 | 1,432 | %0 | aktif |
-| Hava ve füze savunması | 3.107,3 | 2.485,3 | %80,0 | 622,0 | 0,0 | 1,473 | %0 | aktif |
-| İHA, karşı-İHA ve elektronik harp | 4.469,2 | 4.022,3 | %90,0 | 446,9 | 0,0 | 1,908 | %0 | aktif |
-| Hava araçları | 326,7 | 130,7 | %40,0 | 196,0 | 0,0 | 0,579 | %0 | aktif |
-| Lojistik ve araçlar | 4,4 | 1,8 | %40,0 | 2,6 | 0,0 | 0,500 | %0 | aktif |
-| Deniz kuvvetleri | 7,9 | 3,2 | %40,0 | 4,8 | 0,0 | 0,502 | %0 | aktif |
-| Özel teçhizat (mühendislik, radar, K2) | 0,0 | 0,0 | — | 0,0 | 0,0 | — | %0 | ihtiyaç yok |
-
-**3 ay, bütçe = 1,0 × ihtiyaç = 13.051,3 milyon USD — durum: optimal, φ = 1,000, toplam açık 0,0 milyon USD, dağıtılmayan 0,0 milyon USD, gölge değer 0,019**
-
-| Kategori | İhtiyaç | Tahsis | Karşılama | Açık | Fazla | Kritiklik | Taban | Durum |
-|---|---:|---:|---:|---:|---:|---:|---:|---|
-| Personel ve kuvvet üretimi | 1.662,0 | 1.662,0 | %100,0 | 0,0 | 0,0 | 1,024 | %90 | aktif |
-| Zırhlı/mekanize ve tanksavar | 432,0 | 432,0 | %100,0 | 0,0 | 0,0 | 0,581 | %0 | aktif |
-| Topçu ve roket ateş desteği | 3.041,7 | 3.041,7 | %100,0 | 0,0 | 0,0 | 1,432 | %0 | aktif |
-| Hava ve füze savunması | 3.107,3 | 3.107,3 | %100,0 | 0,0 | 0,0 | 1,473 | %0 | aktif |
-| İHA, karşı-İHA ve elektronik harp | 4.469,2 | 4.469,2 | %100,0 | 0,0 | 0,0 | 1,908 | %0 | aktif |
-| Hava araçları | 326,7 | 326,7 | %100,0 | 0,0 | 0,0 | 0,579 | %0 | aktif |
-| Lojistik ve araçlar | 4,4 | 4,4 | %100,0 | 0,0 | 0,0 | 0,500 | %0 | aktif |
-| Deniz kuvvetleri | 7,9 | 7,9 | %100,0 | 0,0 | 0,0 | 0,502 | %0 | aktif |
-| Özel teçhizat (mühendislik, radar, K2) | 0,0 | 0,0 | — | 0,0 | 0,0 | — | %0 | ihtiyaç yok |
-
-Kullanıcı bütçesi verilmedi (python -I -m sbai all --budget-usd-m B veya optimize komutuyla eklenebilir).
-
-![Şekil 4 – İhtiyaç ve optimal tahsis (3 ay, bütçe = 0,8 × ihtiyaç)](figures/fig4_dagilim_W3.png)
-
-_Şekil 4 – İhtiyaç ve optimal tahsis (3 ay, bütçe = 0,8 × ihtiyaç)_
-
-![Şekil 5 – Bütçe taraması: bütçe/ihtiyaç oranına göre toplam açık (3 ay)](figures/fig5_tarama_acik.png)
-
-_Şekil 5 – Bütçe taraması: bütçe/ihtiyaç oranına göre toplam açık (3 ay)_
-
-![Şekil 6 – Bütçe taraması: kategori bazında karşılama oranı (3 ay); yatay çizgi = %100](figures/fig6_tarama_karsilama.png)
-
-_Şekil 6 – Bütçe taraması: kategori bazında karşılama oranı (3 ay); yatay çizgi = %100_
-
-**Bütçe taraması tablosu (3 ay; milyon USD)**
-
-| Bütçe / ihtiyaç | Bütçe | Toplam açık | Amaç değeri |
-|---:|---:|---:|---:|
-| 0,5 | 6.525,6 | 6.525,6 | 26.069,6 |
-| 0,6 | 7.830,8 | 5.220,5 | 17.408,4 |
-| 0,7 | 9.135,9 | 3.915,4 | 10.125,5 |
-| 0,8 | 10.441,0 | 2.610,3 | 5.334,9 |
-| 0,9 | 11.746,2 | 1.305,1 | 1.845,3 |
-| 1,0 | 13.051,3 | 0,0 | 0,0 |
-| 1,1 | 14.356,4 | 0,0 | -24,1 |
-| 1,2 | 15.661,6 | 0,0 | -43,0 |
-| 1,3 | 16.966,7 | 0,0 | -49,0 |
-| 1,4 | 18.271,8 | 0,0 | -49,0 |
-| 1,5 | 19.576,9 | 0,0 | -49,0 |
-
-## 9. Varsayımlar ve sınırlılıklar
+## 8. Varsayımlar ve sınırlılıklar
 
 - GS rakamları Ukrayna Silahlı Kuvvetleri Genelkurmayı'nın resmî iddialarıdır; bağımsız olarak doğrulanmamıştır ve muhtemelen abartılıdır.
 - Oryx yalnızca görsel olarak doğrulanmış kayıpları içerir; bu nedenle bir alt sınırdır ve kaybın gerçekleştiği tarihi değil belgelenme tarihini yansıtır (toplu güncellemeler aylık akışlarda sıçramalara yol açar). Oryx burada yalnızca kendi kayıplarımız (UA) için kullanıldığından ikame ihtiyacı da bir alt sınır niteliğindedir; düşman tarafı yalnızca GS'ye dayanır ve bağımsız bir kaynakla karşılaştırılmaz.
@@ -459,11 +383,11 @@ _Şekil 6 – Bütçe taraması: kategori bazında karşılama oranı (3 ay); ya
 - RUS 2027 savunma bütçesi taslaktır; UKR için 2027 aylarında 2026 bütçesi vekil olarak kullanılmıştır. Resmî bütçe karşılaştırmaları yalnızca makullük bağlamıdır.
 - Sonuçlar tahmine dayalı ve korelasyoneldir; hiçbir nedensel iddia içermez.
 
-## 10. Nasıl çalıştırılır
+## 9. Nasıl çalıştırılır
 
 - pip install --break-system-packages -e .
-- python -I -m sbai all [--budget-usd-m B] [--window 3] [--latest]
-- Adım adım: python -I -m sbai fetch → build → backtest → forecast → plan → optimize --window W --budget-usd-m B → report
+- python -I -m sbai all [--window 3] [--latest]
+- Adım adım: python -I -m sbai fetch → build → backtest → forecast → plan [--window W] → report
 - Testler: python -I -m pytest -q
 - Çıktılar: outputs/ (CSV, report.html, report.md, figures/, run_summary.json, run.log), data/processed/ (panel ve kalite raporu).
 

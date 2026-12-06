@@ -23,7 +23,6 @@ from matplotlib.ticker import FuncFormatter, MaxNLocator  # noqa: E402
 
 from sbai.config import Settings  # noqa: E402
 from sbai.costing import TOTAL, load_unit_costs  # noqa: E402
-from sbai.optimizer import allocation_path, optimizer_config  # noqa: E402
 from sbai.planner import load_official_budgets  # noqa: E402
 from sbai.utils import (SbaiError, config_files, file_hashes, log, month_add, parse_month, utc_now_iso,  # noqa: E402
                         verify_inputs, write_json, write_step_meta, write_text)
@@ -44,7 +43,6 @@ KAYNAK = {"gs": "GS", "oryx": "Oryx"}
 MODEL_TR = {"naive": "naive (son değer)", "ma3": "ma3 (3 aylık ortalama)", "snaive12": "snaive12 (12 ay önceki)",
             "ets": "ets (sönümlü trend)", "lgbm": "lgbm (LightGBM)", "ens": "ens (ets+lgbm+ma3 ort.)",
             "ma3_fallback": "ma3_fallback"}
-DURUM = {"optimal": "optimal", "floors_relaxed": "tabanlar gevşetildi", "no_need": "ihtiyaç yok"}
 
 # chart system (dataviz reference palette, light mode; fixed slot order, never cycled)
 PALETTE = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
@@ -122,27 +120,6 @@ def tr_units(x) -> str:
     if not math.isfinite(v):
         return "—"
     return tr_num(v, 1 if abs(v) < 100 else 0)
-
-
-SHADOW_UNDEFINED = "tabanlar gevşetildiği için tanımsız"
-
-
-def tr_shadow(value, status: str, d: int = 3) -> str:
-    """Shadow value of the budget; SPEC §18.2: undefined (NaN) when the floors were relaxed."""
-    try:
-        v = float(value)
-    except (TypeError, ValueError):
-        v = math.nan
-    if status == "floors_relaxed":
-        return SHADOW_UNDEFINED
-    return tr_num(v, d)
-
-
-def shadow_sentence(summary: dict) -> str:
-    if summary["status"] == "floors_relaxed":
-        return f"Bütçe kısıtının gölge değeri: {SHADOW_UNDEFINED}."
-    return (f"Bütçe kısıtının gölge değeri: {tr_shadow(summary['shadow_value_per_usd_m'], summary['status'], 2)} "
-            f"(ek 1 milyon USD'nin amaç fonksiyonunda sağladığı azalış).")
 
 
 def tr_month(m: str) -> str:
@@ -289,8 +266,6 @@ def load_inputs(settings: Settings) -> dict:
         "bv_summary": _csv(out / "backtest_value_summary.csv", "plan"),
         "need": _csv(out / "budget_need.csv", "plan"),
         "context": json.loads(_need_file(out / "planner_context.json", "plan").read_text(encoding="utf-8")),
-        "alloc_summary": _csv(out / "allocations_summary.csv", "optimize"),
-        "sweep": _csv(out / "budget_sweep.csv", "all"),
         "unit_costs": load_unit_costs(settings),
         "official": load_official_budgets(settings),
     }
@@ -298,21 +273,6 @@ def load_inputs(settings: Settings) -> dict:
         d[k]["priced"] = d[k]["priced"].astype(str).str.lower().map({"true": True, "false": False})
     d["panel"]["eligible"] = d["panel"]["eligible"].astype(str).str.lower().map({"true": True, "false": False})
     return d
-
-
-def example_runs(settings: Settings, d: dict) -> list[dict]:
-    """Example (0.8 and 1.0 x need) and other (user) optimizer runs found in allocations_summary.csv."""
-    ocfg = optimizer_config(settings)
-    totals = d["need"].groupby("window")["need_usd_m"].sum()
-    runs = []
-    for r in d["alloc_summary"].itertuples(index=False):
-        total = float(totals.loc[int(r.window)])
-        frac = next((f for f in ocfg.example_fractions if math.isclose(r.budget_usd_m, f * total, rel_tol=1e-9)), None)
-        p = allocation_path(settings, int(r.window), float(r.budget_usd_m))
-        alloc = _csv(p, "optimize")
-        runs.append({"window": int(r.window), "budget": float(r.budget_usd_m),
-                     "fraction": frac, "total_need": total, "summary": r._asdict(), "alloc": alloc})
-    return runs
 
 
 # ---------------------------------------------------------------------------
@@ -449,65 +409,6 @@ def fig_need(need: pd.DataFrame, names: dict[str, str]) -> bytes:
     return _png(fig)
 
 
-def fig_allocation(alloc: pd.DataFrame, title: str) -> bytes:
-    a = alloc[alloc["status"] == "active"].sort_values("need_usd_m")
-    fig, ax = plt.subplots(figsize=(9.2, 0.42 * len(a) + 1.4))
-    y = np.arange(len(a))
-    ax.barh(y + 0.17, a["need_usd_m"], height=0.32, color=PALETTE[0], label="İhtiyaç")
-    ax.barh(y - 0.17, a["allocation_usd_m"], height=0.32, color=PALETTE[1], label="Tahsis")
-    for yy, v, cov in zip(y, a["allocation_usd_m"], a["coverage"]):
-        ax.text(v, yy - 0.17, "  " + tr_pct(cov, 0), va="center", ha="left", color=INK, fontsize=8)
-    ax.set_yticks(y, a["name_tr"])
-    _grid(ax, "x")
-    _fmt_axis(ax, "x")
-    ax.set_xlim(0, ax.get_xlim()[1] * 1.08)
-    ax.set_xlabel("milyon USD (etiket: karşılama oranı)")
-    ax.set_title(title)
-    ax.legend(loc="lower right", fontsize=8)
-    return _png(fig)
-
-
-def fig_sweep_shortfall(sweep: pd.DataFrame, W: int) -> bytes:
-    fig, ax = plt.subplots(figsize=(9.2, 3.2))
-    g = sweep[sweep["window"] == W].sort_values("fraction")
-    ax.plot(g["fraction"], g["total_shortfall_usd_m"], color=PALETTE[0], linewidth=2, marker="o", markersize=4.5,
-            markeredgecolor=SURFACE, markeredgewidth=1.2)
-    _grid(ax, "y")
-    _fmt_axis(ax, "y")
-    ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _p: tr_num(v, 1)))
-    ax.set_xlabel("Bütçe / toplam ihtiyaç")
-    ax.set_ylabel("Toplam açık (milyon USD)")
-    ax.set_ylim(bottom=0)
-    ax.set_title(f"Bütçe taraması: toplam karşılanmayan ihtiyaç ({W} aylık pencere)")
-    return _png(fig)
-
-
-def fig_sweep_coverage(sweep: pd.DataFrame, W: int, names: dict[str, str], cap: float) -> bytes:
-    g = sweep[sweep["window"] == W].sort_values("fraction")
-    cols = [c for c in g.columns if c.startswith("coverage_") and g[c].notna().any()]
-    n = len(cols)
-    ncols = 4
-    nrows = int(math.ceil(n / ncols))
-    fig, axes = plt.subplots(nrows, ncols, figsize=(9.2, 2.0 * nrows + 0.6), sharex=True, sharey=True)
-    axes = np.atleast_1d(axes).ravel()
-    for ax, c in zip(axes, cols):
-        ax.axhline(1.0, color=AXIS, linewidth=0.8)
-        ax.plot(g["fraction"], g[c], color=PALETTE[0], linewidth=2, marker="o", markersize=3.5,
-                markeredgecolor=SURFACE, markeredgewidth=1.0)
-        ax.set_title(names[c[len("coverage_"):]], fontsize=8.5)
-        _grid(ax, "y")
-        ax.set_ylim(0, cap + 0.05)
-        ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _p: tr_pct(v, 0)))
-        ax.set_xticks([0.5, 1.0, 1.5])
-        ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _p: tr_num(v, 1)))
-    for ax in axes[n:]:
-        ax.set_visible(False)
-    fig.suptitle(f"Bütçe taraması: kategori bazında karşılama oranı ({W} ay; yatay eksen: bütçe / ihtiyaç)",
-                 x=0.01, ha="left", fontsize=10, color=INK)
-    fig.tight_layout(rect=(0, 0, 1, 0.94))
-    return _png(fig)
-
-
 # ---------------------------------------------------------------------------
 # Report sections
 # ---------------------------------------------------------------------------
@@ -551,7 +452,6 @@ def build_report(settings: Settings, d: dict) -> tuple[Doc, dict, list[tuple[str
     test_window = int(cfg["forecast"]["test_window_months"])
     first_origin, last_origin = month_add(end_month, -test_window), month_add(end_month, -1)
     kappa = float(need["kappa"].iat[0])
-    runs = example_runs(settings, d)
     figs: list[tuple[str, bytes]] = []
     doc = Doc(cfg["report"]["title"])
     _mpl_setup()
@@ -560,20 +460,10 @@ def build_report(settings: Settings, d: dict) -> tuple[Doc, dict, list[tuple[str
     gs5 = _gs_values(d, max(windows))
     gs5 = gs5[(gs5["category"] != TOTAL) & gs5["priced"]].sort_values("value_usd_m", ascending=False)
     top4 = gs5["category"].head(4).tolist()
-    ex = {(r["window"], r["fraction"]): r for r in runs if r["fraction"] is not None}
-    key = (3, 0.8)
-    if key not in ex:
-        raise SbaiError("report: the example allocation W=3, 0.8 x need was not found; run `optimize` examples")
-    main_run = ex[key]
-    ocfg = optimizer_config(settings)
     F = {
         "fig1_dusman_deger.png": fig_enemy_stacked(d["enemy"], windows),
         "fig2_tahmin_top4.png": fig_forecasts(panel, d["fmonthly"], top4, end_month),
         "fig3_ihtiyac.png": fig_need(need, names),
-        "fig4_dagilim_W3.png": fig_allocation(main_run["alloc"], "İhtiyaç ve optimal tahsis — 3 ay, "
-                                              "bütçe = 0,8 × ihtiyaç"),
-        "fig5_tarama_acik.png": fig_sweep_shortfall(d["sweep"], 3),
-        "fig6_tarama_karsilama.png": fig_sweep_coverage(d["sweep"], 3, names, ocfg.cap),
     }
     figs = list(F.items())
 
@@ -604,40 +494,27 @@ def build_report(settings: Settings, d: dict) -> tuple[Doc, dict, list[tuple[str
                                   for W in windows])
     doc.table(["Kendi kategori"] + [f"Pay, {W} ay" for W in windows], rows, numeric=list(range(1, len(windows) + 1)),
               caption="Kendi ihtiyacın kategori payları")
-    a = main_run["alloc"]
-    sm = main_run["summary"]
-    rows = [[r.name_tr, tr_money(r.need_usd_m), tr_money(r.allocation_usd_m), tr_pct(r.coverage, 0)]
-            for r in a.itertuples(index=False)]
-    doc.table(["Kategori", "İhtiyaç", "Tahsis", "Karşılama"], rows, numeric=[1, 2, 3],
-              caption=f"Optimal dağılım: 3 ay, bütçe = 0,8 × ihtiyaç = {tr_money(main_run['budget'])} "
-                      f"(durum: {DURUM.get(sm['status'], sm['status'])})")
-    active = a[a["status"] == "active"]
-    by_crit = active.sort_values("criticality", ascending=False).head(2)
-    lo = active[active["coverage"] <= active["coverage"].min() + 1e-9]
-    floored = [(names[j], f, float(active.loc[active["category_id"] == j, "coverage"].iat[0]))
-               for j, f in ocfg.floors.items() if f > 0 and j in set(active["category_id"])]
     g3 = _gs_values(d, 3)
     g3 = g3[(g3["category"] != TOTAL) & g3["priced"]].sort_values("value_usd_m", ascending=False)
     share_threat = need_tot.loc[3, "threat_usd_m"] / need_tot.loc[3, "need_usd_m"]
+    top_need3 = need[need["window"] == 3].sort_values("need_usd_m", ascending=False).head(3)
     doc.p(f"Yorum: GS iddialarına dayalı LightGBM tahminine göre önümüzdeki 3 ayda düşman kayıplarının tahmini değeri "
           f"{tr_money_total(enemy_tot[3])}; bunun {tr_pct(g3['value_usd_m'].iat[0] / enemy_tot[3])} kadarı "
           f"{kat(g3['category'].iat[0])} kaleminden gelir. Kendi ihtiyacın {tr_pct(share_threat)} kadarı tehdit "
           f"karşılığından (κ = {tr_num(kappa, 4)} × eşlenmiş düşman değeri), kalanı Oryx'e göre kendi kayıplarımızın "
-          f"ikamesinden oluşur. Bütçe ihtiyacın %80'i olduğunda optimizasyon, kritikliği en yüksek kategorileri "
-          + ", ".join(f"{r.name_tr} (kritiklik {tr_num(r.criticality, 2)}, karşılama {tr_pct(r.coverage, 0)})"
-                      for r in by_crit.itertuples(index=False))
-          + " öne alır"
-          + "".join(f"; {n} için %{tr_num(100 * f, 0)} taban korunur (karşılama {tr_pct(c, 0)})" for n, f, c in floored)
-          + f"; en düşük karşılama {tr_pct(lo['coverage'].iat[0], 0)} ile {', '.join(lo['name_tr'])} "
-          f"kategorilerindedir. {shadow_sentence(sm)} Sonuçlar birim maliyet, κ ve tehdit eşlemesi varsayımlarına "
+          f"ikamesinden oluşur. 3 aylık pencerede en büyük ihtiyaç kalemleri: "
+          + "; ".join(f"{r.name_tr} {tr_money(r.need_usd_m)} ({tr_pct(r.share)})" for r in top_need3.itertuples(index=False))
+          + f". Projenin sonucu, {'/'.join(str(W) for W in windows)} aylık pencereler için kendi kategorilerimiz "
+          f"bazında bu ihtiyaç tutarlarıdır (outputs/budget_need.csv); sabit bir bütçe varsayılmadığından ayrıca bir "
+          f"bütçe dağıtma (tahsis) adımı yoktur. Sonuçlar birim maliyet, κ ve tehdit eşlemesi varsayımlarına "
           f"duyarlıdır ve nedensel bir iddia içermez.")
-    # SPEC §18.5: one sentence on what drives the budget split, with the computed shares
+    # SPEC §18.5: one sentence on what drives the split of the need, with the computed shares
     thr_sh = [need_tot.loc[W, "threat_usd_m"] / need_tot.loc[W, "need_usd_m"] for W in windows]
     uav_sh = [float(_gs_values(d, W).set_index("category").loc["uav", "value_usd_m"]) / enemy_tot[W] for W in windows]
     doc.p(f"Duyarlılık: ihtiyacın {tr_pct(min(thr_sh))}–{tr_pct(max(thr_sh))} kadarı tehdit kaynaklıdır "
           f"({', '.join(str(W) for W in windows)} ay) ve İHA kalemi, birim maliyeti çok belirsiz olduğu "
           f"hâlde düşman değerinin (GS) {tr_pct(min(uav_sh))}–{tr_pct(max(uav_sh))} kadarını oluşturur; bu "
-          f"nedenle bütçenin kategorilere dağılımı esas olarak threat_map, κ ve İHA birim maliyeti varsayımlarını "
+          f"nedenle ihtiyacın kategorilere dağılımı esas olarak threat_map, κ ve İHA birim maliyeti varsayımlarını "
           f"yansıtır.")
 
     # ===== 2. Veri kaynakları ve doğrulama =====
@@ -783,8 +660,8 @@ def build_report(settings: Settings, d: dict) -> tuple[Doc, dict, list[tuple[str
         "Pencere toplamları (1, 3, 5 ay): aylık tahminlerin toplamı.",
         f"Bütçe planı: ikame_j = kendi (Oryx UA) kayıplarının değeri; tehdit_j = κ × Σ_c threat_map[c][j] × düşman "
         f"değeri_c; κ = UKR / RUS SIPRI {cfg['planner']['kappa_year']} askerî harcaması = {tr_num(kappa, 6)}.",
-        "Optimizasyon: dışbükey parçalı doğrusal açık cezası (bantlar %10/%20/%30/%40, cezalar 1/2/4/8), "
-        "kritiklik ağırlığı c_j = (1−β) + β·T_j/ort(T), personel tabanı %90, tavan 1,25 × ihtiyaç; scipy linprog (HiGHS).",
+        "Sonuç, 1/3/5 aylık pencereler için kategori bazında ihtiyaçtır (ihtiyaç_j = ikame_j + tehdit_j). Sabit bir "
+        "bütçe kısıtı olmadığından doğrusal programlama ile bütçe dağıtma adımı kaldırılmıştır (rev. 10).",
     ])
 
     # ===== 5. Model karşılaştırması =====
@@ -929,7 +806,10 @@ def build_report(settings: Settings, d: dict) -> tuple[Doc, dict, list[tuple[str
     # ===== 7. İhtiyaç bütçesi =====
     doc.h(1, "7. İhtiyaç bütçesi")
     doc.p(f"İhtiyaç = ikame (kendi kayıplarımızın değeri, Oryx UA) + tehdit karşılığı (κ = {tr_num(kappa, 6)} × "
-          f"threat_map ile eşlenen düşman değeri, kaynak: GS).")
+          f"threat_map ile eşlenen düşman değeri, kaynak: GS). Bu tablolar projenin nihai çıktısıdır: "
+          f"{'/'.join(str(W) for W in windows)} aylık pencereler için kendi kategorilerimiz bazında ihtiyaç "
+          f"(outputs/budget_need.csv). Sabit bir bütçe varsayılmadığından dağıtılacak bir bütçe yoktur; doğrusal "
+          f"programlama ile tahsis adımı tasarım gereği kaldırılmıştır (rev. 10).")
     for W in windows:
         rows = []
         for j in names:
@@ -957,51 +837,8 @@ def build_report(settings: Settings, d: dict) -> tuple[Doc, dict, list[tuple[str
               caption=f"UKR 2026 savunma ve güvenlik bütçesi {tr_num(oo['annual_bn_usd'], 1)} milyar USD "
                       f"({oo['status']}); 2027 ayları için 2026 vekil olarak kullanılmıştır")
 
-    # ===== 8. Verilen bütçeyle optimal dağılım =====
-    doc.h(1, "8. Verilen bütçeyle optimal dağılım")
-    doc.p("Doğrusal program: toplam tahsis ≤ bütçe; her kategori için açık, artan cezalı dört banda ayrılır (dışbükey); "
-          "kritiklik ağırlığı tehdit payına göre artar; ihtiyacın üzerindeki tahsis (en fazla %25) çok küçük bir "
-          "ödülle (ε) değerlendirilir. Gölge değer, bütçe kısıtının dual değeridir (ek 1 milyon USD'nin amaç "
-          "fonksiyonundaki azalışı). Bütçe, tabanların toplamından (personel için ihtiyacın %90'ı) küçük olduğunda "
-          "tabanlar φ = bütçe / taban toplamı oranında küçültülür (durum: tabanlar gevşetildi); bu durumda bütçe "
-          f"kısıtının dual değeri bütçenin marjinal değerini göstermez ve gölge değer {SHADOW_UNDEFINED} olarak "
-          "verilir (CSV'de boş/NaN).")
-    shown = [r for r in runs if r["window"] == 3 and r["fraction"] is not None]
-    shown = sorted(shown, key=lambda r: r["fraction"])
-    users = [r for r in runs if r["fraction"] is None]
-    for r in shown + users:
-        sm = r["summary"]
-        title = (f"3 ay, bütçe = {tr_num(r['fraction'], 1)} × ihtiyaç = {tr_money(r['budget'])}"
-                 if r["fraction"] is not None else
-                 f"Kullanıcı bütçesi: {r['window']} ay, bütçe = {tr_money(r['budget'])}")
-        rows = [[x.name_tr, tr_num(x.need_usd_m, 1), tr_num(x.allocation_usd_m, 1), tr_pct(x.coverage, 1),
-                 tr_num(x.shortfall_usd_m, 1), tr_num(x.surplus_usd_m, 1), tr_num(x.criticality, 3),
-                 tr_pct(x.floor, 0), DURUM.get(x.status, x.status) if x.status != "active" else "aktif"]
-                for x in r["alloc"].itertuples(index=False)]
-        doc.table(["Kategori", "İhtiyaç", "Tahsis", "Karşılama", "Açık", "Fazla", "Kritiklik", "Taban", "Durum"], rows,
-                  numeric=list(range(1, 8)),
-                  caption=f"{title} — durum: {DURUM.get(sm['status'], sm['status'])}, φ = {tr_num(sm['phi'], 3)}, "
-                          f"toplam açık {tr_money(sm['total_shortfall_usd_m'])}, dağıtılmayan "
-                          f"{tr_money(sm['unallocated_usd_m'])}, gölge değer "
-                          f"{tr_shadow(sm['shadow_value_per_usd_m'], sm['status'], 3)}")
-    if not users:
-        doc.p("Kullanıcı bütçesi verilmedi (python -I -m sbai all --budget-usd-m B veya optimize komutuyla "
-              "eklenebilir).")
-    doc.fig("fig4_dagilim_W3.png", F["fig4_dagilim_W3.png"],
-            "Şekil 4 – İhtiyaç ve optimal tahsis (3 ay, bütçe = 0,8 × ihtiyaç)")
-    doc.fig("fig5_tarama_acik.png", F["fig5_tarama_acik.png"],
-            "Şekil 5 – Bütçe taraması: bütçe/ihtiyaç oranına göre toplam açık (3 ay)")
-    doc.fig("fig6_tarama_karsilama.png", F["fig6_tarama_karsilama.png"],
-            "Şekil 6 – Bütçe taraması: kategori bazında karşılama oranı (3 ay); yatay çizgi = %100")
-    sw = d["sweep"]
-    sw3 = sw[sw["window"] == 3].sort_values("fraction")
-    rows = [[tr_num(r.fraction, 1), tr_num(r.budget_usd_m, 1), tr_num(r.total_shortfall_usd_m, 1),
-             tr_num(r.objective, 1)] for r in sw3.itertuples(index=False)]
-    doc.table(["Bütçe / ihtiyaç", "Bütçe", "Toplam açık", "Amaç değeri"], rows, numeric=[0, 1, 2, 3],
-              caption="Bütçe taraması tablosu (3 ay; milyon USD)")
-
-    # ===== 9. Varsayımlar ve sınırlılıklar =====
-    doc.h(1, "9. Varsayımlar ve sınırlılıklar")
+    # ===== 8. Varsayımlar ve sınırlılıklar =====
+    doc.h(1, "8. Varsayımlar ve sınırlılıklar")
     Wmax = max(windows)
     ue = need[(need["window"] == Wmax) & (need["category_id"] == "uas_ew")].iloc[0]
     uav_note = (f"Oryx yalnızca enkazı fotoğraflanıp tanınan İHA'ları sayar; keşif İHA listesi Mayıs 2026'da kesildi, "
@@ -1058,13 +895,12 @@ def build_report(settings: Settings, d: dict) -> tuple[Doc, dict, list[tuple[str
         "Sonuçlar tahmine dayalı ve korelasyoneldir; hiçbir nedensel iddia içermez.",
     ])
 
-    # ===== 10. Nasıl çalıştırılır =====
-    doc.h(1, "10. Nasıl çalıştırılır")
+    # ===== 9. Nasıl çalıştırılır =====
+    doc.h(1, "9. Nasıl çalıştırılır")
     doc.ul([
         "pip install --break-system-packages -e .",
-        "python -I -m sbai all [--budget-usd-m B] [--window 3] [--latest]",
-        "Adım adım: python -I -m sbai fetch → build → backtest → forecast → plan → optimize --window W "
-        "--budget-usd-m B → report",
+        "python -I -m sbai all [--window 3] [--latest]",
+        "Adım adım: python -I -m sbai fetch → build → backtest → forecast → plan [--window W] → report",
         "Testler: python -I -m pytest -q",
         "Çıktılar: outputs/ (CSV, report.html, report.md, figures/, run_summary.json, run.log), data/processed/ "
         "(panel ve kalite raporu).",
@@ -1092,13 +928,6 @@ def build_report(settings: Settings, d: dict) -> tuple[Doc, dict, list[tuple[str
         "own_need_usd_m": [{"window": int(W), "replacement": r["replacement_usd_m"], "threat": r["threat_usd_m"],
                             "need": r["need_usd_m"]} for W, r in need_tot.iterrows()],
         "kappa": kappa,
-        "example_allocation": {"window": 3, "fraction": 0.8, "budget_usd_m": main_run["budget"],
-                               "status": main_run["summary"]["status"], "phi": main_run["summary"]["phi"],
-                               "shadow_value_per_usd_m": main_run["summary"]["shadow_value_per_usd_m"],
-                               "total_shortfall_usd_m": main_run["summary"]["total_shortfall_usd_m"],
-                               "categories": [{"category_id": x.category_id, "need_usd_m": x.need_usd_m,
-                                               "allocation_usd_m": x.allocation_usd_m, "coverage": x.coverage}
-                                              for x in main_run["alloc"].itertuples(index=False)]},
         "figures": [n for n, _ in figs],
     }
     return doc, summary, figs
@@ -1109,9 +938,8 @@ def consumed_files(settings: Settings) -> list[Path]:
     files = [settings.manifest_path, proc / "quality_report.json", proc / "monthly_panel.csv",
              proc / "partial_month.csv", out / "model_comparison.csv",
              out / "forecasts_monthly.csv", out / "enemy_spending_forecast.csv", out / "own_loss_forecast.csv",
-             out / "backtest_value_summary.csv", out / "budget_need.csv", out / "planner_context.json",
-             out / "allocations_summary.csv", out / "budget_sweep.csv"]
-    return files + sorted(out.glob("allocation_W*_B*.csv"))
+             out / "backtest_value_summary.csv", out / "budget_need.csv", out / "planner_context.json"]
+    return files
 
 
 def run_report(settings: Settings) -> dict:
@@ -1135,13 +963,12 @@ def run_report(settings: Settings) -> dict:
     return summary
 
 
-def turkish_summary(settings: Settings, elapsed_s: float | None = None, user: tuple | None = None) -> str:
+def turkish_summary(settings: Settings, elapsed_s: float | None = None) -> str:
     out = settings.path("outputs")
     s = json.loads((out / "run_summary.json").read_text(encoding="utf-8"))
     e = s["enemy_total_value_usd_m"]["gs"]
     need = {r["window"]: r for r in s["own_need_usd_m"]}
     ov = s["model_comparison_overall"]
-    ex = s["example_allocation"]
     lines = ["", "=== sbai özet ===",
              f"Son tam ay: {s['end_month']} · seri sayısı: {s['n_series']} ({s['n_eligible']} tahmine uygun)",
              "Model karşılaştırması (son 12 ay, ortalama MASE): "
@@ -1150,12 +977,7 @@ def turkish_summary(settings: Settings, elapsed_s: float | None = None, user: tu
              "Düşman (GS) tahmini değer: " + "; ".join(f"{W} ay {tr_money(v)}" for W, v in e.items()),
              "Kendi ihtiyaç: " + "; ".join(f"{W} ay {tr_money(need[int(W)]['need'])}" for W in e),
              f"κ = {tr_num(s['kappa'], 6)}",
-             f"Örnek dağılım (3 ay, bütçe = 0,8 × ihtiyaç = {tr_money(ex['budget_usd_m'])}): durum "
-             f"{DURUM.get(ex['status'], ex['status'])}, toplam açık {tr_money(ex['total_shortfall_usd_m'])}, gölge değer "
-             f"{tr_shadow(ex['shadow_value_per_usd_m'], ex['status'], 3)}"]
-    if user is not None:
-        lines.append(f"Kullanıcı bütçesi: {user[0]} ay, {tr_money(user[1])} → "
-                     f"outputs/allocation_W{user[0]}_B{round(user[1])}.csv")
+             f"Kategori bazında ihtiyaç: {out / 'budget_need.csv'}"]
     lines.append(f"Rapor: {out / 'report.html'} ve {out / 'report.md'}")
     if elapsed_s is not None:
         lines.append(f"Toplam süre: {tr_num(elapsed_s, 1)} s")

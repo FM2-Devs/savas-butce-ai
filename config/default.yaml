@@ -80,16 +80,6 @@ planner:
   kappa: auto             # auto = UKR sipri_milex 2025 / RUS sipri_milex 2025 from official_budgets.csv; or a number
   kappa_year: 2025
 
-optimizer:
-  band_widths: [0.1, 0.2, 0.3, 0.4]     # shortfall bands as fractions of need (sum = 1)
-  band_penalties: [1, 2, 4, 8]          # increasing => convex shortfall penalty
-  beta: 0.5                             # weight of threat share in criticality
-  floors: {personnel: 0.9}              # minimum coverage fraction per own category
-  cap_multiplier: 1.25                  # allocation cap = cap_multiplier * need
-  surplus_epsilon: 0.01
-  example_budget_fractions: [0.8, 1.0]  # used by `all` when no --budget-usd-m is given
-  sweep_fractions: [0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.1, 1.2, 1.3, 1.4, 1.5]
-
 report:
   language: tr
-  title: "Savaş Verisiyle Düşman Harcama Tahmini ve Bütçe Optimizasyonu — Rusya–Ukrayna"
+  title: "Savaş Verisiyle Düşman Harcama Tahmini ve Bütçe İhtiyacı — Rusya–Ukrayna"

@@ -1,7 +1,7 @@
 """T12 — hash chain (SPEC §17.6/§17.7, §18.3/§18.4): copy the project's processed/output files into a temp project
 root, alter one byte of monthly_panel.csv there, and check that the next step raises the "stale outputs" error (and
 so does every later step that consumes it); the same for budget_need.csv; and changing one config/reference file
-after `plan` (a unit cost, or threat_map) makes optimize and report raise it. The real project directory is never
+after `plan` (a unit cost, or threat_map) makes report raise it (rev. 10: report is the only step after plan). The real project directory is never
 modified; nothing in data/raw is copied except MANIFEST.json (the steps only read its hash)."""
 
 import csv
@@ -13,7 +13,6 @@ import yaml
 from sbai.backtest import run_backtest
 from sbai.config import load_settings
 from sbai.forecast import run_forecast
-from sbai.optimizer import run_optimize
 from sbai.planner import run_plan
 from sbai.report import consumed_files, run_report
 from sbai.utils import SbaiError, sha256_file, verify_inputs
@@ -22,7 +21,7 @@ from sbai.utils import SbaiError, sha256_file, verify_inputs
 @pytest.fixture()
 def project_copy(root, cfg, processed, outputs, need, tmp_path):
     need(processed / "build_meta.json")
-    for step in ("backtest", "forecast", "plan", "optimize"):
+    for step in ("backtest", "forecast", "plan"):
         need(outputs / f"{step}_meta.json")
     dst = tmp_path / "project"
     shutil.copytree(root / "config", dst / "config")
@@ -62,12 +61,10 @@ def test_t12_stale_panel_is_detected(project_copy, root, processed):
 
 
 def test_t12_stale_downstream_file_is_detected(project_copy):
-    """One altered byte further down the chain (budget_need.csv from `plan`) stops optimize and report."""
+    """One altered byte further down the chain (budget_need.csv from `plan`) stops report."""
     s = project_copy
     _flip_one_byte(s.path("outputs") / "budget_need.csv")
     with pytest.raises(SbaiError, match=r"stale outputs: .*budget_need\.csv.*re-run `plan`"):
-        run_optimize(s, 3, 1000.0)
-    with pytest.raises(SbaiError, match=r"stale outputs: .*re-run `plan`"):
         run_report(s)
 
 
@@ -100,13 +97,11 @@ def _revert_threat_map_vehicles(s) -> str:
 @pytest.mark.parametrize("change", [_change_unit_cost, _revert_threat_map_vehicles],
                          ids=["unit_costs", "threat_map_vehicles"])
 def test_t12_config_change_after_plan_is_detected(project_copy, root, change):
-    """SPEC §18.3/§18.4: changing one config/reference file after `plan` makes optimize and report raise the stale
-    error (the config/reference file hashes are part of the chain)."""
+    """SPEC §18.3/§18.4: changing one config/reference file after `plan` makes report raise the stale error (the
+    config/reference file hashes are part of the chain)."""
     real = {p: sha256_file(p) for p in (root / "config").rglob("*") if p.is_file()}
     pattern = change(project_copy)
     s = load_settings(root=project_copy.root)    # a new CLI invocation reads the changed configuration
-    with pytest.raises(SbaiError, match=pattern):
-        run_optimize(s, 3, 1000.0)
     with pytest.raises(SbaiError, match=pattern):
         run_report(s)
     assert {p: sha256_file(p) for p in (root / "config").rglob("*") if p.is_file()} == real, \

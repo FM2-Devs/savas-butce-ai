@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-06T12:29:53Z",
+  "generated_at_utc": "2026-12-06T13:16:45Z",
   "end_month": "2026-10",
   "forecast_months": [
     "2026-11",
@@ -133,77 +133,9 @@
     }
   ],
   "kappa": 0.4426315789473684,
-  "example_allocation": {
-    "window": 3,
-    "fraction": 0.8,
-    "budget_usd_m": 10441.035222195853,
-    "status": "optimal",
-    "phi": 1,
-    "shadow_value_per_usd_m": 2.945711886757593,
-    "total_shortfall_usd_m": 2610.258805548958,
-    "categories": [
-      {
-        "category_id": "personnel",
-        "need_usd_m": 1662.044719126358,
-        "allocation_usd_m": 1495.8402472137225,
-        "coverage": 0.9000000000000001
-      },
-      {
-        "category_id": "armor",
-        "need_usd_m": 431.9934674944983,
-        "allocation_usd_m": 172.79738699779932,
-        "coverage": 0.4
-      },
-      {
-        "category_id": "fires",
-        "need_usd_m": 3041.696780010753,
-        "allocation_usd_m": 2129.187746007527,
-        "coverage": 0.7
-      },
-      {
-        "category_id": "air_defense",
-        "need_usd_m": 3107.337050691361,
-        "allocation_usd_m": 2485.321926833258,
-        "coverage": 0.7998237353364326
-      },
-      {
-        "category_id": "uas_ew",
-        "need_usd_m": 4469.198221949621,
-        "allocation_usd_m": 4022.278399754659,
-        "coverage": 0.8999999999999999
-      },
-      {
-        "category_id": "aviation",
-        "need_usd_m": 326.719353211234,
-        "allocation_usd_m": 130.6877412844936,
-        "coverage": 0.3999999999999999
-      },
-      {
-        "category_id": "logistics",
-        "need_usd_m": 4.377387709031149,
-        "allocation_usd_m": 1.7509550836124594,
-        "coverage": 0.3999999999999999
-      },
-      {
-        "category_id": "naval",
-        "need_usd_m": 7.927047551955471,
-        "allocation_usd_m": 3.170819020782188,
-        "coverage": 0.4
-      },
-      {
-        "category_id": "special",
-        "need_usd_m": 0.0,
-        "allocation_usd_m": 0.0,
-        "coverage": null
-      }
-    ]
-  },
   "figures": [
     "fig1_dusman_deger.png",
     "fig2_tahmin_top4.png",
-    "fig3_ihtiyac.png",
-    "fig4_dagilim_W3.png",
-    "fig5_tarama_acik.png",
-    "fig6_tarama_karsilama.png"
+    "fig3_ihtiyac.png"
   ]
 }

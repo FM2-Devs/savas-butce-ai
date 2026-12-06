@@ -1,4 +1,4 @@
-# sbai — Savaş Verisiyle Düşman Harcama Tahmini ve Bütçe Optimizasyonu (Rusya–Ukrayna)
+# sbai — Savaş Verisiyle Düşman Harcama Tahmini ve Bütçe İhtiyacı (Rusya–Ukrayna)
 
 ## Amaç
 
@@ -10,14 +10,20 @@
 3. Tahmin edilen adetlerin belgelenmiş birim maliyetlerle çarpılmasıyla **düşmanın 1, 3 ve 5 ay içinde neye ve ne kadar
    harcayacağının / kaybedeceğinin parasal tahmini** (milyon USD);
 4. Kendi yetenek kategorilerimiz için **ihtiyaç bütçesi** = kendi tahmini kayıplarımızın ikamesi + düşmanın tahmini
-   harcamasına karşı tehdit karşılığı (κ × eşlenmiş düşman değeri);
-5. Verilen bir bütçenin kategorilere **optimal dağıtımı** (dışbükey parçalı doğrusal program);
-6. Türkçe bir **rapor** (`outputs/report.html`, `outputs/report.md`), CSV çıktıları ve bir komut satırı arayüzü.
+   harcamasına karşı tehdit karşılığı (κ × eşlenmiş düşman değeri), 1/3/5 aylık pencereler için kategori bazında —
+   projenin nihai çıktısı budur (`outputs/budget_need.csv`);
+5. Türkçe bir **rapor** (`outputs/report.html`, `outputs/report.md`), CSV çıktıları ve bir komut satırı arayüzü.
 
 Düşman = RU, kendi taraf = UA (yalnızca yapılandırma etiketleridir). **Kaynak kuralı (rev. 9):** düşmanın (Rusya)
 kayıpları yalnızca GS serilerinden (`gs:RU:*`), kendi (Ukrayna) kayıplarımız yalnızca Oryx'in Ukrayna listesinden
 (`oryx:UA:*`) alınır; panelde, özelliklerde, geriye dönük testte, tahminlerde, maliyetlendirmede, planlayıcıda ve
-raporda `oryx:RU:*` serisi yoktur. Bir tahmin dönemi bir takvim ayıdır; para birimi her
+raporda `oryx:RU:*` serisi yoktur.
+
+**rev. 10 — bütçe dağıtma (LP) adımı kaldırıldı:** önceki sürümlerdeki doğrusal programlama ile bütçe tahsisi
+(`optimize` komutu, örnek bütçeler, bütçe taraması ve ilgili çıktılar/şekiller) tasarım gereği çıkarılmıştır. Teslim
+edilen sonuç, kendi kategorilerimiz bazında ihtiyaçtır; sabit bir bütçe varsayılmadığından dağıtılacak bir bütçe yoktur.
+
+Bir tahmin dönemi bir takvim ayıdır; para birimi her
 yerde milyon USD'dir (`usd_m`).
 
 **Veri akışı diyagramı:** [`docs/uml.html`](docs/uml.html) — kaynak sitelerden dosyalara, modellere ve çıktılara kadar
@@ -85,9 +91,7 @@ Küratörlü referans dosyaları (salt okunur, `config/reference/`):
   toplamları aylık tahminlerin toplamıdır; birim maliyet duyarlılığı ×0,5 / ×1,5 (`value_low_usd_m`, `value_high_usd_m`).
 - **Bütçe planı:** ikame_j = kendi (Oryx UA) tahmini kayıplarının değeri; tehdit_j = κ × Σ_c threat_map[c][j] × düşman
   değeri_c (düşman değeri yalnızca GS'den; rev. 9'da `planner.enemy_source` seçeneği kaldırıldı); κ = UKR / RUS SIPRI 2025 askerî harcaması (84,1 / 190 = 0,442632).
-- **Optimizasyon:** artan cezalı dört açık bandı (dışbükey), tehdit payına göre kritiklik ağırlığı, personel için %90
-  taban, ihtiyacın 1,25 katı tavan; `scipy.optimize.linprog` (HiGHS). Bütçe kısıtının gölge değeri raporlanır; bütçe
-  tabanların toplamından küçükse tabanlar orantılı küçültülür (`floors_relaxed`) ve gölge değer tanımsızdır (NaN).
+  İhtiyaç_j = ikame_j + tehdit_j; bütçe kısıtı ve tahsis adımı yoktur (rev. 10).
 - **Karma zinciri:** her adım tükettiği dosyaların ve okuduğu yapılandırma/referans dosyalarının (`config/default.yaml`,
   `mappings.yaml`; `plan` ve `report` için ayrıca `unit_costs.csv`, `official_budgets.csv`) sha256 özetlerini
   `outputs/<adım>_meta.json` (derleme için `data/processed/build_meta.json`) dosyasına yazar ve çalışmadan önce, zincirdeki
@@ -100,7 +104,7 @@ Ayrıntılı ve bağlayıcı tanımlar için `SPEC.md`'ye bakınız.
 
 ## Kurulum
 
-Python 3.13 ve şu paketler gerekir: pandas, numpy, scipy, scikit-learn, matplotlib, pyyaml, statsmodels, lightgbm,
+Python 3.13 ve şu paketler gerekir: pandas, numpy, scikit-learn, matplotlib, pyyaml, statsmodels, lightgbm,
 pytest. Proje kökünde:
 
 ```bash
@@ -112,8 +116,8 @@ pip install --break-system-packages -e .
 Komutlar proje kökünden, yalıtılmış modda çalıştırılır: `python -I -m sbai <komut> [--config config/default.yaml]`.
 
 ```bash
-python -I -m sbai all                                     # fetch → build → backtest → forecast → plan → optimize → report
-python -I -m sbai all --budget-usd-m 12000 --window 3   # ayrıca kullanıcı bütçesiyle dağıtım
+python -I -m sbai all              # fetch → build → backtest → forecast → plan → report
+python -I -m sbai all --window 5   # aynı; plan özetinde 5 aylık pencere yazdırılır
 ```
 
 Adım adım:
@@ -125,11 +129,9 @@ Adım adım:
 | `backtest` | Son 12 ay üzerinde üç modelin geriye dönük testi, metrikler ve model karşılaştırması. |
 | `forecast` | Son tam aydan itibaren LightGBM ile 1–5 aylık tahminler ve 1/3/5 aylık pencere toplamları. |
 | `plan [--window W]` | Maliyetlendirme ve ihtiyaç bütçesi (tüm pencereler hesaplanır; `--window` yalnızca özeti seçer). |
-| `optimize --window W --budget-usd-m B` | B bütçesinin optimal dağılımı. |
 | `report` | Türkçe rapor, şekiller ve `run_summary.json`. |
 
-`all`, örnek bütçeleri (ihtiyacın 0,8 ve 1,0 katı) ve bütçe taramasını (ihtiyacın 0,5–1,5 katı) W ∈ {1, 3, 5} için
-çalıştırır ve sonunda kısa bir Türkçe özet yazdırır. Günlük kayıt hem ekrana hem `outputs/run.log`
+`all` sonunda kısa bir Türkçe özet yazdırır. Günlük kayıt hem ekrana hem `outputs/run.log`
 dosyasına yazılır.
 
 Testler (yalnızca gerçek veriyle; `data/raw` yoksa atlanır):
@@ -149,7 +151,6 @@ python -I -m pytest -q
 | T7 | Geriye dönük test başlangıçlarının tam olarak son 12 ay olması; kesilmiş panelle yeniden hesaplamada aynı tahminler (sızıntı yok); takvim özelliği olmaması; `model_comparison.csv`'nin `backtest_metrics.csv` ile tutarlılığı (ortalama/medyan, kazanılan hücreler, naive'i yenme oranı, sıra) |
 | T8 | Değer = adet × birim maliyet; birim maliyetlerin minfin toplamları / GS kümülatifleriyle %0,5 içinde uyumu |
 | T9 | Σ tehdit = κ × Σ düşman değeri; Σ ikame = Σ kendi kayıp değeri; kategori bazında eşlemeler |
-| T10 | Optimizasyon kısıtları ve her dağılımın (örnekler, kullanıcı bütçeleri, tarama) bağımsız açgözlü kesin optimumla karşılaştırılması; tabanlar gevşetildiğinde NaN gölge değer |
 | T11 | Kaynak kodda rastgele sayı / sahte veri üreticisi kullanılmadığının statik taranması |
 | T12 | Karma zinciri: panelde veya budget_need.csv'de tek bayt değişikliği ya da plan'dan sonra bir yapılandırma/referans dosyası değişikliği sonraki adımları "stale outputs" hatasıyla durdurur |
 | T13 | Geriye dönük test satırlarının, ölçeğin, basit adayların, metriklerin, nihai tahminlerin (tüm uygun seriler için LightGBM; bağımsız LightGBM uydurmasıyla) ve pencere toplamlarının panelden bağımsız yeniden hesaplanması |
@@ -174,7 +175,6 @@ python -I -m pytest -q
 | `enemy_spending_forecast.csv`, `own_loss_forecast.csv` | Düşman (yalnızca GS) ve kendi (Oryx-UA) tahmini değerleri, kategori ve TOPLAM satırları |
 | `backtest_value.csv`, `backtest_value_summary.csv` | Parasallaştırılmış GS toplamının geriye dönük testi ve ufuk başına MAPE |
 | `budget_need.csv`, `planner_context.json` | Pencere/kategori bazında ikame, tehdit ve toplam ihtiyaç; resmî bütçelerle makullük bağlamı |
-| `allocation_W{W}_B{B}.csv`, `allocations_summary.csv`, `budget_sweep.csv` | Dağılım sonuçları, özet (durum, φ, gölge değer) ve bütçe taraması |
 | `report.html`, `report.md`, `figures/*.png`, `run_summary.json` | Türkçe rapor (HTML kendi içinde bütündür), şekiller ve anahtar sayılar |
 | `*_meta.json`, `run.log` | Karma zinciri kayıtları ve çalışma günlüğü |
 

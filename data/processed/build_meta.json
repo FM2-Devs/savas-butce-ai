@@ -2,10 +2,10 @@
   "step": "build",
   "manifest_sha256": "81ae6474d32d671589f3439c5889ed3a835b1375231d21ee2ae0dd2c82c64a70",
   "panel_sha256": "54d664387f06b867ec45ed763f082726fabb732496b64ef8a666cc71121b2ce8",
-  "built_at_utc": "2026-12-06T12:29:34Z",
+  "built_at_utc": "2026-12-06T13:16:23Z",
   "inputs": {
-    "config/default.yaml": "088522e52c98ece3f6281cb7f4d4135db28c01d12dadd979bfebbfdeef72994c",
-    "config/reference/mappings.yaml": "042611d52d0db9c7f031c3f4a2e3b1e8919c573d943893315263a4ba47dd0a85",
+    "config/default.yaml": "7dae8e1c6583dd5e183030e2ea934be3a38e2d560f1ba9be0d7fcf975a7e0f45",
+    "config/reference/mappings.yaml": "c4428fdfd3b5d3d6ea70910073ad44da050fd8451353cf081d031e433ec71aae",
     "data/raw/MANIFEST.json": "81ae6474d32d671589f3439c5889ed3a835b1375231d21ee2ae0dd2c82c64a70"
   },
   "outputs": {
@@ -16,7 +16,7 @@
     "data/interim/oryx_taxonomy_events.csv": "00cf1c7d91ca17c3be801b42caa7af5ea4ba2bc8479a7f1507371df51c8134c1",
     "data/processed/monthly_panel.csv": "54d664387f06b867ec45ed763f082726fabb732496b64ef8a666cc71121b2ce8",
     "data/processed/partial_month.csv": "8217178d23daf7f7206a49f096a66eda758ed85fc30bd18efde914f6079717a2",
-    "data/processed/quality_report.json": "01fed4dca2b262b7c112acd9573a9a66bc1d92f8598bc12b0f973e3d767377c5",
-    "data/processed/quality_report.md": "ca7c8e05664e4778c3e70db561686fb7b1e8d14a45213c4bbaf03f2b05bb23ff"
+    "data/processed/quality_report.json": "a6b59f9a164d95bc4d1fc37ff30702876a3756ea7abc1f1db78a3d8e72fac844",
+    "data/processed/quality_report.md": "9a1e07987e357c85466febe7a7bc8e6f90bcd2cf6a9f4259b93f6ad88b25b2cd"
   }
 }

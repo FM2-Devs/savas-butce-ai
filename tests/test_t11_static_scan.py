@@ -20,7 +20,7 @@ PATTERNS = {
 FORBIDDEN_MODULES = {"random", "numpy.random", "sklearn.datasets", "faker"}
 FORBIDDEN_FROM = {("numpy", "random"), ("sklearn", "datasets")}
 EXPECTED_MODULES = {"__init__", "__main__", "cli", "config", "utils", "fetch", "ingest_gs", "ingest_oryx", "panel",
-                    "features", "models", "backtest", "forecast", "costing", "planner", "optimizer", "report"}
+                    "features", "models", "backtest", "forecast", "costing", "planner", "report"}
 
 
 def _violations(path: Path) -> list[str]:

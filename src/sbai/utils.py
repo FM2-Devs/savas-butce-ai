@@ -159,11 +159,11 @@ def require_files(paths: Iterable[Path], hint: str) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Hash chain between steps (SPEC §17.6): manifest -> build -> backtest -> forecast -> plan -> optimize/report
+# Hash chain between steps (SPEC §17.6): manifest -> build -> backtest -> forecast -> plan -> report
 # ---------------------------------------------------------------------------
 
 MANIFEST_REL = "data/raw/MANIFEST.json"
-STEP_ORDER = ["build", "backtest", "forecast", "plan", "optimize", "report"]
+STEP_ORDER = ["build", "backtest", "forecast", "plan", "report"]
 
 
 def meta_file(settings, step: str) -> Path:

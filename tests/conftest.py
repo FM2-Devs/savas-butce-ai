@@ -75,7 +75,7 @@ def manifest(raw_dir) -> dict:
 def require(path: Path) -> Path:
     if not path.is_file():
         pytest.fail(f"{path} is missing: run the pipeline first (`python -I -m sbai all`, or the step that "
-                    f"writes this file: build for data/, backtest/forecast/plan/optimize/report for outputs/)")
+                    f"writes this file: build for data/, backtest/forecast/plan/report for outputs/)")
     return path
 
 

@@ -180,7 +180,7 @@ def planner_context(settings: Settings, ob: pd.DataFrame, enemy_tab: pd.DataFram
                             "need_usd_m": npl, "ratio_need_to_official": npl / own_off,
                             "months_using_2026_proxy": [m["target_month"] for m in own_months[:W] if m["proxy"]]})
     return {
-        "note": "Plausibility context only; not used by the planner or optimizer.",
+        "note": "Plausibility context only; not used by the planner.",
         "origin": origin, "target_months": months, "kappa": kappa_info,
         "fx": {"rub_per_usd": rub_per_usd, "period": fx["period"], "status": fx["status"],
                "source": fx["source_title"], "url": fx["source_url"], "notes": fx.get("notes", "")},

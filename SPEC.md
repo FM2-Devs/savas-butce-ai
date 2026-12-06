@@ -1,4 +1,4 @@
-# SPEC — `sbai`: War-data–driven enemy spending forecast & budget optimization
+# SPEC — `sbai`: War-data–driven enemy spending forecast & own budget need
 
 Author: orchestrator. Audience: the coder agent (implements this to the letter) and the reviewer agent (audits against it).
 Project root: `/home/claude/savas_butce_ai`. Python package: `sbai` (in `src/sbai`).
@@ -19,7 +19,8 @@ One forecast period = one calendar month.
    and how much" for the next 1, 3 and 5 months.
 5. Budget planner: own required budget per own capability category = replacement of own forecast losses +
    threat-response to the enemy's forecast spending (κ × mapped enemy value).
-6. Optimizer: given a budget B, allocate it optimally across own categories (convex piecewise-linear LP).
+   This per-category need (W = 1, 3, 5 months) is the final deliverable (rev. 10, §21).
+6. (Removed in rev. 10: the LP budget optimizer — with no fixed budget there is nothing to allocate.)
 7. Produce a Turkish HTML/Markdown report, CSV outputs, and a CLI.
 
 ## 1. Hard rules (violating any of these is a critical defect)
@@ -46,7 +47,7 @@ One forecast period = one calendar month.
 
 ## 2. Environment
 
-- Python 3.13. Installed: pandas, numpy, scipy, scikit-learn, matplotlib, pyyaml, statsmodels 0.15, lightgbm 4.7, pytest.
+- Python 3.13. Installed: pandas, numpy, scikit-learn, matplotlib, pyyaml, statsmodels 0.15, lightgbm 4.7, pytest.
   Install the project: `pip install --break-system-packages -e .` (setuptools, `src/` layout, `pyproject.toml`).
 - GitHub works through an anonymous git proxy: always prefix git with `GIT_LFS_SKIP_SMUDGE=1`, use generous timeouts
   (600 s), never run two clones of the same repo in parallel; on HTTP 429 sleep 5 s and retry exactly once.
@@ -67,7 +68,7 @@ savas_butce_ai/
       __init__.py  __main__.py  cli.py  config.py  utils.py
       fetch.py  ingest_gs.py  ingest_oryx.py  panel.py
       features.py  models.py  backtest.py  forecast.py
-      costing.py  planner.py  optimizer.py  report.py
+      costing.py  planner.py  report.py         # optimizer.py removed in rev. 10
   tests/                         # pytest
   data/raw/  data/interim/  data/processed/
   outputs/  outputs/figures/
@@ -79,7 +80,7 @@ Month keys are strings `YYYY-MM` in all CSV outputs. Money is in **USD millions*
 
 - **Stage 1:** §5 fetch, §6 GS ingest, §7 Oryx ingest, §8 panel + quality report, CLI `fetch`, `build`; tests T1–T5.
 - **Stage 2:** §9 features, models, backtest + model comparison, final forecast; CLI `backtest`, `forecast`; tests T6–T7.
-- **Stage 3:** §10 costing, §11 planner, §12 optimizer, §13 report, §14 CLI `plan`, `optimize`, `report`, `all`,
+- **Stage 3:** §10 costing, §11 planner, §13 report, §14 CLI `plan`, `report`, `all` (§12 optimizer removed, rev. 10),
   README (Turkish); tests T8–T11.
 
 After each stage: run the commands, run `pytest -q`, return the stage report (§16), then STOP and wait.
@@ -305,28 +306,11 @@ keys `tie_break_order`, `min_selection_points`, `interval_quantiles`, `min_resid
   - own official budget: UKR 2026 `defence_security_usd` 97.6 bn USD / 12 per month (2026 used as proxy for 2027 months,
     flagged); own need per window (`need_usd_m`) and `ratio_need_to_official`.
 
-## 12. Optimizer — `python -I -m sbai optimize --window W --budget-usd-m B`
+## 12. Optimizer — removed (rev. 10)
 
-Active categories: `need_j > 1e-9` (others: allocation 0, status `no_need`).
-Criticality: `T_j = threat_j / Σ threat` (0 if Σ threat = 0); `c_j = (1 − β) + β · T_j / mean_active(T)` (c_j = 1 if the mean is 0).
-Bands k = 1..4 with widths `w_k` (0.1, 0.2, 0.3, 0.4) and penalties `p_k` (1, 2, 4, 8). Floors `f_j` (default 0;
-personnel 0.9). Cap multiplier `m` = 1.25. ε = 0.01.
-
-LP (scipy `linprog(method='highs')`), variables per active j: `x_j`, `s_{j,1..4}`, `u_j`:
-- minimise `Σ_j c_j Σ_k p_k s_{jk} − ε Σ_j c_j u_j`
-- `x_j + Σ_k s_{jk} − u_j = need_j`
-- `0 ≤ s_{jk} ≤ w_k need_j`; `0 ≤ u_j ≤ (m − 1) need_j`; `f_j need_j ≤ x_j ≤ m need_j`
-- `Σ_j x_j ≤ B`
-- If `Σ_j f_j need_j > B`: scale all floors by `φ = B / Σ f_j need_j`, solve, status `floors_relaxed` (report φ).
-- Solver status ≠ 0 → raise.
-Outputs per run: `outputs/allocation_W{W}_B{round(B)}.csv` with
-`category_id,name_tr,need_usd_m,allocation_usd_m,coverage,shortfall_usd_m,surplus_usd_m,criticality,floor`; and one
-row appended (no duplicates for identical (W, B)) to `outputs/allocations_summary.csv`:
-`window,budget_usd_m,allocated_usd_m,unallocated_usd_m,total_need_usd_m,total_shortfall_usd_m,objective,status,phi,shadow_value_per_usd_m`
-where `shadow_value_per_usd_m = −(dual of the budget constraint)` from `res.ineqlin.marginals` (≥ 0).
-Sweep: for each W and fraction f in `sweep_fractions`, B = f × Σ need → `outputs/budget_sweep.csv`
-(`window,fraction,budget_usd_m,total_shortfall_usd_m,objective` + `coverage_<category_id>` columns).
-Post-check: `Σ x ≤ B (1 + 1e-9) + 1e-9`.
+The LP budget allocation step (`optimize`, example budgets, budget sweep, `allocation_W*_B*.csv`,
+`allocations_summary.csv`, `budget_sweep.csv`, `optimize_meta.json`, the `optimizer:` config section) was removed by
+design: the deliverable is the per-category need of §11; with no fixed budget there is nothing to allocate (§21).
 
 ## 13. Report — `python -I -m sbai report`
 
@@ -335,7 +319,7 @@ Turkish. Self-contained `outputs/report.html` (inline CSS, figures embedded as b
 (thousands `.`, decimal `,`); money as "milyon USD" with 1 decimal and totals also in "milyar USD".
 Sections, in this order:
 1. **Yönetici özeti** — for W = 1, 3, 5: enemy forecast total value and top-3 categories; own need total and
-   category shares; optimized allocation for B = 0.8 × need (W = 3) with coverages; a short interpretation.
+   category shares; a short interpretation stating that the result is the per-category need for W = 1/3/5 (rev. 10).
 2. **Veri kaynakları ve doğrulama** — table from MANIFEST (source, repo, commit, commit date, files, date range);
    unit-cost table (category, cost, derivation, source); official budget rows used; the sentence
    "Bu çalışmada sentetik, simüle edilmiş veya uydurulmuş veri kullanılmamıştır." plus how this is verified (T1, T11).
@@ -354,26 +338,22 @@ Sections, in this order:
    the LightGBM forecast for h = 1..5, no band) for the top-4 enemy categories by W = 5 value.
 7. **İhtiyaç bütçesi** — per W: replacement, threat, total, share by own category; stacked-bar chart;
    plausibility context from `planner_context.json`.
-8. **Verilen bütçeyle optimal dağılım** — allocation tables for the example budgets (0.8 and 1.0 × need; W = 3) and
-   the user budget if given; need-vs-allocation chart; budget-sweep chart (total shortfall vs budget fraction
-   and coverage per category).
-9. **Varsayımlar ve sınırlılıklar** — must include: GS numbers are Ukrainian official claims (likely overstated);
+8. **Varsayımlar ve sınırlılıklar** — must include: GS numbers are Ukrainian official claims (likely overstated);
    Oryx is a visually confirmed lower bound and reflects documentation dates (batch updates); unit costs are average
    implied values from Forbes-Ukraine-based totals (minfin), the UAV cost is highly uncertain; personnel cost covers the
    sign-on bonus only; `threat_map` and κ are policy assumptions; ammunition, fuel, salaries and aid are not modelled;
    2026 structural shifts; single-value forecasts (no intervals); no causal claims.
-10. **Nasıl çalıştırılır** — CLI commands.
+9. **Nasıl çalıştırılır** — CLI commands.
 Also write `outputs/run_summary.json` with the key numbers (end_month, n_series, final_model, backtest origins, overall
-model comparison, best model per h, monetized backtest MAPE per h, enemy totals per W, own need per W, κ, example
-allocation). Figures: `fig1_dusman_deger.png`, `fig2_tahmin_top4.png`, `fig3_ihtiyac.png`, `fig4_dagilim_W3.png`,
-`fig5_tarama_acik.png`, `fig6_tarama_karsilama.png`.
+model comparison, best model per h, monetized backtest MAPE per h, enemy totals per W, own need per W, κ).
+Figures: `fig1_dusman_deger.png`, `fig2_tahmin_top4.png`, `fig3_ihtiyac.png` (rev. 10: the allocation and sweep
+figures 4–6 and the former section 8 were removed).
 
 ## 14. CLI — `python -I -m sbai <command> [--config config/default.yaml]`
 
 `fetch [--latest] [--force]`, `build`, `backtest`, `forecast`, `plan [--window W]`,
-`optimize --window W --budget-usd-m B`, `report`,
-`all [--budget-usd-m B] [--window W (default 3)] [--latest]` = fetch → build → backtest →
-forecast → plan → optimize (examples + sweep for W ∈ {1,3,5}, plus the user budget if given) → report;
+`report`, `all [--window W (default 3)] [--latest]` = fetch → build → backtest → forecast → plan → report
+(rev. 10: no `optimize` command and no `--budget-usd-m` option);
 finish with a short Turkish summary on stdout. Log to stdout and `outputs/run.log`. Each step reads earlier steps'
 files from disk and fails with a clear message if they are missing.
 
@@ -397,9 +377,7 @@ files from disk and fails with a clear message if they are missing.
 - **T8** costing: `value = units × unit_cost` for priced, NaN for unpriced; minfin 2026-11-24 totals / GS cumulative
   (latest record ≤ 2026-11-24) within 0.5 % of `unit_costs.csv`.
 - **T9** planner: Σ threat = κ × Σ enemy priced value (rel. tol 1e-9); Σ replacement = Σ own priced value.
-- **T10** optimizer (real planner output, W = 3, every sweep fraction): Σx ≤ B; x ≥ 0; floors met or
-  `floors_relaxed`; fraction ≥ 1 → total shortfall ≤ 1e-6 × total need; objective non-increasing in B;
-  coverage ≤ cap + 1e-9.
+- **T10** optimizer — removed in rev. 10 (no optimizer).
 - **T11** static scan of `src/sbai/*.py`: forbid `np.random`, `numpy.random`, `import random`, `from random`,
   `sklearn.datasets`, `faker`.
 
@@ -437,9 +415,9 @@ end_month → raise. Eligibility is computed **after** the overrides are applied
 - `build` writes interim/processed outputs into temporary directories and replaces the old ones only after every
   validation passed (a failed build leaves no mixed state; old outputs stay intact).
 - `build` writes `data/processed/build_meta.json` = {manifest_sha256 (of MANIFEST.json), panel_sha256, built_at_utc}.
-- `backtest`, `forecast`, `plan`, `optimize`, `report` each write `outputs/<step>_meta.json` holding the sha256 of the
+- `backtest`, `forecast`, `plan`, `report` each write `outputs/<step>_meta.json` holding the sha256 of the
   inputs they consumed, and each step verifies before running that its inputs' hashes equal what their producers
-  recorded (manifest → build → backtest → forecast → plan → optimize/report). Mismatch → raise "stale outputs: re-run
+  recorded (manifest → build → backtest → forecast → plan → report). Mismatch → raise "stale outputs: re-run
   `<step>`".
 
 17.7 **Tests (§15).**
@@ -471,9 +449,7 @@ metrics, test coverage and the monetized backtest summary (they stay in `backtes
 `window = 'excluded'`). Test points per series therefore are 12, 11, 10, 9, 8 for h = 1..5 — state this in the report.
 Conformal pools are unchanged (§9.6: residuals with target ≤ origin, any window).
 
-18.2 **Optimizer (§12).** In `solve`, set allocations, shortfalls and surpluses with |value| < 1e-9 to exactly 0.
-When `status = floors_relaxed`, the budget dual is not the marginal value of the budget: write
-`shadow_value_per_usd_m = NaN` and explain it in the report (§8) with the words "tabanlar gevşetildiği için tanımsız".
+18.2 **Optimizer (§12).** Obsolete — the optimizer was removed in rev. 10 (§21).
 
 18.3 **Hash chain covers configuration (§17.6).** Each step's `*_meta.json` also records the sha256 of every config and
 reference file the step reads (`config/default.yaml`, `config/reference/mappings.yaml`, `unit_costs.csv`,
@@ -487,15 +463,12 @@ Rewrite the report §2 sentence about T12 so it is exactly true.
   (months ≤ origin only), naive / ma3 / snaive12 (incl. fallback flags), ens; per-(series, h, model) metrics; and every
   final forecast in `forecasts_monthly.csv` (LightGBM for every eligible series by an independent LightGBM fit, ma3 for
   ineligible ones) plus the window sums. (Do not import sbai's model/backtest code in the test.)
-- **T10** additionally compares every allocation (summary runs and sweep) with an independently computed exact optimum:
-  the problem is separable convex piecewise-linear, so a greedy allocation by marginal value per USD
-  (`c_j · p_k` per band, then `ε · c_j` for surplus up to the cap, floors first) is exact; tolerance 1e-6 × max(1, B).
 - Float comparisons in tests use tolerances (or `float_precision='round_trip'`), never exact equality on parsed floats.
-- **T12** additionally: changing one config/reference file after `plan` makes `optimize` (or `report`) raise the stale error.
+- **T12** additionally: changing one config/reference file after `plan` makes `report` raise the stale error.
 
 18.5 **Report (§13).**
 - Section 1 (Yönetici özeti) adds one sentence: the need is ~97–98 % threat-driven and the UAV category is ~46 % of
-  the enemy value at a highly uncertain unit cost, so the budget split mainly reflects `threat_map`, κ and the UAV
+  the enemy value at a highly uncertain unit cost, so the split of the need mainly reflects `threat_map`, κ and the UAV
   unit cost (state the actual computed percentages).
 - Section 5 states the backtest origins (last 12 months) and the number of test points per h.
 
@@ -509,8 +482,7 @@ The project must be easy to explain, so:
 - **Model comparison instead of selection:** the three candidate models (naive, ets, lgbm; rev. 7 — ma3, snaive12 and ens dropped) are backtested on the last 12 months only and compared in
   `model_comparison.csv` (§9.5); the report presents the comparison in section 5 "Model karşılaştırması".
 - **Single scenario everywhere:** plain column names (`units`, `value_usd_m`, `value_low_usd_m`, `value_high_usd_m`),
-  no `scenario` column in `budget_need.csv`, `allocations_summary.csv`, `budget_sweep.csv`; allocation files
-  `allocation_W{W}_B{round(B)}.csv`; no `planner.scenarios` config and no `--scenario` CLI option.
+  no `scenario` column in `budget_need.csv`; no `planner.scenarios` config and no `--scenario` CLI option.
 
 ## 20. Rev. 9 — enemy from GS only, own side from Oryx only (SUPERSEDES earlier sections where they conflict)
 
@@ -531,6 +503,22 @@ The project must be easy to explain, so:
 - **Tests:** T4 still recomputes the daily flows/events of all 20 raw (side, category) pairs, checks monthly rows only
   for `panel.oryx_sides` and that the other sides have none; T5 asserts no `oryx:RU:*` series and
   `(source, side)` ∈ {(gs, RU), (oryx, UA)}; T8/T9 enemy = GS only; T13 recomputes the features with the new pair rule.
+
+## 21. Rev. 10 — LP allocation step removed (SUPERSEDES earlier sections where they conflict)
+
+- **Decision:** the linear-programming budget allocation step was removed by design. The deliverable is the budget
+  need per own category (`outputs/budget_need.csv`, §11) for the 1/3/5-month windows:
+  need_j = replacement of own (Oryx UA) forecast losses × unit cost + κ × enemy (GS RU) forecast loss value mapped to
+  own categories via `threat_map`. With no fixed budget there is nothing to allocate.
+- **Removed:** `src/sbai/optimizer.py`; CLI `optimize` and `all --budget-usd-m`; the `optimizer:` config section;
+  `scipy` as a direct dependency; outputs `allocation_W*_B*.csv`, `allocations_summary.csv`, `budget_sweep.csv`,
+  `optimize_meta.json`; report section 8 "Verilen bütçeyle optimal dağılım" and figures `fig4_dagilim_W3.png`,
+  `fig5_tarama_acik.png`, `fig6_tarama_karsilama.png`; the allocation table/text in the executive summary;
+  `example_allocation` in `run_summary.json`; test T10.
+- **Unchanged:** build, backtest, forecast, costing and planner (their CSV outputs are identical). The hash chain is
+  manifest → build → backtest → forecast → plan → report; T12 checks that `report` raises the stale error.
+- **Report:** sections 1–7 as before (section 1 states that the result is the per-category need for W = 1/3/5),
+  then 8 "Varsayımlar ve sınırlılıklar" and 9 "Nasıl çalıştırılır"; figures 1–3 only.
 
 ## 16. Stage report (what you return after each stage)
 

@@ -1,5 +1,5 @@
 {
-  "note": "Plausibility context only; not used by the planner or optimizer.",
+  "note": "Plausibility context only; not used by the planner.",
   "origin": "2026-10",
   "target_months": [
     "2026-11",

@@ -484,3 +484,91 @@
 2026-12-06 15:29:53 INFO sbai: wrote /home/claude/savas-butce-ai/outputs/report.md
 2026-12-06 15:29:53 INFO sbai: wrote /home/claude/savas-butce-ai/outputs/run_summary.json
 2026-12-06 15:29:53 INFO sbai: wrote /home/claude/savas-butce-ai/outputs/report_meta.json
+2026-12-06 16:16:21 INFO sbai: [gs_petroivaniuk] 3 raw files verified against MANIFEST.json (commit 470f2f77a4369c0e41120977bf853d931e7b1303)
+2026-12-06 16:16:21 INFO sbai: [oryx_leedrake5] 1734 raw files verified against MANIFEST.json (commit 0156a54741dc097452d2a3037fe05705e3903a85)
+2026-12-06 16:16:21 INFO sbai: GS russia_losses_equipment.json: 1732 records 2022-02-25..2026-11-23
+2026-12-06 16:16:21 INFO sbai: GS russia_losses_personnel.json: 1732 records 2022-02-25..2026-11-23
+2026-12-06 16:16:21 INFO sbai: GS russia_losses_equipment.json: ignored field 'day' (1732 records 2022-02-25..2026-11-23, types ['int'])
+2026-12-06 16:16:21 INFO sbai: GS russia_losses_equipment.json: ignored field 'mobile SRBM system' (36 records 2022-03-26..2022-04-30, types ['int'])
+2026-12-06 16:16:21 INFO sbai: GS russia_losses_equipment.json: ignored field 'greatest losses direction' (203 records 2022-04-25..2023-01-02, types ['str'])
+2026-12-06 16:16:21 INFO sbai: GS russia_losses_personnel.json: ignored field 'day' (1732 records 2022-02-25..2026-11-23, types ['int'])
+2026-12-06 16:16:21 INFO sbai: GS russia_losses_personnel.json: ignored field 'personnel*' (1732 records 2022-02-25..2026-11-23, types ['str'])
+2026-12-06 16:16:21 INFO sbai: GS russia_losses_personnel.json: ignored field 'POW' (62 records 2022-02-25..2022-04-27, types ['int'])
+2026-12-06 16:16:21 INFO sbai: GS russia_losses_equipment_correction.json: ignored field 'day' (28 records 2022-10-13..2025-12-31, types ['int'])
+2026-12-06 16:16:21 INFO sbai: GS corrections: 28 records, 392 non-null field deltas
+2026-12-06 16:16:22 INFO sbai: Oryx: 1734 files 2022-02-24..2026-11-23, 89854 rows (76105 kept), 28 duplicate groups, 0 gaps, 20 (side, category) pairs
+2026-12-06 16:16:22 INFO sbai: last complete month: GS 2026-10, Oryx 2026-10 -> end_month 2026-10
+2026-12-06 16:16:23 INFO sbai: Oryx monthly series kept for sides ['UA']; dropped sides ['RU'] (daily flows / taxonomy events are still computed for all sides for raw-data verification)
+2026-12-06 16:16:23 INFO sbai: Oryx: 72 taxonomy events (72 on side-level change days)
+2026-12-06 16:16:23 INFO sbai: clipped oryx:UA:air_defense 2022-07: raw_value -1 -> value 0
+2026-12-06 16:16:23 INFO sbai: clipped oryx:UA:air_defense 2023-11: raw_value -1 -> value 0
+2026-12-06 16:16:23 INFO sbai: clipped oryx:UA:aircraft 2023-12: raw_value -1 -> value 0
+2026-12-06 16:16:23 INFO sbai: clipped oryx:UA:helicopter 2023-03: raw_value -1 -> value 0
+2026-12-06 16:16:23 INFO sbai: clipped oryx:UA:helicopter 2023-04: raw_value -1 -> value 0
+2026-12-06 16:16:23 INFO sbai: clipped oryx:UA:helicopter 2023-11: raw_value -1 -> value 0
+2026-12-06 16:16:23 INFO sbai: clipped oryx:UA:helicopter 2025-03: raw_value -1 -> value 0
+2026-12-06 16:16:23 INFO sbai: clipped oryx:UA:mrl 2023-10: raw_value -1 -> value 0
+2026-12-06 16:16:23 INFO sbai: clipped oryx:UA:mrl 2024-04: raw_value -1 -> value 0
+2026-12-06 16:16:23 INFO sbai: clipped oryx:UA:vehicles 2023-11: raw_value -1 -> value 0
+2026-12-06 16:16:23 INFO sbai: wrote /home/claude/savas-butce-ai/data/.interim.tmp-rhp17czc/gs_daily_cumulative.csv (1732 rows)
+2026-12-06 16:16:23 INFO sbai: wrote /home/claude/savas-butce-ai/data/.interim.tmp-rhp17czc/gs_monthly.csv (729 rows)
+2026-12-06 16:16:23 INFO sbai: wrote /home/claude/savas-butce-ai/data/.interim.tmp-rhp17czc/oryx_daily_flows.csv (34660 rows)
+2026-12-06 16:16:23 INFO sbai: wrote /home/claude/savas-butce-ai/data/.interim.tmp-rhp17czc/oryx_monthly.csv (557 rows)
+2026-12-06 16:16:23 INFO sbai: wrote /home/claude/savas-butce-ai/data/.interim.tmp-rhp17czc/oryx_taxonomy_events.csv (72 rows)
+2026-12-06 16:16:23 INFO sbai: wrote /home/claude/savas-butce-ai/data/.processed.tmp-mut31xc8/monthly_panel.csv (1286 rows)
+2026-12-06 16:16:23 INFO sbai: wrote /home/claude/savas-butce-ai/data/.processed.tmp-mut31xc8/partial_month.csv (24 rows)
+2026-12-06 16:16:23 INFO sbai: wrote /home/claude/savas-butce-ai/data/.processed.tmp-mut31xc8/quality_report.json
+2026-12-06 16:16:23 INFO sbai: wrote /home/claude/savas-butce-ai/data/.processed.tmp-mut31xc8/quality_report.md
+2026-12-06 16:16:23 INFO sbai: wrote /home/claude/savas-butce-ai/data/.processed.tmp-mut31xc8/build_meta.json
+2026-12-06 16:16:23 INFO sbai: build outputs swapped in atomically: /home/claude/savas-butce-ai/data/interim, /home/claude/savas-butce-ai/data/processed (build_meta.json written)
+2026-12-06 16:16:23 INFO sbai: panel: 24 series (23 eligible), months 2022-03..2026-10, 1286 rows, 10 clipped months (10 in the panel), 72 taxonomy events, 0 series start overrides
+2026-12-06 16:16:28 INFO sbai: backtest origin 2025-10: 23 series, horizons [1, 2, 3, 4, 5]
+2026-12-06 16:16:29 INFO sbai: backtest origin 2025-11: 23 series, horizons [1, 2, 3, 4, 5]
+2026-12-06 16:16:31 INFO sbai: backtest origin 2025-12: 23 series, horizons [1, 2, 3, 4, 5]
+2026-12-06 16:16:33 INFO sbai: backtest origin 2026-01: 23 series, horizons [1, 2, 3, 4, 5]
+2026-12-06 16:16:34 INFO sbai: backtest origin 2026-02: 23 series, horizons [1, 2, 3, 4, 5]
+2026-12-06 16:16:36 INFO sbai: backtest origin 2026-03: 23 series, horizons [1, 2, 3, 4, 5]
+2026-12-06 16:16:37 INFO sbai: backtest origin 2026-04: 23 series, horizons [1, 2, 3, 4, 5]
+2026-12-06 16:16:39 INFO sbai: backtest origin 2026-05: 23 series, horizons [1, 2, 3, 4, 5]
+2026-12-06 16:16:40 INFO sbai: backtest origin 2026-06: 23 series, horizons [1, 2, 3, 4]
+2026-12-06 16:16:41 INFO sbai: backtest origin 2026-07: 23 series, horizons [1, 2, 3]
+2026-12-06 16:16:42 INFO sbai: backtest origin 2026-08: 23 series, horizons [1, 2]
+2026-12-06 16:16:43 INFO sbai: backtest origin 2026-09: 23 series, horizons [1]
+2026-12-06 16:16:43 INFO sbai: wrote /home/claude/savas-butce-ai/outputs/backtest_predictions.csv (3450 rows)
+2026-12-06 16:16:43 INFO sbai: wrote /home/claude/savas-butce-ai/outputs/backtest_metrics.csv (345 rows)
+2026-12-06 16:16:43 INFO sbai: wrote /home/claude/savas-butce-ai/outputs/model_comparison.csv (63 rows)
+2026-12-06 16:16:43 INFO sbai: wrote /home/claude/savas-butce-ai/outputs/backtest_meta.json
+2026-12-06 16:16:43 INFO sbai: backtest: origins 2025-10..2026-09 (12, the last 12 months), 3450 prediction rows, 50 LightGBM fits, runtime 19.9 s
+2026-12-06 16:16:43 INFO sbai: ETS fallbacks: 0 of 1150 backtest points {}
+2026-12-06 16:16:43 INFO sbai: model comparison (overall, 115 cells = series x h): rank model mase_mean mase_median wins beats_naive
+2026-12-06 16:16:43 INFO sbai:   1. lgbm     2.624  0.942   43  59.1%
+2026-12-06 16:16:43 INFO sbai:   2. naive    2.779  0.975   34  —
+2026-12-06 16:16:43 INFO sbai:   3. ets      3.259  0.815   38  59.1%
+2026-12-06 16:16:44 INFO sbai: wrote /home/claude/savas-butce-ai/outputs/forecasts_monthly.csv (120 rows)
+2026-12-06 16:16:44 INFO sbai: wrote /home/claude/savas-butce-ai/outputs/forecasts_windows.csv (72 rows)
+2026-12-06 16:16:44 INFO sbai: wrote /home/claude/savas-butce-ai/outputs/forecast_meta.json
+2026-12-06 16:16:44 INFO sbai: forecast: origin 2026-10, 24 series (23 eligible), horizons [1, 2, 3, 4, 5]; models used: {'lgbm': 115, 'ma3_fallback': 5}
+2026-12-06 16:16:44 INFO sbai: wrote /home/claude/savas-butce-ai/outputs/enemy_spending_forecast.csv (45 rows)
+2026-12-06 16:16:44 INFO sbai: wrote /home/claude/savas-butce-ai/outputs/own_loss_forecast.csv (33 rows)
+2026-12-06 16:16:44 INFO sbai: wrote /home/claude/savas-butce-ai/outputs/backtest_value.csv (50 rows)
+2026-12-06 16:16:44 INFO sbai: wrote /home/claude/savas-butce-ai/outputs/backtest_value_summary.csv (5 rows)
+2026-12-06 16:16:44 INFO sbai: enemy value gs W=1: 9189.6 USD m (unit cost low/high: 4594.8 / 13784.5)
+2026-12-06 16:16:44 INFO sbai: enemy value gs W=3: 28680.0 USD m (unit cost low/high: 14340.0 / 43020.1)
+2026-12-06 16:16:44 INFO sbai: enemy value gs W=5: 53280.3 USD m (unit cost low/high: 26640.2 / 79920.5)
+2026-12-06 16:16:44 INFO sbai: backtest value MAPE h=1: lgbm 0.133, naive 0.123 (12 points)
+2026-12-06 16:16:44 INFO sbai: backtest value MAPE h=2: lgbm 0.202, naive 0.203 (11 points)
+2026-12-06 16:16:44 INFO sbai: backtest value MAPE h=3: lgbm 0.292, naive 0.288 (10 points)
+2026-12-06 16:16:44 INFO sbai: backtest value MAPE h=4: lgbm 0.332, naive 0.342 (9 points)
+2026-12-06 16:16:44 INFO sbai: backtest value MAPE h=5: lgbm 0.356, naive 0.396 (8 points)
+2026-12-06 16:16:44 INFO sbai: wrote /home/claude/savas-butce-ai/outputs/budget_need.csv (27 rows)
+2026-12-06 16:16:44 INFO sbai: wrote /home/claude/savas-butce-ai/outputs/planner_context.json
+2026-12-06 16:16:44 INFO sbai: wrote /home/claude/savas-butce-ai/outputs/plan_meta.json
+2026-12-06 16:16:44 INFO sbai: kappa = 0.442632 (auto)
+2026-12-06 16:16:44 INFO sbai: need W=3: total 13051.3 USD m (replacement 356.6, threat 12694.7)
+2026-12-06 16:16:45 INFO sbai: wrote /home/claude/savas-butce-ai/outputs/figures/fig1_dusman_deger.png
+2026-12-06 16:16:45 INFO sbai: wrote /home/claude/savas-butce-ai/outputs/figures/fig2_tahmin_top4.png
+2026-12-06 16:16:45 INFO sbai: wrote /home/claude/savas-butce-ai/outputs/figures/fig3_ihtiyac.png
+2026-12-06 16:16:46 INFO sbai: wrote /home/claude/savas-butce-ai/outputs/report.html
+2026-12-06 16:16:46 INFO sbai: wrote /home/claude/savas-butce-ai/outputs/report.md
+2026-12-06 16:16:46 INFO sbai: wrote /home/claude/savas-butce-ai/outputs/run_summary.json
+2026-12-06 16:16:46 INFO sbai: wrote /home/claude/savas-butce-ai/outputs/report_meta.json
