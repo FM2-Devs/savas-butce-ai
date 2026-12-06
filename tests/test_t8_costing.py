@@ -40,6 +40,8 @@ def _close(a, b, rel):
 ])
 def test_t8_value_equals_units_times_unit_cost(fname, selectors, outputs, need, unit_costs, cfg):
     tab = _read(need(outputs / fname))
+    assert list(tab.columns) == ["source", "side", "window", "category", "series_id", "units", "unit_cost_usd_m",
+                                 "value_usd_m", "value_low_usd_m", "value_high_usd_m", "priced", "eligible", "flags"]
     win = _read(need(outputs / "forecasts_windows.csv")).set_index(["series_id", "window"])
     mult = cfg["costing"]["sensitivity_multipliers"]
     assert sorted(set(zip(tab["source"], tab["side"]))) == sorted(selectors)
@@ -53,23 +55,16 @@ def test_t8_value_equals_units_times_unit_cost(fname, selectors, outputs, need, 
         for r in body.itertuples(index=False):
             cost, priced, sides = unit_costs[r.category]
             w = win.loc[(r.series_id, r.window)]
-            for q in ("p10", "p50", "p90"):
-                assert _close(getattr(r, f"units_{q}"), w[f"units_{q}"], REL) or (
-                    math.isnan(getattr(r, f"units_{q}")) and math.isnan(w[f"units_{q}"]))
+            assert _close(r.units, w["units"], REL)
             assert str(r.priced) == str(priced)
             if priced:
                 assert side in sides, f"{r.category} is priced but not for side {side}"
                 assert _close(r.unit_cost_usd_m, cost, REL)
-                for q in ("p10", "p50", "p90"):
-                    units, value = getattr(r, f"units_{q}"), getattr(r, f"value_{q}")
-                    if math.isnan(units):   # e.g. no interval for an ineligible series: NaN propagates
-                        assert math.isnan(value)
-                    else:
-                        assert _close(value, units * cost, REL), f"{r.series_id} W={r.window} {q}: value != units x cost"
-                assert _close(r.value_p50_low, r.value_p50 * mult[0], REL)
-                assert _close(r.value_p50_high, r.value_p50 * mult[1], REL)
+                assert _close(r.value_usd_m, r.units * cost, REL), f"{r.series_id} W={r.window}: value != units x cost"
+                assert _close(r.value_low_usd_m, r.value_usd_m * mult[0], REL)
+                assert _close(r.value_high_usd_m, r.value_usd_m * mult[1], REL)
             else:
-                for c in ("unit_cost_usd_m", "value_p10", "value_p50", "value_p90", "value_p50_low", "value_p50_high"):
+                for c in ("unit_cost_usd_m", "value_usd_m", "value_low_usd_m", "value_high_usd_m"):
                     assert math.isnan(getattr(r, c)), f"{r.series_id}: unpriced category must have NaN {c}"
                 assert "unpriced" in r.flags.split(";")
         # one TOTAL row per window = sum of the priced rows only
@@ -77,7 +72,7 @@ def test_t8_value_equals_units_times_unit_cost(fname, selectors, outputs, need, 
             t = sub[(sub["category"] == "TOTAL") & (sub["window"] == W)]
             assert len(t) == 1
             pr = g[g["priced"].astype(str) == "True"]
-            for c in ("value_p10", "value_p50", "value_p90", "value_p50_low", "value_p50_high"):
+            for c in ("value_usd_m", "value_low_usd_m", "value_high_usd_m"):
                 assert _close(t[c].iat[0], pr[c].sum(), REL_SUM), f"{source}:{side} W={W}: TOTAL {c}"
             unpriced = sorted(g.loc[g["priced"].astype(str) != "True", "category"])
             if unpriced:

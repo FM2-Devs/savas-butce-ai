@@ -66,7 +66,7 @@ def test_t12_stale_downstream_file_is_detected(project_copy):
     s = project_copy
     _flip_one_byte(s.path("outputs") / "budget_need.csv")
     with pytest.raises(SbaiError, match=r"stale outputs: .*budget_need\.csv.*re-run `plan`"):
-        run_optimize(s, 3, 1000.0, "p50")
+        run_optimize(s, 3, 1000.0)
     with pytest.raises(SbaiError, match=r"stale outputs: .*re-run `plan`"):
         run_report(s)
 
@@ -106,7 +106,7 @@ def test_t12_config_change_after_plan_is_detected(project_copy, root, change):
     pattern = change(project_copy)
     s = load_settings(root=project_copy.root)    # a new CLI invocation reads the changed configuration
     with pytest.raises(SbaiError, match=pattern):
-        run_optimize(s, 3, 1000.0, "p50")
+        run_optimize(s, 3, 1000.0)
     with pytest.raises(SbaiError, match=pattern):
         run_report(s)
     assert {p: sha256_file(p) for p in (root / "config").rglob("*") if p.is_file()} == real, \

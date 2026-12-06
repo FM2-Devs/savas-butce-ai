@@ -282,8 +282,7 @@ def load_inputs(settings: Settings) -> dict:
         "quality": json.loads(_need_file(proc / "quality_report.json", "build").read_text(encoding="utf-8")),
         "panel": _csv(proc / "monthly_panel.csv", "build", dtype={"month": str}),
         "partial": _csv(proc / "partial_month.csv", "build", dtype={"month": str}),
-        "selection": _csv(out / "model_selection.csv", "backtest"),
-        "intervals": _csv(out / "backtest_intervals.csv", "backtest", dtype={"origin": str}),
+        "comparison": _csv(out / "model_comparison.csv", "backtest", dtype={"key": str}),
         "fmonthly": _csv(out / "forecasts_monthly.csv", "forecast", dtype={"origin": str, "target_month": str}),
         "enemy": _csv(out / "enemy_spending_forecast.csv", "plan"),
         "own": _csv(out / "own_loss_forecast.csv", "plan"),
@@ -304,14 +303,14 @@ def load_inputs(settings: Settings) -> dict:
 def example_runs(settings: Settings, d: dict) -> list[dict]:
     """Example (0.8 and 1.0 x need) and other (user) optimizer runs found in allocations_summary.csv."""
     ocfg = optimizer_config(settings)
-    totals = d["need"].groupby(["window", "scenario"])["need_usd_m"].sum()
+    totals = d["need"].groupby("window")["need_usd_m"].sum()
     runs = []
     for r in d["alloc_summary"].itertuples(index=False):
-        total = float(totals.loc[(int(r.window), r.scenario)])
+        total = float(totals.loc[int(r.window)])
         frac = next((f for f in ocfg.example_fractions if math.isclose(r.budget_usd_m, f * total, rel_tol=1e-9)), None)
-        p = allocation_path(settings, int(r.window), r.scenario, float(r.budget_usd_m))
+        p = allocation_path(settings, int(r.window), float(r.budget_usd_m))
         alloc = _csv(p, "optimize")
-        runs.append({"window": int(r.window), "scenario": r.scenario, "budget": float(r.budget_usd_m),
+        runs.append({"window": int(r.window), "budget": float(r.budget_usd_m),
                      "fraction": frac, "total_need": total, "summary": r._asdict(), "alloc": alloc})
     return runs
 
@@ -357,13 +356,13 @@ def _fold(order: list[str], max_slots: int = 8) -> tuple[list[str], list[str]]:
 
 def fig_enemy_stacked(enemy: pd.DataFrame, windows: list[int]) -> bytes:
     gs = enemy[(enemy["source"] == "gs") & (enemy["category"] != TOTAL) & enemy["priced"]]
-    w5 = gs[gs["window"] == max(windows)].sort_values("value_p50", ascending=False)
+    w5 = gs[gs["window"] == max(windows)].sort_values("value_usd_m", ascending=False)
     order = w5["category"].tolist()
     keep, rest = _fold(order)
     fig, ax = plt.subplots(figsize=(9.2, 2.6))
     ys = list(range(len(windows)))[::-1]
     for y, W in zip(ys, windows):
-        g = gs[gs["window"] == W].set_index("category")["value_p50"]
+        g = gs[gs["window"] == W].set_index("category")["value_usd_m"]
         left = 0.0
         segs = [(kat(c), float(g[c])) for c in keep] + ([("Diğer", float(g[rest].sum()))] if rest else [])
         for k, (name, v) in enumerate(segs):
@@ -375,8 +374,8 @@ def fig_enemy_stacked(enemy: pd.DataFrame, windows: list[int]) -> bytes:
     _grid(ax, "x")
     _fmt_axis(ax, "x")
     ax.set_xlim(0, ax.get_xlim()[1] * 1.12)
-    ax.set_xlabel("Tahmini değer, P50 (milyon USD)")
-    ax.set_title("Düşman (GS) tahmini kayıp değeri — kategori kırılımı (P50)")
+    ax.set_xlabel("Tahmini değer (milyon USD)")
+    ax.set_title("Düşman (GS) tahmini kayıp değeri — kategori kırılımı")
     ax.legend(loc="upper center", bbox_to_anchor=(0.45, -0.28), ncol=4, fontsize=8, handlelength=1.0)
     return _png(fig)
 
@@ -391,7 +390,7 @@ def _month_ticks(months: list[str], step: int = 6) -> tuple[list[int], list[str]
     return pos, lab
 
 
-def fig_fans(panel: pd.DataFrame, fm: pd.DataFrame, cats: list[str], end_month: str) -> bytes:
+def fig_forecasts(panel: pd.DataFrame, fm: pd.DataFrame, cats: list[str], end_month: str) -> bytes:
     fig, axes = plt.subplots(2, 2, figsize=(9.2, 6.0))
     for ax, c in zip(axes.ravel(), cats):
         sid = f"gs:RU:{c}"
@@ -400,11 +399,10 @@ def fig_fans(panel: pd.DataFrame, fm: pd.DataFrame, cats: list[str], end_month: 
         months = hist["month"].tolist() + f["target_month"].tolist()
         xh = np.arange(len(hist))
         xf = np.arange(len(hist), len(hist) + len(f))
-        ax.fill_between(xf, f["p10"], f["p90"], color=PALETTE[1], alpha=0.14, linewidth=0, label="P10–P90 aralığı")
         ax.plot(xh, hist["value"], color=PALETTE[0], linewidth=2, solid_capstyle="round", label="Gerçekleşen (aylık)")
-        ax.plot(np.r_[xh[-1], xf], np.r_[hist["value"].iloc[-1], f["p50"]], color=PALETTE[1], linewidth=2,
-                solid_capstyle="round", label="Tahmin P50")
-        ax.plot(xf, f["p50"], "o", color=PALETTE[1], markersize=4.5, markeredgecolor=SURFACE, markeredgewidth=1.2)
+        ax.plot(np.r_[xh[-1], xf], np.r_[hist["value"].iloc[-1], f["units"]], color=PALETTE[1], linewidth=2,
+                solid_capstyle="round", label="Tahmin (LightGBM)")
+        ax.plot(xf, f["units"], "o", color=PALETTE[1], markersize=4.5, markeredgecolor=SURFACE, markeredgewidth=1.2)
         ax.axvline(xh[-1] + 0.5, color=AXIS, linewidth=0.8)
         pos, lab = _month_ticks(months)
         ax.set_xticks(pos, lab)
@@ -416,7 +414,7 @@ def fig_fans(panel: pd.DataFrame, fm: pd.DataFrame, cats: list[str], end_month: 
     for ax in axes.ravel()[len(cats):]:
         ax.set_visible(False)
     h, lab = axes.ravel()[0].get_legend_handles_labels()
-    fig.legend(h, lab, loc="lower center", ncol=3, fontsize=8.5, bbox_to_anchor=(0.5, -0.02))
+    fig.legend(h, lab, loc="lower center", ncol=2, fontsize=8.5, bbox_to_anchor=(0.5, -0.02))
     fig.suptitle(f"En büyük 4 düşman kategorisi (GS): son 24 ay ve {tr_month(month_add(end_month, 1))} – "
                  f"{tr_month(month_add(end_month, len(f)))} tahmini",
                  x=0.01, ha="left", fontsize=10.5, color=INK)
@@ -425,29 +423,29 @@ def fig_fans(panel: pd.DataFrame, fm: pd.DataFrame, cats: list[str], end_month: 
 
 
 def fig_need(need: pd.DataFrame, names: dict[str, str]) -> bytes:
-    combos = need[["window", "scenario"]].drop_duplicates().sort_values(["window", "scenario"]).values.tolist()
-    w5 = need[(need["window"] == need["window"].max()) & (need["scenario"] == "p50")]
+    combos = sorted(int(w) for w in need["window"].unique())
+    w5 = need[need["window"] == need["window"].max()]
     order = w5.sort_values("need_usd_m", ascending=False)["category_id"].tolist()
     keep, rest = _fold(order)
-    fig, ax = plt.subplots(figsize=(9.2, 3.8))
+    fig, ax = plt.subplots(figsize=(9.2, 2.8))
     ys = list(range(len(combos)))[::-1]
-    for y, (W, s) in zip(ys, combos):
-        g = need[(need["window"] == W) & (need["scenario"] == s)].set_index("category_id")["need_usd_m"]
+    for y, W in zip(ys, combos):
+        g = need[need["window"] == W].set_index("category_id")["need_usd_m"]
         segs = [(names[c], float(g[c])) for c in keep] + ([("Diğer (" + ", ".join(names[c] for c in rest) + ")",
                                                             float(g[rest].sum()))] if rest else [])
         left = 0.0
         for k, (name, v) in enumerate(segs):
             ax.barh(y, v, left=left, height=0.36, color=PALETTE[k], edgecolor=SURFACE, linewidth=1.5,
-                    label=name if (W, s) == tuple(combos[0]) else None)
+                    label=name if W == combos[0] else None)
             left += v
         ax.text(left * 1.01, y, tr_money(left), va="center", ha="left", color=INK, fontsize=8)
-    ax.set_yticks(ys, [f"{W} ay – {s.upper()}" for W, s in combos])
+    ax.set_yticks(ys, [f"{W} ay" for W in combos])
     _grid(ax, "x")
     _fmt_axis(ax, "x")
     ax.set_xlim(0, ax.get_xlim()[1] * 1.15)
     ax.set_xlabel("İhtiyaç (milyon USD)")
-    ax.set_title("Kendi ihtiyaç bütçesi — pencere ve senaryoya göre kategori kırılımı")
-    ax.legend(loc="upper center", bbox_to_anchor=(0.45, -0.2), ncol=2, fontsize=8, handlelength=1.0)
+    ax.set_title("Kendi ihtiyaç bütçesi — pencereye göre kategori kırılımı")
+    ax.legend(loc="upper center", bbox_to_anchor=(0.45, -0.28), ncol=2, fontsize=8, handlelength=1.0)
     return _png(fig)
 
 
@@ -471,10 +469,9 @@ def fig_allocation(alloc: pd.DataFrame, title: str) -> bytes:
 
 def fig_sweep_shortfall(sweep: pd.DataFrame, W: int) -> bytes:
     fig, ax = plt.subplots(figsize=(9.2, 3.2))
-    for k, s in enumerate(["p50", "p90"]):
-        g = sweep[(sweep["window"] == W) & (sweep["scenario"] == s)].sort_values("fraction")
-        ax.plot(g["fraction"], g["total_shortfall_usd_m"], color=PALETTE[k], linewidth=2, marker="o", markersize=4.5,
-                markeredgecolor=SURFACE, markeredgewidth=1.2, label=f"{W} ay – {s.upper()}")
+    g = sweep[sweep["window"] == W].sort_values("fraction")
+    ax.plot(g["fraction"], g["total_shortfall_usd_m"], color=PALETTE[0], linewidth=2, marker="o", markersize=4.5,
+            markeredgecolor=SURFACE, markeredgewidth=1.2)
     _grid(ax, "y")
     _fmt_axis(ax, "y")
     ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _p: tr_num(v, 1)))
@@ -482,12 +479,11 @@ def fig_sweep_shortfall(sweep: pd.DataFrame, W: int) -> bytes:
     ax.set_ylabel("Toplam açık (milyon USD)")
     ax.set_ylim(bottom=0)
     ax.set_title(f"Bütçe taraması: toplam karşılanmayan ihtiyaç ({W} aylık pencere)")
-    ax.legend(fontsize=8)
     return _png(fig)
 
 
-def fig_sweep_coverage(sweep: pd.DataFrame, W: int, s: str, names: dict[str, str], cap: float) -> bytes:
-    g = sweep[(sweep["window"] == W) & (sweep["scenario"] == s)].sort_values("fraction")
+def fig_sweep_coverage(sweep: pd.DataFrame, W: int, names: dict[str, str], cap: float) -> bytes:
+    g = sweep[sweep["window"] == W].sort_values("fraction")
     cols = [c for c in g.columns if c.startswith("coverage_") and g[c].notna().any()]
     n = len(cols)
     ncols = 4
@@ -506,7 +502,7 @@ def fig_sweep_coverage(sweep: pd.DataFrame, W: int, s: str, names: dict[str, str
         ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _p: tr_num(v, 1)))
     for ax in axes[n:]:
         ax.set_visible(False)
-    fig.suptitle(f"Bütçe taraması: kategori bazında karşılama oranı ({W} ay, {s.upper()}; yatay eksen: bütçe / ihtiyaç)",
+    fig.suptitle(f"Bütçe taraması: kategori bazında karşılama oranı ({W} ay; yatay eksen: bütçe / ihtiyaç)",
                  x=0.01, ha="left", fontsize=10, color=INK)
     fig.tight_layout(rect=(0, 0, 1, 0.94))
     return _png(fig)
@@ -521,7 +517,7 @@ def _gs_values(d: dict, W: int) -> pd.DataFrame:
     return e[(e["source"] == "gs") & (e["window"] == W)]
 
 
-def _total(tab: pd.DataFrame, source: str, W: int, col: str = "value_p50") -> float:
+def _total(tab: pd.DataFrame, source: str, W: int, col: str = "value_usd_m") -> float:
     r = tab[(tab["source"] == source) & (tab["window"] == W) & (tab["category"] == TOTAL)]
     if len(r) != 1:
         raise SbaiError(f"report: missing TOTAL row for {source} W={W}")
@@ -529,14 +525,14 @@ def _total(tab: pd.DataFrame, source: str, W: int, col: str = "value_p50") -> fl
 
 
 def _strong_change(d: dict, end_month: str) -> dict[str, float]:
-    """p50(h=5) / y(end_month) per series id (inf if y = 0 < p50, NaN if both are 0)."""
+    """forecast(h=5) / y(end_month) per series id (inf if y = 0 < forecast, NaN if both are 0)."""
     fm, panel = d["fmonthly"], d["panel"]
     last = panel[panel["month"] == end_month].set_index("series_id")["value"]
     hmax = int(fm["h"].max())
     out = {}
     for r in fm[fm["h"] == hmax].itertuples(index=False):
         y = float(last.get(r.series_id, math.nan))
-        p = float(r.p50)
+        p = float(r.units)
         out[r.series_id] = (p / y if y > 0 else (math.inf if p > 0 else math.nan))
     return out
 
@@ -549,10 +545,11 @@ def build_report(settings: Settings, d: dict) -> tuple[Doc, dict, list[tuple[str
     cfg = settings.cfg
     windows = [int(w) for w in cfg["forecast"]["report_windows"]]
     names = {c["id"]: c["name_tr"] for c in settings.mappings["own_budget_categories"]}
-    q, panel, sel, need, ctx = d["quality"], d["panel"], d["selection"], d["need"], d["context"]
+    q, panel, comp, need, ctx = d["quality"], d["panel"], d["comparison"], d["need"], d["context"]
     end_month = q["end_month"]
     pm = month_add(end_month, 1)
-    S_month = month_add(end_month, -int(cfg["forecast"]["test_window_months"]))   # SPEC §18.1
+    test_window = int(cfg["forecast"]["test_window_months"])
+    first_origin, last_origin = month_add(end_month, -test_window), month_add(end_month, -1)
     kappa = float(need["kappa"].iat[0])
     runs = example_runs(settings, d)
     figs: list[tuple[str, bytes]] = []
@@ -561,34 +558,30 @@ def build_report(settings: Settings, d: dict) -> tuple[Doc, dict, list[tuple[str
 
     # ---------- figures ----------
     gs5 = _gs_values(d, max(windows))
-    gs5 = gs5[(gs5["category"] != TOTAL) & gs5["priced"]].sort_values("value_p50", ascending=False)
+    gs5 = gs5[(gs5["category"] != TOTAL) & gs5["priced"]].sort_values("value_usd_m", ascending=False)
     top4 = gs5["category"].head(4).tolist()
-    ex = {(r["window"], r["scenario"], r["fraction"]): r for r in runs if r["fraction"] is not None}
-    key = (3, "p50", 0.8)
+    ex = {(r["window"], r["fraction"]): r for r in runs if r["fraction"] is not None}
+    key = (3, 0.8)
     if key not in ex:
-        raise SbaiError("report: the example allocation W=3, p50, 0.8 x need was not found; run `optimize` examples")
+        raise SbaiError("report: the example allocation W=3, 0.8 x need was not found; run `optimize` examples")
     main_run = ex[key]
     ocfg = optimizer_config(settings)
     F = {
         "fig1_dusman_deger.png": fig_enemy_stacked(d["enemy"], windows),
-        "fig2_yelpaze_top4.png": fig_fans(panel, d["fmonthly"], top4, end_month),
+        "fig2_tahmin_top4.png": fig_forecasts(panel, d["fmonthly"], top4, end_month),
         "fig3_ihtiyac.png": fig_need(need, names),
-        "fig4_dagilim_W3_p50.png": fig_allocation(main_run["alloc"], "İhtiyaç ve optimal tahsis — 3 ay, P50, "
-                                                  "bütçe = 0,8 × ihtiyaç"),
+        "fig4_dagilim_W3.png": fig_allocation(main_run["alloc"], "İhtiyaç ve optimal tahsis — 3 ay, "
+                                              "bütçe = 0,8 × ihtiyaç"),
         "fig5_tarama_acik.png": fig_sweep_shortfall(d["sweep"], 3),
-        "fig6_tarama_karsilama.png": fig_sweep_coverage(d["sweep"], 3, "p50", names, ocfg.cap),
+        "fig6_tarama_karsilama.png": fig_sweep_coverage(d["sweep"], 3, names, ocfg.cap),
     }
     figs = list(F.items())
 
     # ---------- shared numbers ----------
     enemy_tot = {W: _total(d["enemy"], "gs", W) for W in windows}
     oryx_tot = {W: _total(d["enemy"], "oryx", W) for W in windows}
-    need_tot = need.groupby(["window", "scenario"])[["replacement_usd_m", "threat_usd_m", "need_usd_m"]].sum()
+    need_tot = need.groupby("window")[["replacement_usd_m", "threat_usd_m", "need_usd_m"]].sum()
     strong = _strong_change(d, end_month)
-    iv = d["intervals"].assign(group=d["intervals"]["series_id"].map(lambda s: "_".join(s.split(":")[:2])))
-    # one-sided upper coverage of P90 (SPEC §17.8): actual <= p90  <=>  e <= q_hi (no interval -> not covered)
-    iv = iv.assign(upper=(iv["basis"] != "none") & (iv["e"] <= iv["q_hi"]))
-    s2 = sel.assign(group=sel["series_id"].map(lambda s: "_".join(s.split(":")[:2])))
 
     # ===== 1. Yönetici özeti =====
     doc.h(1, "1. Yönetici özeti")
@@ -600,23 +593,23 @@ def build_report(settings: Settings, d: dict) -> tuple[Doc, dict, list[tuple[str
     rows = []
     for W in windows:
         g = _gs_values(d, W)
-        g = g[(g["category"] != TOTAL) & g["priced"]].sort_values("value_p50", ascending=False)
-        top3 = "; ".join(f"{kat(r.category)} {tr_money(r.value_p50)}" for r in g.head(3).itertuples(index=False))
-        rows.append([f"{W} ay", tr_money_total(enemy_tot[W]), top3, tr_money_total(need_tot.loc[(W, "p50"), "need_usd_m"])])
-    doc.table(["Pencere", "Düşman tahmini değer (GS, P50)", "En büyük 3 kategori", "Kendi ihtiyaç (P50)"], rows,
-              numeric=[1, 3], caption="Pencere bazında özet (P50)")
+        g = g[(g["category"] != TOTAL) & g["priced"]].sort_values("value_usd_m", ascending=False)
+        top3 = "; ".join(f"{kat(r.category)} {tr_money(r.value_usd_m)}" for r in g.head(3).itertuples(index=False))
+        rows.append([f"{W} ay", tr_money_total(enemy_tot[W]), top3, tr_money_total(need_tot.loc[W, "need_usd_m"])])
+    doc.table(["Pencere", "Düşman tahmini değer (GS)", "En büyük 3 kategori", "Kendi ihtiyaç"], rows,
+              numeric=[1, 3], caption="Pencere bazında özet")
     rows = []
     for j in names:
-        rows.append([names[j]] + [tr_pct(need[(need["window"] == W) & (need["scenario"] == "p50")
-                                              & (need["category_id"] == j)]["share"].iat[0]) for W in windows])
+        rows.append([names[j]] + [tr_pct(need[(need["window"] == W) & (need["category_id"] == j)]["share"].iat[0])
+                                  for W in windows])
     doc.table(["Kendi kategori"] + [f"Pay, {W} ay" for W in windows], rows, numeric=list(range(1, len(windows) + 1)),
-              caption="Kendi ihtiyacın kategori payları (P50)")
+              caption="Kendi ihtiyacın kategori payları")
     a = main_run["alloc"]
     sm = main_run["summary"]
     rows = [[r.name_tr, tr_money(r.need_usd_m), tr_money(r.allocation_usd_m), tr_pct(r.coverage, 0)]
             for r in a.itertuples(index=False)]
     doc.table(["Kategori", "İhtiyaç", "Tahsis", "Karşılama"], rows, numeric=[1, 2, 3],
-              caption=f"Optimal dağılım: 3 ay, P50, bütçe = 0,8 × ihtiyaç = {tr_money(main_run['budget'])} "
+              caption=f"Optimal dağılım: 3 ay, bütçe = 0,8 × ihtiyaç = {tr_money(main_run['budget'])} "
                       f"(durum: {DURUM.get(sm['status'], sm['status'])})")
     active = a[a["status"] == "active"]
     by_crit = active.sort_values("criticality", ascending=False).head(2)
@@ -624,10 +617,10 @@ def build_report(settings: Settings, d: dict) -> tuple[Doc, dict, list[tuple[str
     floored = [(names[j], f, float(active.loc[active["category_id"] == j, "coverage"].iat[0]))
                for j, f in ocfg.floors.items() if f > 0 and j in set(active["category_id"])]
     g3 = _gs_values(d, 3)
-    g3 = g3[(g3["category"] != TOTAL) & g3["priced"]].sort_values("value_p50", ascending=False)
-    share_threat = need_tot.loc[(3, "p50"), "threat_usd_m"] / need_tot.loc[(3, "p50"), "need_usd_m"]
-    doc.p(f"Yorum: GS iddialarına dayalı tahmine göre önümüzdeki 3 ayda düşman kayıplarının tahmini değeri (P50) "
-          f"{tr_money_total(enemy_tot[3])}; bunun {tr_pct(g3['value_p50'].iat[0] / enemy_tot[3])} kadarı "
+    g3 = g3[(g3["category"] != TOTAL) & g3["priced"]].sort_values("value_usd_m", ascending=False)
+    share_threat = need_tot.loc[3, "threat_usd_m"] / need_tot.loc[3, "need_usd_m"]
+    doc.p(f"Yorum: GS iddialarına dayalı LightGBM tahminine göre önümüzdeki 3 ayda düşman kayıplarının tahmini değeri "
+          f"{tr_money_total(enemy_tot[3])}; bunun {tr_pct(g3['value_usd_m'].iat[0] / enemy_tot[3])} kadarı "
           f"{kat(g3['category'].iat[0])} kaleminden gelir. Aynı dönem için Oryx'in görsel olarak doğrulanmış alt sınırı "
           f"çok daha düşüktür ({tr_money(oryx_tot[3])}). Kendi ihtiyacın {tr_pct(share_threat)} kadarı tehdit "
           f"karşılığından (κ = {tr_num(kappa, 4)} × eşlenmiş düşman değeri), kalanı Oryx'e göre kendi kayıplarımızın "
@@ -640,12 +633,11 @@ def build_report(settings: Settings, d: dict) -> tuple[Doc, dict, list[tuple[str
           f"kategorilerindedir. {shadow_sentence(sm)} Sonuçlar birim maliyet, κ ve tehdit eşlemesi varsayımlarına "
           f"duyarlıdır ve nedensel bir iddia içermez.")
     # SPEC §18.5: one sentence on what drives the budget split, with the computed shares
-    thr_sh = [need_tot.loc[(W, s), "threat_usd_m"] / need_tot.loc[(W, s), "need_usd_m"]
-              for W in windows for s in ("p50", "p90")]
-    uav_sh = [float(_gs_values(d, W).set_index("category").loc["uav", "value_p50"]) / enemy_tot[W] for W in windows]
+    thr_sh = [need_tot.loc[W, "threat_usd_m"] / need_tot.loc[W, "need_usd_m"] for W in windows]
+    uav_sh = [float(_gs_values(d, W).set_index("category").loc["uav", "value_usd_m"]) / enemy_tot[W] for W in windows]
     doc.p(f"Duyarlılık: ihtiyacın {tr_pct(min(thr_sh))}–{tr_pct(max(thr_sh))} kadarı tehdit kaynaklıdır "
-          f"({', '.join(str(W) for W in windows)} ay; P50 ve P90) ve İHA kalemi, birim maliyeti çok belirsiz olduğu "
-          f"hâlde düşman değerinin (GS, P50) {tr_pct(min(uav_sh))}–{tr_pct(max(uav_sh))} kadarını oluşturur; bu "
+          f"({', '.join(str(W) for W in windows)} ay) ve İHA kalemi, birim maliyeti çok belirsiz olduğu "
+          f"hâlde düşman değerinin (GS) {tr_pct(min(uav_sh))}–{tr_pct(max(uav_sh))} kadarını oluşturur; bu "
           f"nedenle bütçenin kategorilere dağılımı esas olarak threat_map, κ ve İHA birim maliyeti varsayımlarını "
           f"yansıtır.")
 
@@ -686,8 +678,8 @@ def build_report(settings: Settings, d: dict) -> tuple[Doc, dict, list[tuple[str
           "sha256 özetini ve commit kimliklerini yeniden doğrular; T11 testi kaynak kodu statik olarak tarar ve "
           "rastgele sayı üreteçlerinin (NumPy'nin ve Python'un rastgele sayı modülleri) ya da örnek/sahte veri üreten "
           "kütüphanelerin (scikit-learn örnek veri kümeleri, sahte veri kütüphaneleri) kullanımını yasaklar. T2–T5 aylık "
-          "serileri ham dosyalardan, T13 geriye dönük test satırlarını, metrikleri, model seçimini, üretim kantillerini "
-          "ve nihai tahminleri panelden bağımsız olarak yeniden hesaplar. Her adım, tükettiği ara/çıktı dosyalarının "
+          "serileri ham dosyalardan, T13 geriye dönük test satırlarını, metrikleri, model karşılaştırma tablosunu ve "
+          "nihai LightGBM tahminlerini panelden bağımsız olarak yeniden hesaplar. Her adım, tükettiği ara/çıktı dosyalarının "
           "(build için MANIFEST.json'un) ve okuduğu yapılandırma/referans dosyalarının (config/default.yaml ve "
           "mappings.yaml; plan ve report için ayrıca unit_costs.csv ve official_budgets.csv) sha256 özetlerini "
           "kaydeder; bu dosyalardan biri bir adım çalıştıktan sonra değişirse, o adımın çıktılarını kullanan sonraki "
@@ -750,14 +742,14 @@ def build_report(settings: Settings, d: dict) -> tuple[Doc, dict, list[tuple[str
     rows = []
     n_days = None
     for r in part[part["source"] == "gs"].itertuples(index=False):
-        p50 = float(fm[(fm["series_id"] == r.series_id) & (fm["h"] == 1)]["p50"].iat[0])
+        f1 = float(fm[(fm["series_id"] == r.series_id) & (fm["h"] == 1)]["units"].iat[0])
         n_days = int(r.days_covered)
-        expected = p50 * r.days_covered / days_in
+        expected = f1 * r.days_covered / days_in
         pace = r.flow_so_far / expected if expected > 0 else math.nan
         rows.append([series_label(r.series_id), tr_units(r.flow_so_far), tr_units(expected), tr_num(pace, 2)])
     label = f"{AYLAR[parse_month(pm)[1] - 1]} ilk {n_days} gün temposu / tahmin"
     doc.p(f"Kısmi ay sağlama kontrolü ({tr_month(pm)}, ilk {n_days} gün; yalnızca gösterim — eğitimde veya "
-          f"değerlendirmede kullanılmaz): tempo = gerçekleşen akış / (P50(h=1) × {n_days} / {days_in}).")
+          f"değerlendirmede kullanılmaz): tempo = gerçekleşen akış / (tahmin(h=1) × {n_days} / {days_in}).")
     doc.table(["Seri", f"Gerçekleşen ({n_days} gün)", "Tahmine göre beklenen", label], rows, numeric=[1, 2, 3])
 
     # ===== 4. Yöntem =====
@@ -777,97 +769,134 @@ def build_report(settings: Settings, d: dict) -> tuple[Doc, dict, list[tuple[str
         "topçu/İHA dışsal değişkenleri ve eş seri (RU↔UA veya GS↔Oryx-RU). Takvim özellikleri yoktur (rev. 3): az "
         "sayıda yıllık döngüde tek seferlik rejim değişimlerini mevsimsellik gibi ezberliyordu. Hedef: "
         "log1p(y_{t+h}) − log1p(ma3_t).",
-        f"Kayan başlangıçlı geriye dönük test: başlangıçlar "
-        f"{month_add(cfg['panel']['start_month'], fc['min_history_months'] - 1)} – "
-        f"{month_add(end_month, -1)}; her (başlangıç, ufuk) için LightGBM yeniden eğitilir; yalnızca başlangıçta en az "
-        f"{fc['min_history_months']} aylık geçmişi olan uygun seriler değerlendirilir.",
-        f"Seçim/test ayrımı (rev. 5): S = {S_month} olmak üzere hedef ayı ≤ S olan noktalar seçim penceresi, başlangıç "
-        f"ayı ≥ S olan noktalar test penceresidir (hedefler S + h'den başlar). Başlangıcı S'den önce, hedefi S'den "
-        f"sonra olan noktalar her iki pencereden de çıkarılır: model seçimi hedefi ≤ S olan bilgiyi kullandığından bu "
-        f"noktaları test etmek gelecek bilgisi sızıntısı olurdu; bu noktalar yalnızca kalıntı havuzlarında kullanılır. "
-        f"Her (seri, ufuk) için seçim "
-        f"penceresinde en az {fc['min_selection_points']} noktası olan adaylardan en düşük ortalama MASE'li model "
-        f"seçilir (eşitlikte basit model önce); hiçbiri yeterli değilse ens.",
-        f"Tahmin aralıkları: log ölçeğinde çevrimiçi kayan pencereli split-conformal. Başlangıç T'de verilen aralık, "
-        f"seçilen modelin hedef ayı ≤ T olan en son {fc['conformal_window']} kalıntısının %10 ve %90 kantillerini "
-        f"kullanır (en az {fc['min_residuals_for_series_interval']} kalıntı; yoksa aynı grubun havuzu). Test noktaları "
-        f"kendi başlangıçlarında verilen aralıkla değerlendirilir; nihai tahminin başlangıcı T = {end_month}.",
-        "Pencere toplamları (1, 3, 5 ay) ve kategori toplamları P10/P90 için komonoton toplanır (ihtiyatlı).",
+        f"Nihai model: tüm uygun seriler (en az {fc['min_history_months']} aylık geçmiş) ve tüm ufuklar (h = 1–5) "
+        f"için tek model, LightGBM kullanılır (her ufuk için tüm serilerde ortak eğitilen ayrı bir doğrudan model; "
+        f"başlangıç T = {end_month}, eğitim satırları t + h ≤ T). Geçmişi kısa olan seriler (yalnızca "
+        f"{', '.join(series_label(s['series_id']) for s in q['series'] if not s['eligible']) or '—'}) son 3 ayın "
+        f"ortalamasıyla (ma3) tahmin edilir. Seri bazında model seçimi ve tahmin aralığı yoktur; tahmin tek bir "
+        f"değerdir.",
+        f"Model karşılaştırması (geriye dönük test): yalnızca son {test_window} ay; başlangıçlar T = {first_origin} – "
+        f"{last_origin}, ufuklar T + h ≤ {end_month} olacak şekilde. Her tahmin yalnızca T ve öncesindeki veriyi "
+        f"kullanır; LightGBM her (T, h) için yeniden eğitilir. Altı aday modelin tümü tüm uygun serilerde çalıştırılır "
+        f"ve MASE ile karşılaştırılır (bölüm 5).",
+        "Pencere toplamları (1, 3, 5 ay): aylık tahminlerin toplamı.",
         f"Bütçe planı: ikame_j = kendi (Oryx UA) kayıplarının değeri; tehdit_j = κ × Σ_c threat_map[c][j] × düşman "
         f"değeri_c; κ = UKR / RUS SIPRI {cfg['planner']['kappa_year']} askerî harcaması = {tr_num(kappa, 6)}.",
         "Optimizasyon: dışbükey parçalı doğrusal açık cezası (bantlar %10/%20/%30/%40, cezalar 1/2/4/8), "
         "kritiklik ağırlığı c_j = (1−β) + β·T_j/ort(T), personel tabanı %90, tavan 1,25 × ihtiyaç; scipy linprog (HiGHS).",
     ])
 
-    # ===== 5. Model başarımı =====
-    doc.h(1, "5. Model başarımı")
-    rows = []
-    for grp in ["gs_RU", "oryx_RU", "oryx_UA", "Tümü"]:
-        for h in fc["horizons"]:
-            ss = s2[(s2["h"] == h) & ((s2["group"] == grp) | (grp == "Tümü"))]
-            ii = iv[(iv["h"] == h) & ((iv["group"] == grp) | (grp == "Tümü"))]
-            msel, mnai, mma3 = ss["test_mase_selected"].mean(), ss["test_mase_naive"].mean(), ss["test_mase_ma3"].mean()
-            rows.append([GRUP.get(grp, grp), str(h), tr_num(msel, 3), tr_num(mnai, 3), tr_num(mma3, 3),
-                         tr_pct(1 - msel / mnai), tr_pct(ii["covered"].mean()), tr_pct(ii["upper"].mean()),
-                         str(len(ii))])
-    doc.table(["Grup", "h", "MASE seçilen", "MASE naive", "MASE ma3", "Beceri (naive'e göre)",
-               "P10–P90 kapsama (hedef %80)", "P90 üst kapsama (hedef %90)", "Test noktası"], rows,
-              numeric=[1, 2, 3, 4, 5, 6, 7, 8],
-              caption=f"Test penceresi (başlangıç ≥ S = {S_month}; hedefler {month_add(S_month, 1)} – {end_month}): "
-                      f"seri MASE ortalamaları; beceri = 1 − MASE(seçilen)/MASE(naive); kapsama = P10–P90 içinde kalan "
-                      f"test noktası payı")
-    # SPEC §18.5: state the §18.1 test window and the number of test points per h
-    per_series = iv.groupby(["h", "series_id"]).size().groupby("h").agg(["min", "max"])
-    pts = ", ".join(str(int(r["min"])) if r["min"] == r["max"] else f"{int(r['min'])}–{int(r['max'])}"
-                    for _, r in per_series.iterrows())
-    doc.p(f"Test penceresi tanımı (rev. 5): S = {S_month} (son tam ay − {fc['test_window_months']} ay). Test "
-          f"noktaları, başlangıcı S veya sonrası olan noktalardır (hedefler S + h'den başlar); seçim penceresi hedefi ≤ S "
-          f"olan noktalardır; başlangıcı S'den önce ve hedefi S'den sonra olan noktalar ne seçimde ne testte (metrik, "
-          f"kapsama, parasal MAPE) kullanılır. Böylece seri başına test noktası sayısı "
-          f"h = {', '.join(str(int(h)) for h in per_series.index)} için sırasıyla {pts} olur.")
-    up_h = iv.groupby("h")["upper"].mean()
-    h_lo, h_hi = int(up_h.idxmin()), int(up_h.idxmax())
-    if (up_h < 0.9).all():
-        verdict = (f"Tüm ufuklarda nominal %90'ın altındadır (en düşük h={h_lo}: {tr_pct(up_h[h_lo])}, en yüksek "
-                   f"h={h_hi}: {tr_pct(up_h[h_hi])}); yani P90 tahmini, nominal %10 yerine test noktalarının "
-                   f"{tr_pct(1 - up_h[h_hi])}–{tr_pct(1 - up_h[h_lo])} kadarında aşılmıştır.")
-    elif (up_h >= 0.9).all():
-        verdict = "Tüm ufuklarda nominal %90'a ulaşır veya onu aşar."
+    # ===== 5. Model karşılaştırması =====
+    doc.h(1, "5. Model karşılaştırması")
+    H = [int(h) for h in fc["horizons"]]
+    ov = comp[comp["scope"] == "overall"].sort_values("rank")
+    n_cells = int(ov["n_cells"].max())
+    n_bt_series = n_cells // len(H)
+    final = fc["final_model"]
+    M = lambda m: MODEL_TR.get(m, m)  # noqa: E731
+    doc.p(f"Geriye dönük test yalnızca son {test_window} ayı kapsar: başlangıç ayları T = {first_origin} – "
+          f"{last_origin}; her başlangıçta modeller yalnızca T ve öncesindeki veriyle kurulur ve T + h ≤ {end_month} "
+          f"olan ufuklar değerlendirilir (seri başına h = 1 için {test_window}, h = {max(H)} için "
+          f"{test_window - max(H) + 1} test noktası). Her (seri, ufuk) çifti bir hücredir: {n_bt_series} seri × "
+          f"{len(H)} ufuk = {n_cells} hücre. Hücre MASE'si, o hücredeki test noktalarının mutlak hatasının, serinin T'ye "
+          f"kadarki ortalama aylık değişimine bölümünün ortalamasıdır (MASE < 1: hata, serinin tipik aylık "
+          f"değişiminden küçük). Bir hücreyi en düşük MASE'li model 'kazanır' (eşitlikte daha basit model).")
+    doc.p(f"Nihai tahminde, projenin ana modeli olarak tüm uygun seriler ve tüm ufuklar için LightGBM kullanılır; "
+          f"aşağıdaki tablolar seçim için değil, LightGBM'in basit modellere göre nerede iyi ve nerede zayıf olduğunu "
+          f"göstermek içindir.")
+    rows = [[str(int(r.rank)), M(r.model), tr_num(r.mase_mean, 3), tr_num(r.mase_median, 3),
+             f"{int(r.wins)} ({tr_pct(r.win_share, 0)})", "—" if r.model == "naive" else tr_pct(r.beats_naive_share, 0)]
+            for r in ov.itertuples(index=False)]
+    doc.table(["Sıra", "Model", "Ortalama MASE", "Medyan MASE", "Kazandığı hücre sayısı", "Naive'i yenme oranı"], rows,
+              numeric=[0, 2, 3, 4, 5],
+              caption=f"Genel sıralama (ortalama MASE'ye göre; {n_cells} hücre, son {test_window} ay)")
+
+    def _scope_rows(scope: str, keys: list[str], label) -> list[list[str]]:
+        out_rows = []
+        for k in keys:
+            g = comp[(comp["scope"] == scope) & (comp["key"] == k)].sort_values("rank")
+            best = g.iloc[0]
+            fin = g[g["model"] == final].iloc[0]
+            nai = g[g["model"] == "naive"].iloc[0]
+            top = g[g["wins"] == g["wins"].max()]
+            out_rows.append([label(k), M(best["model"]), tr_num(best["mase_mean"], 3),
+                             f"{tr_num(fin['mase_mean'], 3)} ({int(fin['rank'])}.)", tr_num(nai["mase_mean"], 3),
+                             f"{', '.join(M(m) for m in top['model'])} ({int(top['wins'].iat[0])}/"
+                             f"{int(top['n_cells'].iat[0])})"])
+        return out_rows
+
+    hdr = ["En iyi model", "Ort. MASE", "LightGBM ort. MASE (sıra)", "Naive ort. MASE", "En çok kazanan (hücre)"]
+    doc.table(["Ufuk"] + hdr, _scope_rows("horizon", [str(h) for h in H], lambda k: f"h = {k}"),
+              numeric=[2, 3, 4], caption="Ufka göre en iyi model (ortalama MASE)")
+    groups = [g for g in ["gs_RU", "oryx_RU", "oryx_UA"] if g in set(comp.loc[comp["scope"] == "group", "key"])]
+    doc.table(["Grup"] + hdr, _scope_rows("group", groups, lambda k: GRUP.get(k, k)),
+              numeric=[2, 3, 4], caption="Veri grubuna göre en iyi model (ortalama MASE)")
+
+    # findings: generated only from the numbers in model_comparison.csv
+    best_mean = ov.iloc[0]
+    best_med = ov.sort_values(["mase_median", "rank"]).iloc[0]
+    most_wins = ov[ov["wins"] == ov["wins"].max()]
+    fo = ov[ov["model"] == final].iloc[0]
+    no = ov[ov["model"] == "naive"].iloc[0]
+    worst = ov.iloc[-1]
+    hz = comp[comp["scope"] == "horizon"]
+    h_win = [k for k in map(str, H) if hz[(hz["key"] == k) & (hz["model"] == final)]["rank"].iat[0] == 1]
+    h_lose = [(k, hz[(hz["key"] == k) & (hz["rank"] == 1)]["model"].iat[0]) for k in map(str, H) if k not in h_win]
+    gr = comp[comp["scope"] == "group"]
+    g_rank = {k: int(gr[(gr["key"] == k) & (gr["model"] == final)]["rank"].iat[0]) for k in groups}
+    ct = comp[comp["scope"] == "category"]
+    cats_all = sorted(set(ct["key"]))
+    cats_first = [k for k in cats_all if ct[(ct["key"] == k) & (ct["model"] == final)]["rank"].iat[0] == 1]
+    bul = []
+    if best_mean["model"] == best_med["model"]:
+        bul.append(f"Genel olarak en iyi model {M(best_mean['model'])}: hem ortalama MASE "
+                   f"({tr_num(best_mean['mase_mean'], 3)}) hem medyan MASE ({tr_num(best_mean['mase_median'], 3)}) "
+                   f"en düşüktür.")
     else:
-        verdict = (f"Bazı ufuklarda nominal %90'ın altındadır (en düşük h={h_lo}: {tr_pct(up_h[h_lo])}, en yüksek "
-                   f"h={h_hi}: {tr_pct(up_h[h_hi])}).")
-    doc.p("Tek taraflı P90 kapsaması (test penceresi): gerçekleşen aylık değerin P90 tahminine eşit veya altında kaldığı "
-          "test noktalarının payı (her nokta kendi başlangıcında verilen aralıkla değerlendirilir) — "
-          + ", ".join(f"h={int(h)}: {tr_pct(v)}" for h, v in up_h.items()) + f". {verdict}")
-    doc.p("P90 bütçe senaryosu için anlamı: P90 senaryosundaki ihtiyaç, bu seri-ay P90 tahminlerinden (düşmanın ve "
-          "kendi tarafın kayıpları) türetilir. Geriye dönük test, tek bir seri-ay için gerçekleşen kaybın P90'ı "
-          "yukarıdaki oranlarda aşmadığını gösterir; dolayısıyla P90 senaryosu ihtiyatlı bir üst senaryodur, kesin bir "
-          "üst sınır değildir ve 2026'daki gibi rejim değişimlerinde aşılabilir. Pencere ve kategori toplamlarında "
-          "P90'lar komonoton toplandığı için toplam düzeyindeki P90 tipik olarak daha ihtiyatlıdır; toplam düzeyindeki "
-          "kapsama ayrıca test edilmemiştir.")
-    freq = sel.groupby(["selected_model", "h"]).size().unstack(fill_value=0)
-    rows = [[MODEL_TR.get(m, m)] + [str(int(freq.loc[m].get(h, 0))) for h in fc["horizons"]] + [str(int(freq.loc[m].sum()))]
-            for m in fc["candidates"] if m in freq.index]
-    doc.table(["Model"] + [f"h={h}" for h in fc["horizons"]] + ["Toplam"], rows,
-              numeric=list(range(1, len(fc["horizons"]) + 2)), caption="Seçilen model sıklığı (seri × ufuk)")
+        bul.append(f"Ortalama MASE'ye göre en iyi model {M(best_mean['model'])} ({tr_num(best_mean['mase_mean'], 3)}), "
+                   f"medyan MASE'ye göre en iyi model {M(best_med['model'])} ({tr_num(best_med['mase_median'], 3)}). "
+                   + ("Tüm modellerde ortalama MASE medyandan yüksektir; yani hata dağılımı sağa çarpıktır ve az "
+                      "sayıda hücredeki büyük hatalar ortalamayı yükseltir."
+                      if (ov["mase_mean"] > ov["mase_median"]).all() else ""))
+    bul.append(f"LightGBM genel sıralamada {int(fo['rank'])}. sıradadır (ortalama MASE {tr_num(fo['mase_mean'], 3)}, "
+               f"medyan {tr_num(fo['mase_median'], 3)}); {n_cells} hücrenin {int(fo['wins'])} tanesini kazanır ve "
+               f"hücrelerin {tr_pct(fo['beats_naive_share'], 0)} kadarında naive'den daha düşük MASE'ye sahiptir. "
+               + ("En çok hücre kazanan model" if len(most_wins) == 1 else "En çok hücre kazanan modeller (eşit)")
+               + f": {', '.join(M(m) for m in most_wins['model'])} ({int(most_wins['wins'].iat[0])} hücre).")
+    txt = (f"Ufuklara göre LightGBM, ortalama MASE'de "
+           + (f"h = {', '.join(h_win)} için en iyi modeldir" if h_win else "hiçbir ufukta en iyi model değildir"))
+    if h_lose:
+        txt += "; " + ", ".join(f"h = {k} için en iyi model {M(m)}" for k, m in h_lose)
+    bul.append(txt + ".")
+    bul.append("Gruplara göre LightGBM'in sırası: " + ", ".join(f"{GRUP.get(k, k)} {r}." for k, r in g_rank.items())
+               + f"; kategori bazında ({len(cats_all)} kategori) LightGBM {len(cats_first)} kategoride ortalama MASE'de "
+               f"birinci sıradadır" + (f" ({', '.join(kat(c) for c in cats_first)})." if cats_first else "."))
+    bul.append(f"Basit modeller: naive (son değer) genel sıralamada {int(no['rank'])}. sıradadır (ortalama MASE "
+               f"{tr_num(no['mase_mean'], 3)}); en zayıf model {M(worst['model'])} (ortalama MASE "
+               f"{tr_num(worst['mase_mean'], 3)}"
+               + ("" if worst["model"] == "naive" else f", naive'i hücrelerin yalnızca "
+                  f"{tr_pct(worst['beats_naive_share'], 0)} kadarında yener") + ").")
+    doc.p("Bulgular (yalnızca yukarıdaki sayılardan):")
+    doc.ul(bul)
     bv = d["bv_summary"]
-    bvt = bv[bv["window"] == "test"]
-    rows = [[str(int(r.h)), tr_pct(r.mape_selected), tr_pct(r.mape_naive), str(int(r.n_points))]
-            for r in bvt.itertuples(index=False)]
-    doc.table(["h", "MAPE seçilen", "MAPE naive", "Nokta"], rows, numeric=[0, 1, 2, 3],
-              caption="Parasallaştırılmış GS toplamı için geriye dönük test MAPE'si (test penceresi)")
+    rows = [[str(int(r.h)), tr_pct(r.mape_lgbm), tr_pct(r.mape_naive), str(int(r.n_points))]
+            for r in bv.itertuples(index=False)]
+    doc.table(["h", "MAPE LightGBM", "MAPE naive", "Nokta"], rows, numeric=[0, 1, 2, 3],
+              caption="Parasallaştırılmış GS toplamı (fiyatlı kategorilerin değeri) için geriye dönük test MAPE'si, "
+                      f"son {test_window} ay")
 
     # ===== 6. Düşman harcama tahmini =====
     doc.h(1, "6. Düşman harcama tahmini")
-    doc.p(f"Birincil kaynak GS iddialarıdır. Birim değerleri P50 [P10–P90]; değer = birim × birim maliyet; düşük–yüksek "
+    doc.p(f"Birincil kaynak GS iddialarıdır. Birim = LightGBM tahmini (pencere içindeki aylık tahminlerin toplamı); "
+          f"değer = birim × birim maliyet; düşük–yüksek "
           f"sütunu birim maliyet duyarlılığıdır (×{tr_num(cfg['costing']['sensitivity_multipliers'][0], 1)} ve "
-          f"×{tr_num(cfg['costing']['sensitivity_multipliers'][1], 1)}). 'Güçlü değişim öngörüsü': P50(h=5) / "
+          f"×{tr_num(cfg['costing']['sensitivity_multipliers'][1], 1)}). 'Güçlü değişim öngörüsü': tahmin(h=5) / "
           f"{end_month} değeri > {tr_num(STRONG_UP, 2)} veya < {tr_num(STRONG_DOWN, 2)}. Fiyatlanmamış kategoriler "
           f"para toplamlarına dahil edilmez.")
     for W in windows:
         g = _gs_values(d, W)
         rows = []
-        body = g[g["category"] != TOTAL].sort_values(["priced", "value_p50"], ascending=[False, False])
+        body = g[g["category"] != TOTAL].sort_values(["priced", "value_usd_m"], ascending=[False, False])
         for r in body.itertuples(index=False):
             ratio = strong.get(r.series_id, math.nan)
             note = []
@@ -877,19 +906,16 @@ def build_report(settings: Settings, d: dict) -> tuple[Doc, dict, list[tuple[str
                 note.append("fiyatlanmadı")
             if not r.eligible:
                 note.append("yetersiz geçmiş (ma3)")
-            band = (f"[{tr_units(r.units_p10)} – {tr_units(r.units_p90)}]"
-                    if math.isfinite(r.units_p10) and math.isfinite(r.units_p90) else "[aralık yok]")
-            rows.append([kat(r.category), f"{tr_units(r.units_p50)} {band}",
+            rows.append([kat(r.category), tr_units(r.units),
                          tr_sig(r.unit_cost_usd_m) if r.priced else "—",
-                         tr_money(r.value_p50) if r.priced else "—",
-                         f"{tr_num(r.value_p50_low, 1)} – {tr_num(r.value_p50_high, 1)}" if r.priced else "—",
+                         tr_money(r.value_usd_m) if r.priced else "—",
+                         f"{tr_num(r.value_low_usd_m, 1)} – {tr_num(r.value_high_usd_m, 1)}" if r.priced else "—",
                          tr_num(ratio, 2), ", ".join(note)])
         t = g[g["category"] == TOTAL].iloc[0]
-        rows.append(["TOPLAM (fiyatlı)", "—", "—", tr_money_total(t["value_p50"]),
-                     f"{tr_num(t['value_p50_low'], 1)} – {tr_num(t['value_p50_high'], 1)}", "—",
-                     f"P10–P90: {tr_num(t['value_p10'], 1)} – {tr_num(t['value_p90'], 1)}"])
-        doc.table(["Kategori", "Birim P50 [P10–P90]", "Birim maliyet", "Değer P50", "Düşük – yüksek maliyet",
-                   "P50(h=5)/son ay", "Not"], rows, numeric=[1, 2, 3, 4, 5],
+        rows.append(["TOPLAM (fiyatlı)", "—", "—", tr_money_total(t["value_usd_m"]),
+                     f"{tr_num(t['value_low_usd_m'], 1)} – {tr_num(t['value_high_usd_m'], 1)}", "—", ""])
+        doc.table(["Kategori", "Birim (adet)", "Birim maliyet", "Değer", "Düşük – yüksek maliyet",
+                   "Tahmin(h=5)/son ay", "Not"], rows, numeric=[1, 2, 3, 4, 5],
                   caption=f"GS – {W} aylık pencere ("
                           + (tr_month(pm) if W == 1 else f"{tr_month(pm)} – {tr_month(month_add(end_month, W))}") + ")")
     e = d["enemy"]
@@ -898,21 +924,21 @@ def build_report(settings: Settings, d: dict) -> tuple[Doc, dict, list[tuple[str
     for c in oc + [TOTAL]:
         row = [kat(c) if c != TOTAL else "TOPLAM (fiyatlı)"]
         for W in windows:
-            vg = e[(e["source"] == "gs") & (e["window"] == W) & (e["category"] == c)]["value_p50"]
-            vo = e[(e["source"] == "oryx") & (e["window"] == W) & (e["category"] == c)]["value_p50"]
+            vg = e[(e["source"] == "gs") & (e["window"] == W) & (e["category"] == c)]["value_usd_m"]
+            vo = e[(e["source"] == "oryx") & (e["window"] == W) & (e["category"] == c)]["value_usd_m"]
             row += [tr_num(vg.iat[0], 1) if len(vg) else "—", tr_num(vo.iat[0], 1) if len(vo) else "—"]
         rows.append(row)
     hdr = ["Kategori"]
     for W in windows:
         hdr += [f"GS {W} ay", f"Oryx {W} ay"]
     doc.table(hdr, rows, numeric=list(range(1, 2 * len(windows) + 1)),
-              caption="Oryx-RU karşılaştırması: tahmini değer P50 (milyon USD); Oryx görsel olarak doğrulanmış alt "
+              caption="Oryx-RU karşılaştırması: tahmini değer (milyon USD); Oryx görsel olarak doğrulanmış alt "
                       "sınırdır")
     doc.fig("fig1_dusman_deger.png", F["fig1_dusman_deger.png"],
-            "Şekil 1 – GS düşman tahmini değeri (P50), 1/3/5 aylık pencereler, kategori kırılımı (ilk 7 kategori + Diğer)")
-    doc.fig("fig2_yelpaze_top4.png", F["fig2_yelpaze_top4.png"],
-            "Şekil 2 – W = 5 değerine göre en büyük 4 düşman kategorisi: son 24 ay ve P10/P50/P90 tahmin yelpazesi "
-            "(model her ufuk için ayrı seçildiğinden P50 yolu ufuklar arasında sıçrayabilir)")
+            "Şekil 1 – GS düşman tahmini değeri, 1/3/5 aylık pencereler, kategori kırılımı (ilk 7 kategori + Diğer)")
+    doc.fig("fig2_tahmin_top4.png", F["fig2_tahmin_top4.png"],
+            "Şekil 2 – W = 5 değerine göre en büyük 4 düşman kategorisi: son 24 ay ve LightGBM tahmini (h = 1–5; her "
+            "ufuk ayrı bir doğrudan model olduğundan tahmin yolu ufuklar arasında sıçrayabilir)")
 
     # ===== 7. İhtiyaç bütçesi =====
     doc.h(1, "7. İhtiyaç bütçesi")
@@ -921,30 +947,26 @@ def build_report(settings: Settings, d: dict) -> tuple[Doc, dict, list[tuple[str
     for W in windows:
         rows = []
         for j in names:
-            r = {s: need[(need["window"] == W) & (need["scenario"] == s) & (need["category_id"] == j)].iloc[0]
-                 for s in ("p50", "p90")}
-            rows.append([names[j]] + [v for s in ("p50", "p90") for v in
-                                      (tr_num(r[s]["replacement_usd_m"], 1), tr_num(r[s]["threat_usd_m"], 1),
-                                       tr_num(r[s]["need_usd_m"], 1), tr_pct(r[s]["share"]))])
-        tt = {s: need_tot.loc[(W, s)] for s in ("p50", "p90")}
-        rows.append(["TOPLAM"] + [v for s in ("p50", "p90") for v in
-                                  (tr_num(tt[s]["replacement_usd_m"], 1), tr_num(tt[s]["threat_usd_m"], 1),
-                                   tr_num(tt[s]["need_usd_m"], 1), "%100,0")])
-        doc.table(["Kategori", "P50 ikame", "P50 tehdit", "P50 toplam", "P50 pay", "P90 ikame", "P90 tehdit",
-                   "P90 toplam", "P90 pay"], rows, numeric=list(range(1, 9)),
-                  caption=f"{W} aylık ihtiyaç (milyon USD); toplam P50 = {tr_money_total(tt['p50']['need_usd_m'])}")
-    doc.fig("fig3_ihtiyac.png", F["fig3_ihtiyac.png"], "Şekil 3 – Pencere ve senaryoya göre ihtiyaç bütçesi")
+            r = need[(need["window"] == W) & (need["category_id"] == j)].iloc[0]
+            rows.append([names[j], tr_num(r["replacement_usd_m"], 1), tr_num(r["threat_usd_m"], 1),
+                         tr_num(r["need_usd_m"], 1), tr_pct(r["share"])])
+        tt = need_tot.loc[W]
+        rows.append(["TOPLAM", tr_num(tt["replacement_usd_m"], 1), tr_num(tt["threat_usd_m"], 1),
+                     tr_num(tt["need_usd_m"], 1), "%100,0"])
+        doc.table(["Kategori", "İkame", "Tehdit", "Toplam", "Pay"], rows, numeric=list(range(1, 5)),
+                  caption=f"{W} aylık ihtiyaç (milyon USD); toplam = {tr_money_total(tt['need_usd_m'])}")
+    doc.fig("fig3_ihtiyac.png", F["fig3_ihtiyac.png"], "Şekil 3 – Pencereye göre ihtiyaç bütçesi")
     eo, oo = ctx["enemy_official_budget"], ctx["own_official_budget"]
-    rows = [[f"{w['window']} ay", tr_money(w["official_budget_usd_m"]), tr_money(w["forecast_enemy_value_p50_usd_m"]),
+    rows = [[f"{w['window']} ay", tr_money(w["official_budget_usd_m"]), tr_money(w["forecast_enemy_value_usd_m"]),
              tr_pct(w["ratio_forecast_to_official"]), ", ".join(w["statuses"])] for w in eo["per_window"]]
-    doc.table(["Pencere", "RUS resmî savunma bütçesi (aylık/12)", "Tahmini düşman değeri P50", "Oran", "Bütçe durumu"],
+    doc.table(["Pencere", "RUS resmî savunma bütçesi (aylık/12)", "Tahmini düşman değeri", "Oran", "Bütçe durumu"],
               rows, numeric=[1, 2, 3],
               caption=f"Makullük bağlamı (yalnızca bilgi): RUS 'national defence' bütçesi, kur {tr_num(ctx['fx']['rub_per_usd'], 3)} "
                       f"RUB/USD ({ctx['fx']['period']})")
-    rows = [[f"{w['window']} ay", tr_money(w["official_budget_usd_m"]), tr_money(w["need_p50_usd_m"]),
-             tr_pct(w["ratio_need_p50_to_official"]), ", ".join(w["months_using_2026_proxy"]) or "—"]
+    rows = [[f"{w['window']} ay", tr_money(w["official_budget_usd_m"]), tr_money(w["need_usd_m"]),
+             tr_pct(w["ratio_need_to_official"]), ", ".join(w["months_using_2026_proxy"]) or "—"]
             for w in oo["per_window"]]
-    doc.table(["Pencere", "UKR resmî savunma-güvenlik bütçesi (aylık/12)", "Kendi ihtiyaç P50", "Oran",
+    doc.table(["Pencere", "UKR resmî savunma-güvenlik bütçesi (aylık/12)", "Kendi ihtiyaç", "Oran",
                "2026 vekil kullanılan aylar"], rows, numeric=[1, 2, 3],
               caption=f"UKR 2026 savunma ve güvenlik bütçesi {tr_num(oo['annual_bn_usd'], 1)} milyar USD "
                       f"({oo['status']}); 2027 ayları için 2026 vekil olarak kullanılmıştır")
@@ -959,13 +981,13 @@ def build_report(settings: Settings, d: dict) -> tuple[Doc, dict, list[tuple[str
           f"kısıtının dual değeri bütçenin marjinal değerini göstermez ve gölge değer {SHADOW_UNDEFINED} olarak "
           "verilir (CSV'de boş/NaN).")
     shown = [r for r in runs if r["window"] == 3 and r["fraction"] is not None]
-    shown = sorted(shown, key=lambda r: (r["scenario"], r["fraction"]))
+    shown = sorted(shown, key=lambda r: r["fraction"])
     users = [r for r in runs if r["fraction"] is None]
     for r in shown + users:
         sm = r["summary"]
-        title = (f"3 ay, {r['scenario'].upper()}, bütçe = {tr_num(r['fraction'], 1)} × ihtiyaç = {tr_money(r['budget'])}"
+        title = (f"3 ay, bütçe = {tr_num(r['fraction'], 1)} × ihtiyaç = {tr_money(r['budget'])}"
                  if r["fraction"] is not None else
-                 f"Kullanıcı bütçesi: {r['window']} ay, {r['scenario'].upper()}, bütçe = {tr_money(r['budget'])}")
+                 f"Kullanıcı bütçesi: {r['window']} ay, bütçe = {tr_money(r['budget'])}")
         rows = [[x.name_tr, tr_num(x.need_usd_m, 1), tr_num(x.allocation_usd_m, 1), tr_pct(x.coverage, 1),
                  tr_num(x.shortfall_usd_m, 1), tr_num(x.surplus_usd_m, 1), tr_num(x.criticality, 3),
                  tr_pct(x.floor, 0), DURUM.get(x.status, x.status) if x.status != "active" else "aktif"]
@@ -979,32 +1001,32 @@ def build_report(settings: Settings, d: dict) -> tuple[Doc, dict, list[tuple[str
     if not users:
         doc.p("Kullanıcı bütçesi verilmedi (python -I -m sbai all --budget-usd-m B veya optimize komutuyla "
               "eklenebilir).")
-    doc.fig("fig4_dagilim_W3_p50.png", F["fig4_dagilim_W3_p50.png"],
-            "Şekil 4 – İhtiyaç ve optimal tahsis (3 ay, P50, bütçe = 0,8 × ihtiyaç)")
+    doc.fig("fig4_dagilim_W3.png", F["fig4_dagilim_W3.png"],
+            "Şekil 4 – İhtiyaç ve optimal tahsis (3 ay, bütçe = 0,8 × ihtiyaç)")
     doc.fig("fig5_tarama_acik.png", F["fig5_tarama_acik.png"],
-            "Şekil 5 – Bütçe taraması: bütçe/ihtiyaç oranına göre toplam açık (3 ay, P50 ve P90)")
+            "Şekil 5 – Bütçe taraması: bütçe/ihtiyaç oranına göre toplam açık (3 ay)")
     doc.fig("fig6_tarama_karsilama.png", F["fig6_tarama_karsilama.png"],
-            "Şekil 6 – Bütçe taraması: kategori bazında karşılama oranı (3 ay, P50); yatay çizgi = %100")
+            "Şekil 6 – Bütçe taraması: kategori bazında karşılama oranı (3 ay); yatay çizgi = %100")
     sw = d["sweep"]
-    sw3 = sw[(sw["window"] == 3) & (sw["scenario"] == "p50")].sort_values("fraction")
+    sw3 = sw[sw["window"] == 3].sort_values("fraction")
     rows = [[tr_num(r.fraction, 1), tr_num(r.budget_usd_m, 1), tr_num(r.total_shortfall_usd_m, 1),
              tr_num(r.objective, 1)] for r in sw3.itertuples(index=False)]
     doc.table(["Bütçe / ihtiyaç", "Bütçe", "Toplam açık", "Amaç değeri"], rows, numeric=[0, 1, 2, 3],
-              caption="Bütçe taraması tablosu (3 ay, P50; milyon USD)")
+              caption="Bütçe taraması tablosu (3 ay; milyon USD)")
 
     # ===== 9. Varsayımlar ve sınırlılıklar =====
     doc.h(1, "9. Varsayımlar ve sınırlılıklar")
     uav = {sd: panel[panel["series_id"] == f"oryx:{sd}:uav"] for sd in ("RU", "UA")}
     Wmax = max(windows)
-    ue = need[(need["window"] == Wmax) & (need["scenario"] == "p50") & (need["category_id"] == "uas_ew")].iloc[0]
+    ue = need[(need["window"] == Wmax) & (need["category_id"] == "uas_ew")].iloc[0]
     uav_note = (f"Seri başlangıç düzeltmelerinden sonra Oryx'in muharebe İHA'sı sayıları çok küçüktür (RU: "
                 f"{len(uav['RU'])} ayda toplam {tr_num(uav['RU']['value'].sum())} adet, UA: {len(uav['UA'])} ayda "
                 f"toplam {tr_num(uav['UA']['value'].sum())} adet). Bu nedenle kendi İHA ikame ihtiyacı ≈ 0'dır ve "
-                f"'{names['uas_ew']}' bütçesi neredeyse tamamen tehdit tarafından gelir ({Wmax} ay, P50: ikame "
+                f"'{names['uas_ew']}' bütçesi neredeyse tamamen tehdit tarafından gelir ({Wmax} ay: ikame "
                 f"{tr_money(ue['replacement_usd_m'])}, tehdit {tr_money(ue['threat_usd_m'])}).")
     # SPEC §17.7b (rev. 4b): the vehicles row of threat_map is a policy assumption; described from the mappings in use
     tv = settings.mappings["threat_map"].get("vehicles") or {}
-    lg = need[(need["window"] == Wmax) & (need["scenario"] == "p50") & (need["category_id"] == "logistics")].iloc[0]
+    lg = need[(need["window"] == Wmax) & (need["category_id"] == "logistics")].iloc[0]
     threat_note = ("threat_map (düşman kategorisi → kendi yetenek alanı eşlemesi) ve κ politika varsayımlarıdır. "
                    "Eşleme revizyonu (rev. 4b): düşmanın araç kayıpları ('vehicles') "
                    + ", ".join(f"%{tr_num(100 * w, 0)} '{names[j]}'" for j, w in tv.items())
@@ -1012,18 +1034,17 @@ def build_report(settings: Settings, d: dict) -> tuple[Doc, dict, list[tuple[str
                    f"sürümde tamamı '{names['logistics']}' kategorisine gidiyordu). ")
     if float(lg["threat_usd_m"]) == 0.0:
         threat_note += (f"Böylece kendi '{names['logistics']}' ihtiyacı yalnızca kendi araç kayıplarımızın "
-                        f"ikamesinden gelir ({Wmax} ay, P50: {tr_money(lg['replacement_usd_m'])}).")
+                        f"ikamesinden gelir ({Wmax} ay: {tr_money(lg['replacement_usd_m'])}).")
     else:
-        threat_note += (f"'{names['logistics']}' ihtiyacı ({Wmax} ay, P50): ikame {tr_money(lg['replacement_usd_m'])}, "
+        threat_note += (f"'{names['logistics']}' ihtiyacı ({Wmax} ay): ikame {tr_money(lg['replacement_usd_m'])}, "
                         f"tehdit {tr_money(lg['threat_usd_m'])}.")
-    cov_all = float(iv["covered"].mean())
     jumps = sorted(((float(r.ratio), r.series_id) for r in ls.itertuples(index=False)
                     if r.series_id.startswith("gs:") and math.isfinite(r.ratio) and r.ratio > STRONG_UP), reverse=True)
     shift_note = ("2026'daki yapısal değişimler geçmişe dayalı modellerin güvenilirliğini azaltır"
                   + (" (son 6 ayın bir yıl önceki aynı aylara oranı > " + tr_num(STRONG_UP, 1) + " olan GS serileri: "
                      + ", ".join(f"{kat(sid.split(':')[2])} {tr_num(r, 2)}×" for r, sid in jumps) + ")" if jumps else "")
-                  + f". Test penceresindeki P10–P90 aralık kapsaması: {tr_pct(cov_all)} (hedef %80"
-                  + ("; hedefin altında)." if cov_all < 0.8 else ")."))
+                  + ". Tahminler tek bir değerdir (tahmin aralığı verilmez); olası hata büyüklüğü için bölüm 5'teki "
+                    "geriye dönük test hatalarına bakılabilir.")
     uav_ratio = float(lsx.loc["gs:RU:uav", "ratio"])
     doc.ul([
         "GS rakamları Ukrayna Silahlı Kuvvetleri Genelkurmayı'nın resmî iddialarıdır; bağımsız olarak doğrulanmamıştır "
@@ -1040,8 +1061,11 @@ def build_report(settings: Settings, d: dict) -> tuple[Doc, dict, list[tuple[str
         "fiyatlanmamıştır ve para toplamlarına girmez.",
         shift_note,
         uav_note,
-        "Pencere (1/3/5 ay) ve kategori toplamlarında P10/P90 değerleri komonoton toplanmıştır; bu aralıkları ihtiyatlı "
-        "(geniş) yapar ve P10/P90 toplamları olasılıksal olarak tam %10/%90 değildir.",
+        "LightGBM tüm seriler için tek model olarak kullanılır"
+        + (f"; bölüm 5'e göre geriye dönük testte genel sıralamada {int(fo['rank'])}. sıradadır ve bazı ufuk/gruplarda "
+           f"başka modeller daha düşük ortalama MASE vermiştir."
+           if int(fo["rank"]) > 1 or h_lose or any(r > 1 for r in g_rank.values())
+           else "; bölüm 5'e göre geriye dönük testte tüm ufuk ve gruplarda en düşük ortalama MASE'ye sahiptir."),
         "RUS 2027 savunma bütçesi taslaktır; UKR için 2027 aylarında 2026 bütçesi vekil olarak kullanılmıştır. Resmî "
         "bütçe karşılaştırmaları yalnızca makullük bağlamıdır.",
         "Sonuçlar tahmine dayalı ve korelasyoneldir; hiçbir nedensel iddia içermez.",
@@ -1051,39 +1075,38 @@ def build_report(settings: Settings, d: dict) -> tuple[Doc, dict, list[tuple[str
     doc.h(1, "10. Nasıl çalıştırılır")
     doc.ul([
         "pip install --break-system-packages -e .",
-        "python -I -m sbai all [--budget-usd-m B] [--window 3] [--scenario p50] [--latest]",
+        "python -I -m sbai all [--budget-usd-m B] [--window 3] [--latest]",
         "Adım adım: python -I -m sbai fetch → build → backtest → forecast → plan → optimize --window W "
-        "--budget-usd-m B [--scenario p50|p90] → report",
+        "--budget-usd-m B → report",
         "Testler: python -I -m pytest -q",
         "Çıktılar: outputs/ (CSV, report.html, report.md, figures/, run_summary.json, run.log), data/processed/ "
         "(panel ve kalite raporu).",
     ])
 
     # ===== run summary =====
-    by_h = s2.groupby("h")[["test_mase_selected", "test_mase_naive", "test_mase_ma3"]].mean()
-    cov_h = iv.groupby("h")["covered"].agg(["mean", "size"])
+    def _cmp(scope: str) -> list[dict]:
+        g = comp[comp["scope"] == scope].sort_values(["key", "rank"])
+        return [{"key": r.key, "model": r.model, "rank": int(r.rank), "mase_mean": r.mase_mean,
+                 "mase_median": r.mase_median, "wins": int(r.wins), "n_cells": int(r.n_cells),
+                 "beats_naive_share": r.beats_naive_share} for r in g.itertuples(index=False)]
+
     summary = {
         "generated_at_utc": utc_now_iso(), "end_month": end_month, "forecast_months": [month_add(end_month, h)
                                                                                        for h in fc["horizons"]],
-        "n_series": q["n_series"], "n_eligible": q["n_eligible"],
-        "test_window": {"S": S_month, "definition": "selection: target_month <= S; test: origin >= S; "
-                                                    "excluded: origin < S < target_month (SPEC 18.1)",
-                        "test_points_per_series_by_h": {str(int(h)): [int(r["min"]), int(r["max"])]
-                                                        for h, r in per_series.iterrows()}},
-        "test_mase_by_h":[{"h": int(h), "selected": r.test_mase_selected, "naive": r.test_mase_naive,
-                            "ma3": r.test_mase_ma3} for h, r in by_h.iterrows()],
-        "test_coverage_by_h": [{"h": int(h), "coverage": r["mean"], "n_points": int(r["size"])}
-                               for h, r in cov_h.iterrows()],
-        "test_upper_p90_coverage_by_h": [{"h": int(h), "coverage": float(v)}
-                                         for h, v in iv.groupby("h")["upper"].mean().items()],
-        "backtest_value_mape_test": [{"h": int(r.h), "selected": r.mape_selected, "naive": r.mape_naive}
-                                     for r in bvt.itertuples(index=False)],
-        "enemy_total_value_p50_usd_m": {"gs": {str(W): enemy_tot[W] for W in windows},
+        "n_series": q["n_series"], "n_eligible": q["n_eligible"], "final_model": final,
+        "backtest": {"origins": [first_origin, last_origin], "test_window_months": test_window, "n_cells": n_cells},
+        "model_comparison_overall": _cmp("overall"),
+        "best_model_by_horizon": [{"h": int(k), "model": hz[(hz["key"] == k) & (hz["rank"] == 1)]["model"].iat[0],
+                                   "mase_mean": float(hz[(hz["key"] == k) & (hz["rank"] == 1)]["mase_mean"].iat[0])}
+                                  for k in map(str, H)],
+        "backtest_value_mape": [{"h": int(r.h), "lgbm": r.mape_lgbm, "naive": r.mape_naive}
+                                for r in bv.itertuples(index=False)],
+        "enemy_total_value_usd_m": {"gs": {str(W): enemy_tot[W] for W in windows},
                                         "oryx": {str(W): oryx_tot[W] for W in windows}},
-        "own_need_usd_m": [{"window": int(W), "scenario": s, "replacement": r["replacement_usd_m"],
-                            "threat": r["threat_usd_m"], "need": r["need_usd_m"]} for (W, s), r in need_tot.iterrows()],
+        "own_need_usd_m": [{"window": int(W), "replacement": r["replacement_usd_m"], "threat": r["threat_usd_m"],
+                            "need": r["need_usd_m"]} for W, r in need_tot.iterrows()],
         "kappa": kappa,
-        "example_allocation": {"window": 3, "scenario": "p50", "fraction": 0.8, "budget_usd_m": main_run["budget"],
+        "example_allocation": {"window": 3, "fraction": 0.8, "budget_usd_m": main_run["budget"],
                                "status": main_run["summary"]["status"], "phi": main_run["summary"]["phi"],
                                "shadow_value_per_usd_m": main_run["summary"]["shadow_value_per_usd_m"],
                                "total_shortfall_usd_m": main_run["summary"]["total_shortfall_usd_m"],
@@ -1098,11 +1121,11 @@ def build_report(settings: Settings, d: dict) -> tuple[Doc, dict, list[tuple[str
 def consumed_files(settings: Settings) -> list[Path]:
     out, proc = settings.path("outputs"), settings.path("processed")
     files = [settings.manifest_path, proc / "quality_report.json", proc / "monthly_panel.csv",
-             proc / "partial_month.csv", out / "model_selection.csv", out / "backtest_intervals.csv",
+             proc / "partial_month.csv", out / "model_comparison.csv",
              out / "forecasts_monthly.csv", out / "enemy_spending_forecast.csv", out / "own_loss_forecast.csv",
              out / "backtest_value_summary.csv", out / "budget_need.csv", out / "planner_context.json",
              out / "allocations_summary.csv", out / "budget_sweep.csv"]
-    return files + sorted(out.glob("allocation_W*_*_B*.csv"))
+    return files + sorted(out.glob("allocation_W*_B*.csv"))
 
 
 def run_report(settings: Settings) -> dict:
@@ -1129,20 +1152,24 @@ def run_report(settings: Settings) -> dict:
 def turkish_summary(settings: Settings, elapsed_s: float | None = None, user: tuple | None = None) -> str:
     out = settings.path("outputs")
     s = json.loads((out / "run_summary.json").read_text(encoding="utf-8"))
-    e = s["enemy_total_value_p50_usd_m"]["gs"]
-    need = {(r["window"], r["scenario"]): r for r in s["own_need_usd_m"]}
+    e = s["enemy_total_value_usd_m"]["gs"]
+    need = {r["window"]: r for r in s["own_need_usd_m"]}
+    ov = s["model_comparison_overall"]
     ex = s["example_allocation"]
     lines = ["", "=== sbai özet ===",
              f"Son tam ay: {s['end_month']} · seri sayısı: {s['n_series']} ({s['n_eligible']} tahmine uygun)",
-             "Düşman (GS) tahmini değer P50: " + "; ".join(f"{W} ay {tr_money(v)}" for W, v in e.items()),
-             "Kendi ihtiyaç P50: " + "; ".join(f"{W} ay {tr_money(need[(int(W), 'p50')]['need'])}" for W in e),
+             "Model karşılaştırması (son 12 ay, ortalama MASE): "
+             + ", ".join(f"{r['rank']}. {r['model']} {tr_num(r['mase_mean'], 3)}" for r in ov)
+             + f" · nihai model: {s['final_model']}",
+             "Düşman (GS) tahmini değer: " + "; ".join(f"{W} ay {tr_money(v)}" for W, v in e.items()),
+             "Kendi ihtiyaç: " + "; ".join(f"{W} ay {tr_money(need[int(W)]['need'])}" for W in e),
              f"κ = {tr_num(s['kappa'], 6)}",
-             f"Örnek dağılım (3 ay, P50, bütçe = 0,8 × ihtiyaç = {tr_money(ex['budget_usd_m'])}): durum "
+             f"Örnek dağılım (3 ay, bütçe = 0,8 × ihtiyaç = {tr_money(ex['budget_usd_m'])}): durum "
              f"{DURUM.get(ex['status'], ex['status'])}, toplam açık {tr_money(ex['total_shortfall_usd_m'])}, gölge değer "
              f"{tr_shadow(ex['shadow_value_per_usd_m'], ex['status'], 3)}"]
     if user is not None:
-        lines.append(f"Kullanıcı bütçesi: {user[0]} ay, {user[1].upper()}, {tr_money(user[2])} → "
-                     f"outputs/allocation_W{user[0]}_{user[1]}_B{round(user[2])}.csv")
+        lines.append(f"Kullanıcı bütçesi: {user[0]} ay, {tr_money(user[1])} → "
+                     f"outputs/allocation_W{user[0]}_B{round(user[1])}.csv")
     lines.append(f"Rapor: {out / 'report.html'} ve {out / 'report.md'}")
     if elapsed_s is not None:
         lines.append(f"Toplam süre: {tr_num(elapsed_s, 1)} s")

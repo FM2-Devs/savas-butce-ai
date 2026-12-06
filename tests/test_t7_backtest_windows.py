@@ -1,71 +1,104 @@
-"""T7 — backtest windows (SPEC §18.1, rev. 5): S = end_month - 12; selection = target <= S, test = origin >= S,
-excluded = origin < S < target (no metrics); 12/11/10/9/8 test points per series for h = 1..5; no duplicate
-(series, origin, h, model); (rev. 3) every test point's interval pool contains only residuals with target_month <=
-that point's origin and at most conformal_window per series; no calendar features in LightGBM."""
+"""T7 — backtest design (SPEC §9.4, rev. 6): origins are exactly the last `test_window_months` months
+(end_month - 12 .. end_month - 1), horizons with T + h <= end_month (12/11/10/9/8 points per series for h = 1..5),
+every candidate model on every eligible series, no duplicate rows, no selection/interval outputs; no leakage: the
+predictions of an origin recomputed from the panel TRUNCATED at that origin are identical; no calendar features in
+LightGBM; model_comparison.csv is consistent with backtest_metrics.csv (independent pandas recomputation)."""
+
+import math
 
 import numpy as np
 import pandas as pd
+import pytest
 
-from sbai.features import FEATURE_COLUMNS
+from sbai.backtest import forecast_config, mase_scale
+from sbai.config import load_settings
+from sbai.features import FEATURE_COLUMNS, Panel, all_categories, feature_table
+from sbai.models import candidate_forecasts, lgbm_forecasts
+
+RT = {"float_precision": "round_trip", "keep_default_na": False, "na_values": [""]}
+SIMPLE_FIRST = ["naive", "ma3", "snaive12", "ets", "lgbm", "ens"]
 
 
 def _add(m: str, k: int) -> str:
     return str(pd.Period(m, freq="M") + k)
 
 
-def test_t7_backtest_windows(cfg, processed, outputs, need):
+@pytest.fixture(scope="module")
+def preds(outputs, need):
+    p = pd.read_csv(need(outputs / "backtest_predictions.csv"), dtype={"origin": str, "target_month": str,
+                                                                       "flags": str}, **RT)
+    p["flags"] = p["flags"].fillna("")
+    return p
+
+
+def test_t7_backtest_origins_are_the_last_12_months(cfg, processed, outputs, need, preds):
     panel = pd.read_csv(need(processed / "monthly_panel.csv"), dtype={"month": str}, float_precision="round_trip")
     end_month = panel["month"].max()
-    preds = pd.read_csv(need(outputs / "backtest_predictions.csv"), dtype={"origin": str, "target_month": str},
-                        keep_default_na=False, na_values=[""], float_precision="round_trip")
-    assert list(preds.columns) == ["series_id", "origin", "h", "target_month", "model", "pred", "actual", "window",
-                                   "scale", "flags"]
-    assert cfg["forecast"]["test_window_months"] == 12
-    # SPEC §18.1: S = end_month - test_window_months; selection: target <= S; test: origin >= S;
-    # excluded: origin < S < target (no look-ahead from the selection window into the test evaluation)
-    S = _add(end_month, -cfg["forecast"]["test_window_months"])
-    if end_month == "2026-10":
-        assert S == "2025-10"
-    assert set(preds["window"]) == {"selection", "test", "excluded"}
-    want = np.where(preds["origin"] >= S, "test", np.where(preds["target_month"] <= S, "selection", "excluded"))
-    assert (preds["window"].to_numpy() == want).all(), "window labels do not follow SPEC 18.1"
-    sel, test = preds[preds["window"] == "selection"], preds[preds["window"] == "test"]
-    exc = preds[preds["window"] == "excluded"]
-    assert (sel["target_month"] <= S).all() and (test["origin"] >= S).all()
-    assert ((exc["origin"] < S) & (exc["target_month"] > S)).all() and len(exc) > 0
-    assert (test["target_month"] > S).all()
-    # test points per series: 12, 11, 10, 9, 8 for h = 1..5 (every eligible series is active from S on)
-    one = test[test["model"] == cfg["forecast"]["candidates"][0]]
-    for h, g in one.groupby("h"):
-        assert set(g.groupby("series_id").size()) == {cfg["forecast"]["test_window_months"] - (int(h) - 1)}, \
-            f"h={h}: test points per series differ from {cfg['forecast']['test_window_months'] - (int(h) - 1)}"
-    # excluded points get no metrics; metrics exist only for the selection and test windows
-    metrics = pd.read_csv(need(outputs / "backtest_metrics.csv"))
-    assert set(metrics["window"]) == {"selection", "test"}
-    assert not preds.duplicated(["series_id", "origin", "h", "model"]).any()
+    fc = cfg["forecast"]
+    assert list(preds.columns) == ["series_id", "origin", "h", "target_month", "model", "pred", "actual", "scale",
+                                   "flags"]
+    assert fc["test_window_months"] == 12 and fc["final_model"] == "lgbm"
+    for k in ("tie_break_order", "min_selection_points", "interval_quantiles", "min_residuals_for_series_interval",
+              "conformal_window"):
+        assert k not in fc, f"removed config key forecast.{k} is still present"
+    assert "scenarios" not in cfg["planner"]
+    for f in ("model_selection.csv", "backtest_intervals.csv"):
+        assert not (outputs / f).exists(), f"{f} must no longer be written"
 
-    # origins / horizons / targets as specified
-    min_hist = cfg["forecast"]["min_history_months"]
-    first_origin = _add(cfg["panel"]["start_month"], min_hist - 1)
-    assert preds["origin"].min() == first_origin and preds["origin"].max() == _add(end_month, -1)
+    origins = [_add(end_month, -k) for k in range(fc["test_window_months"], 0, -1)]
+    assert sorted(preds["origin"].unique()) == origins
     assert (preds["target_month"] == [_add(o, h) for o, h in zip(preds["origin"], preds["h"])]).all()
     assert (preds["target_month"] <= end_month).all()
-    assert set(preds["h"]) == set(cfg["forecast"]["horizons"])
+    assert set(preds["h"]) == set(fc["horizons"])
+    # every (origin, h) with T + h <= end_month is present
+    want_oh = {(o, int(h)) for o in origins for h in fc["horizons"] if _add(o, int(h)) <= end_month}
+    assert set(zip(preds["origin"], preds["h"].astype(int))) == want_oh
+    assert not preds.duplicated(["series_id", "origin", "h", "model"]).any()
 
-    # every (series, origin, h) has every candidate; only eligible series with >= min_history months at the origin
+    # every eligible series gets every candidate at every (origin, h): 12, 11, 10, 9, 8 points for h = 1..5
+    eligible = sorted(panel.loc[panel["eligible"].astype(str) == "True", "series_id"].unique())
+    assert sorted(preds["series_id"].unique()) == eligible
     n_models = preds.groupby(["series_id", "origin", "h"])["model"].agg(lambda s: tuple(sorted(s)))
-    assert (n_models == tuple(sorted(cfg["forecast"]["candidates"]))).all()
-    starts = panel.groupby("series_id")["month"].min()
-    eligible = panel.groupby("series_id")["eligible"].first()
-    for sid, o in preds[["series_id", "origin"]].drop_duplicates().itertuples(index=False):
-        assert bool(eligible[sid]), f"{sid} is not eligible but was backtested"
-        n_hist = (pd.Period(o, freq="M") - pd.Period(starts[sid], freq="M")).n + 1
-        assert n_hist >= min_hist, f"{sid} origin {o}: only {n_hist} months of history"
+    assert (n_models == tuple(sorted(fc["candidates"]))).all()
+    one = preds[preds["model"] == "naive"]
+    for h, g in one.groupby("h"):
+        assert set(g.groupby("series_id").size()) == {fc["test_window_months"] - (int(h) - 1)}
 
     # actuals are the panel values of the target months
     vals = panel.set_index(["series_id", "month"])["value"]
     assert np.allclose(preds["actual"].to_numpy(float),
                        vals.loc[list(zip(preds["series_id"], preds["target_month"]))].to_numpy(float), rtol=0, atol=1e-9)
+    metrics = pd.read_csv(need(outputs / "backtest_metrics.csv"))
+    assert list(metrics.columns) == ["series_id", "group", "h", "model", "n", "mae", "rmse", "mase", "smape",
+                                     "mean_log_error"]
+
+
+@pytest.mark.parametrize("which", [0, -1])
+def test_t7_no_leakage_truncated_panel(which, root, processed, need, preds):
+    """The predictions of origin T (first / last backtest origin) recomputed from the panel truncated at T equal the
+    backtest file: nothing after T is used (LightGBM included)."""
+    settings = load_settings(root=root)
+    cfg = forecast_config(settings)
+    panel = Panel.from_csv(need(processed / "monthly_panel.csv"))
+    T = sorted(preds["origin"].unique())[which]
+    trunc = panel.truncate(T)
+    assert max(s.end for s in trunc.series.values()) == T
+    sub = preds[preds["origin"] == T]
+    hs = sorted(int(h) for h in sub["h"].unique())
+    sids = sorted(sub["series_id"].unique())
+    cats = all_categories(settings)
+    lg = {h: lgbm_forecasts(feature_table(trunc, h, cats), T, sids, cfg.lgbm_params) for h in hs}
+    got = sub.set_index(["series_id", "h", "model"])
+    for sid in sids:
+        s = trunc.series[sid]
+        cands = candidate_forecasts(s, T, hs, {h: lg[h][sid] for h in hs})
+        assert math.isclose(got.loc[(sid, hs[0], "naive"), "scale"], mase_scale(s.hist(T)), rel_tol=1e-12)
+        for h in hs:
+            for model in cfg.candidates:
+                pred, flags = cands[h][model]
+                r = got.loc[(sid, h, model)]
+                assert math.isclose(r["pred"], pred, rel_tol=1e-9, abs_tol=1e-9), f"{sid} T={T} h={h} {model}"
+                assert r["flags"] == flags
 
 
 def test_t7_no_calendar_features():
@@ -74,75 +107,50 @@ def test_t7_no_calendar_features():
     assert not bad, f"calendar features in the LightGBM feature list: {bad}"
 
 
-def _recent(resid: dict, sid: str, h: int, T: str, window: int):
-    """Independent re-implementation of R(T): the most recent `window` residuals with target_month <= T."""
-    sub = [(t, e) for t, e in resid.get((sid, h), []) if t <= T]
-    return sub[-window:]
-
-
-def test_t7_online_conformal_pools(cfg, outputs, need):
-    window = cfg["forecast"]["conformal_window"]
-    min_n = cfg["forecast"]["min_residuals_for_series_interval"]
-    levels = cfg["forecast"]["interval_quantiles"]
-    # round_trip parsing: the CSVs are written losslessly, so the parsed floats are the pipeline's floats (the
-    # 'covered' boundary check below then compares identical values)
-    preds = pd.read_csv(need(outputs / "backtest_predictions.csv"), dtype={"origin": str, "target_month": str},
-                        keep_default_na=False, na_values=[""], float_precision="round_trip")
-    sel = pd.read_csv(need(outputs / "model_selection.csv"), keep_default_na=False, na_values=[""],
-                      float_precision="round_trip")
-    iv = pd.read_csv(need(outputs / "backtest_intervals.csv"),
-                     dtype={"origin": str, "target_month": str, "pool_max_target_month": str},
-                     keep_default_na=False, na_values=[""], float_precision="round_trip")
-    chosen = {(r.series_id, int(r.h)): r.selected_model for r in sel.itertuples(index=False)}
-    p = preds[[chosen.get((s, int(h))) == m for s, h, m in zip(preds["series_id"], preds["h"], preds["model"])]]
-    p = p.sort_values(["series_id", "h", "target_month"])
-    resid = {}
-    for r in p.itertuples(index=False):
-        resid.setdefault((r.series_id, int(r.h)), []).append(
-            (r.target_month, float(np.log1p(r.actual) - np.log1p(r.pred))))
-    group = lambda s: "_".join(s.split(":")[:2])
-    members = {}
-    for sid, h in resid:
-        members.setdefault((group(sid), h), []).append(sid)
-
-    # one interval row per test point of the selected model
-    tp = p[p["window"] == "test"]
-    assert len(iv) == len(tp) and set(zip(iv["series_id"], iv["origin"], iv["h"])) == \
-        set(zip(tp["series_id"], tp["origin"], tp["h"]))
-    for r in iv.itertuples(index=False):
-        if r.n_resid > 0:
-            assert r.pool_max_target_month <= r.origin, f"{r.series_id} {r.origin} h={r.h}: look-ahead in the pool"
-        assert r.pool_max_per_series <= window
-        own = _recent(resid, r.series_id, int(r.h), r.origin, window)
-        assert all(t <= r.origin for t, _ in own) and len(own) <= window
-        if len(own) >= min_n:
-            pool, basis = [e for _, e in own], "own"
-        else:
-            parts = [_recent(resid, sj, int(r.h), r.origin, window) for sj in members[(group(r.series_id), int(r.h))]]
-            assert all(t <= r.origin for part in parts for t, _ in part)
-            assert all(len(part) <= window for part in parts)
-            pool = [e for part in parts for _, e in part]
-            basis = "group" if len(pool) >= min_n else "none"
-        assert r.basis == basis and r.n_resid == len(pool), f"{r.series_id} {r.origin} h={r.h}: pool differs"
-        # residuals recomputed here may differ from the pipeline's in the last bit (numpy scalar vs SIMD log1p),
-        # so values are compared with a 1e-12 tolerance; the pool membership above is checked exactly
-        assert abs(r.e - (np.log1p(r.actual) - np.log1p(r.pred))) < 1e-12
-        if basis != "none":
-            q = np.quantile(pool, levels)
-            assert abs(r.q_lo - q[0]) < 1e-12 and abs(r.q_hi - q[1]) < 1e-12, \
-                f"{r.series_id} {r.origin} h={r.h}: quantiles differ"
-            assert bool(r.covered) == bool(r.q_lo <= r.e <= r.q_hi)
-        else:
-            assert not r.covered
-    # test_coverage = share of covered test points; production = most recent residuals at T = end_month
-    cov = iv.groupby(["series_id", "h"])["covered"].mean()
-    end_month = preds["target_month"].max()
-    for r in sel.itertuples(index=False):
-        assert abs(r.test_coverage - cov[(r.series_id, r.h)]) < 1e-12
-        own = _recent(resid, r.series_id, int(r.h), end_month, window)
-        if len(own) >= min_n:
-            q = np.quantile([e for _, e in own], levels)
-            assert r.basis_prod == "own" and r.n_resid_prod == len(own)
-            assert abs(r.q_lo - q[0]) < 1e-12 and abs(r.q_hi - q[1]) < 1e-12
-        else:
-            assert r.basis_prod in ("group", "none")
+def test_t7_model_comparison_consistent_with_metrics(cfg, outputs, need):
+    metrics = pd.read_csv(need(outputs / "backtest_metrics.csv"), **RT)
+    comp = pd.read_csv(need(outputs / "model_comparison.csv"), dtype={"key": str}, **RT)
+    assert list(comp.columns) == ["scope", "key", "model", "n_points", "n_cells", "mase_mean", "mase_median", "wins",
+                                  "win_share", "beats_naive_share", "rank"]
+    models = list(cfg["forecast"]["candidates"])
+    assert models == SIMPLE_FIRST
+    m = metrics.copy()
+    m["category"] = m["series_id"].str.split(":").str[2]
+    m["h"] = m["h"].astype(str)
+    # winner per cell (series, h): lowest MASE, ties -> simpler model
+    winner = {}
+    for (sid, h), g in m.groupby(["series_id", "h"]):
+        best = g["mase"].min()
+        winner[(sid, h)] = min((x for x, v in zip(g["model"], g["mase"]) if v - best < 1e-12), key=models.index)
+    naive = m[m["model"] == "naive"].set_index(["series_id", "h"])["mase"]
+    scopes = {"overall": None, "horizon": "h", "group": "group", "category": "category"}
+    assert set(comp["scope"]) == set(scopes)
+    n_rows = 0
+    for scope, col in scopes.items():
+        keys = ["all"] if col is None else sorted(m[col].unique())
+        assert sorted(comp.loc[comp["scope"] == scope, "key"].unique()) == sorted(keys)
+        for k in keys:
+            g = m if col is None else m[m[col] == k]
+            c = comp[(comp["scope"] == scope) & (comp["key"] == k)].set_index("model")
+            cells = set(zip(g["series_id"], g["h"]))
+            assert sorted(c.index) == sorted(models)
+            assert sorted(c["rank"]) == list(range(1, len(models) + 1))
+            # rank 1 = lowest mean MASE; ranks follow the mean MASE
+            assert list(c.sort_values("rank")["mase_mean"]) == sorted(c["mase_mean"])
+            assert int(c["wins"].sum()) == len(cells), f"{scope}/{k}: wins do not add up to the number of cells"
+            for model in models:
+                gm = g[g["model"] == model]
+                r = c.loc[model]
+                n_rows += 1
+                assert int(r["n_cells"]) == len(gm) == len(cells)
+                assert int(r["n_points"]) == int(gm["n"].sum())
+                assert math.isclose(r["mase_mean"], gm["mase"].mean(), rel_tol=1e-12)
+                assert math.isclose(r["mase_median"], gm["mase"].median(), rel_tol=1e-12)
+                wins = sum(winner[(s, h)] == model for s, h in zip(gm["series_id"], gm["h"]))
+                assert int(r["wins"]) == wins and math.isclose(r["win_share"], wins / len(cells), rel_tol=1e-12)
+                if model == "naive":
+                    assert math.isnan(r["beats_naive_share"])
+                else:
+                    share = np.mean([v < naive[(s, h)] for s, h, v in zip(gm["series_id"], gm["h"], gm["mase"])])
+                    assert math.isclose(r["beats_naive_share"], share, rel_tol=1e-12, abs_tol=1e-12)
+    assert n_rows == len(comp)

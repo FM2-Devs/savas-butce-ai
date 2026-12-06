@@ -1,22 +1,21 @@
 {
   "step": "plan",
-  "created_at_utc": "2026-11-25T13:26:24Z",
+  "created_at_utc": "2026-12-06T00:59:06Z",
   "inputs": {
-    "config/default.yaml": "6df76e01ac9c06dac86f95ebdf82b6d448aa860d2b7879b509e2d7bbb32b7cbd",
+    "config/default.yaml": "7bec20974f93a121d2ed0347de4bb50715af1c42e67ee57c00b0e45f9ef09405",
     "config/reference/mappings.yaml": "0ebb14647238b9a544ddcb9983974e981f8d2de68a0e0644a811ce2df1a85c48",
     "config/reference/official_budgets.csv": "765e5816900aea4285aa20ff83c2a78c624297a4520f34f054572f11146aa8fe",
     "config/reference/unit_costs.csv": "b03f73aa89d53a8009b269ec62949ffbb6985083a5cd3d7fc8295872d1aa4250",
     "data/processed/monthly_panel.csv": "b94d58f131f188188cc624beaf918c0ec0ba9ac4b2c70781319df0114786ed8f",
-    "outputs/backtest_predictions.csv": "6c5b3fa76873acdc094a54f67fe59f4a2454f9e2a7799d362946f4340ad3f608",
-    "outputs/forecasts_windows.csv": "a6bc484e88f002a8cb31ed02253a2173ee1b27b9c7e78a353f8c9560950aafd4",
-    "outputs/model_selection.csv": "ac67d8d64487370dd8334110992f0658cc86e9535c2a2da504d8f906f22ad03a"
+    "outputs/backtest_predictions.csv": "1b6c8a291b0104f52721a116217b7e0fdffdb4f197d816690f9f8dd9733a6cd5",
+    "outputs/forecasts_windows.csv": "5afded2c8cca7f16925ead2da4d66a12b17f30fc81926e67562a7923d250d5ba"
   },
   "outputs": {
-    "outputs/backtest_value.csv": "773332cea8fd2314ec1dd944ce0a55398ef409d9da5450f2d05a6c02c5a13c32",
-    "outputs/backtest_value_summary.csv": "92b7d73f2631792c38bd8a57f96a78fc2a2a859217e43fa19689a7adeea8e722",
-    "outputs/budget_need.csv": "3fcb4536a6bd1f02adf64a9242f7e149ceb453e8611ca42d57076b5196af3704",
-    "outputs/enemy_spending_forecast.csv": "36be38beee2a6207af682008ac2b10416b996e301980d74f44aded1b7aa83365",
-    "outputs/own_loss_forecast.csv": "fb2ba78a30528520c0e45cb237f0c3705bfef7b102690369b5f58e00766c848e",
-    "outputs/planner_context.json": "bbd4b14ad740b8e1c3f2c3d166a0722d3bf00ba7c2c515da69b06aab365be3ca"
+    "outputs/backtest_value.csv": "6a35824dbc9609ac73c6257e9ff46e616cde83e6c743327ecdc69a5129876521",
+    "outputs/backtest_value_summary.csv": "26683a41f7839fd7a9d694b3b8836dd9d00d1bc7ab77bded03aa144cac5e7b49",
+    "outputs/budget_need.csv": "b5b40643e64b6b05f373dc5648c72c399a9a66f9476cffef3ad57c3947b86362",
+    "outputs/enemy_spending_forecast.csv": "60d2dd6b49b932957fc80339427f766f63543f875d8841eedc4302fad35efde0",
+    "outputs/own_loss_forecast.csv": "8118a2956a91faf1e96fe52088bcf128b40102c1d3d39d2755b6120b70137689",
+    "outputs/planner_context.json": "e3716c26488c891620bd74ed537823a35dcd9b5882380714edb8317f3d10e4ab"
   }
 }

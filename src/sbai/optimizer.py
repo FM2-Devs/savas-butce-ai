@@ -1,8 +1,8 @@
 """SPEC §12 — optimal allocation of a budget B across own capability categories (convex piecewise-linear LP).
 
-`python -I -m sbai optimize --window W --budget-usd-m B [--scenario s]` reads outputs/budget_need.csv and writes
-outputs/allocation_W{W}_{s}_B{round(B)}.csv plus one row of outputs/allocations_summary.csv (replacing an
-earlier row for the identical (W, s, B)). The sweep writes outputs/budget_sweep.csv.
+`python -I -m sbai optimize --window W --budget-usd-m B` reads outputs/budget_need.csv and writes
+outputs/allocation_W{W}_B{round(B)}.csv plus one row of outputs/allocations_summary.csv (replacing an earlier row
+for the identical (W, B)). The sweep writes outputs/budget_sweep.csv.
 """
 
 from __future__ import annotations
@@ -21,7 +21,7 @@ from sbai.utils import (SbaiError, config_files, file_hashes, log, meta_file, ve
 
 ALLOC_COLUMNS = ["category_id", "name_tr", "need_usd_m", "allocation_usd_m", "coverage", "shortfall_usd_m",
                  "surplus_usd_m", "criticality", "floor", "status"]
-SUMMARY_COLUMNS = ["window", "scenario", "budget_usd_m", "allocated_usd_m", "unallocated_usd_m", "total_need_usd_m",
+SUMMARY_COLUMNS = ["window", "budget_usd_m", "allocated_usd_m", "unallocated_usd_m", "total_need_usd_m",
                    "total_shortfall_usd_m", "objective", "status", "phi", "shadow_value_per_usd_m"]
 ACTIVE_TOL = 1e-9
 ZERO_TOL = 1e-9   # SPEC §18.2: |allocation|, |shortfall|, |surplus| below this are set to exactly 0
@@ -67,20 +67,20 @@ def load_need(settings: Settings) -> pd.DataFrame:
     p = settings.path("outputs") / "budget_need.csv"
     if not p.is_file():
         raise SbaiError(f"{p} not found. Run `python -I -m sbai plan` first.")
-    return pd.read_csv(p, dtype={"category_id": str, "name_tr": str, "scenario": str})
+    return pd.read_csv(p, dtype={"category_id": str, "name_tr": str})
 
 
-def need_for(need: pd.DataFrame, window: int, scenario: str) -> pd.DataFrame:
-    sub = need[(need["window"] == window) & (need["scenario"] == scenario)].reset_index(drop=True)
+def need_for(need: pd.DataFrame, window: int) -> pd.DataFrame:
+    sub = need[need["window"] == window].reset_index(drop=True)
     if sub.empty:
-        raise SbaiError(f"budget_need.csv has no rows for window={window} scenario={scenario}")
+        raise SbaiError(f"budget_need.csv has no rows for window={window}")
     if not np.all(np.isfinite(sub["need_usd_m"])) or (sub["need_usd_m"] < 0).any():
-        raise SbaiError(f"budget_need.csv: invalid need values for window={window} scenario={scenario}")
+        raise SbaiError(f"budget_need.csv: invalid need values for window={window}")
     return sub
 
 
 def solve(need_rows: pd.DataFrame, budget: float, ocfg: OptimizerConfig) -> dict:
-    """Solve the LP for one (W, s, B). Returns per-category rows and the summary values."""
+    """Solve the LP for one (W, B). Returns per-category rows and the summary values."""
     if not math.isfinite(budget) or budget < 0:
         raise SbaiError(f"budget must be a non-negative number, got {budget}")
     unknown_floor = set(ocfg.floors) - set(need_rows["category_id"])
@@ -153,24 +153,23 @@ def solve(need_rows: pd.DataFrame, budget: float, ocfg: OptimizerConfig) -> dict
     return {"allocation": alloc, "summary": summary}
 
 
-def allocation_path(settings: Settings, window: int, scenario: str, budget: float):
-    return settings.path("outputs") / f"allocation_W{window}_{scenario}_B{round(budget)}.csv"
+def allocation_path(settings: Settings, window: int, budget: float):
+    return settings.path("outputs") / f"allocation_W{window}_B{round(budget)}.csv"
 
 
 def _append_summary(settings: Settings, row: dict) -> None:
     p = settings.path("outputs") / "allocations_summary.csv"
     new = pd.DataFrame([row], columns=SUMMARY_COLUMNS)
     if p.is_file():
-        old = pd.read_csv(p, dtype={"scenario": str, "status": str})
-        same = ((old["window"] == row["window"]) & (old["scenario"] == row["scenario"])
-                & (np.round(old["budget_usd_m"], 6) == round(row["budget_usd_m"], 6)))
+        old = pd.read_csv(p, dtype={"status": str})
+        same = (old["window"] == row["window"]) & (np.round(old["budget_usd_m"], 6) == round(row["budget_usd_m"], 6))
         new = pd.concat([old[~same], new], ignore_index=True)
     write_csv(new[SUMMARY_COLUMNS], p)
 
 
 def _optimize_outputs(settings: Settings) -> list:
     out = settings.path("outputs")
-    files = sorted(out.glob("allocation_W*_*_B*.csv"))
+    files = sorted(out.glob("allocation_W*_B*.csv"))
     files += [out / f for f in ("allocations_summary.csv", "budget_sweep.csv") if (out / f).is_file()]
     return files
 
@@ -195,38 +194,37 @@ def _end(settings: Settings, inputs: dict[str, str]) -> None:
     write_step_meta(settings, "optimize", inputs, file_hashes(settings, _optimize_outputs(settings)))
 
 
-def _optimize_one(settings: Settings, ocfg: OptimizerConfig, need: pd.DataFrame, window: int, budget: float,
-                  scenario: str) -> dict:
-    res = solve(need_for(need, window, scenario), float(budget), ocfg)
-    write_csv(res["allocation"], allocation_path(settings, window, scenario, budget))
-    row = {"window": window, "scenario": scenario, **res["summary"]}
+def _optimize_one(settings: Settings, ocfg: OptimizerConfig, need: pd.DataFrame, window: int,
+                  budget: float) -> dict:
+    res = solve(need_for(need, window), float(budget), ocfg)
+    write_csv(res["allocation"], allocation_path(settings, window, budget))
+    row = {"window": window, **res["summary"]}
     _append_summary(settings, row)
     s = res["summary"]
-    log.info("optimize W=%d %s B=%.1f: allocated %.1f of need %.1f, shortfall %.1f, status %s, phi %.4f, "
-             "shadow %.4f", window, scenario, budget, s["allocated_usd_m"], s["total_need_usd_m"],
+    log.info("optimize W=%d B=%.1f: allocated %.1f of need %.1f, shortfall %.1f, status %s, phi %.4f, "
+             "shadow %.4f", window, budget, s["allocated_usd_m"], s["total_need_usd_m"],
              s["total_shortfall_usd_m"], s["status"], s["phi"], s["shadow_value_per_usd_m"])
     return res
 
 
-def run_optimize(settings: Settings, window: int, budget: float, scenario: str = "p50") -> dict:
+def run_optimize(settings: Settings, window: int, budget: float) -> dict:
     ocfg = optimizer_config(settings)
     inputs = _begin(settings)
-    res = _optimize_one(settings, ocfg, load_need(settings), window, budget, scenario)
+    res = _optimize_one(settings, ocfg, load_need(settings), window, budget)
     _end(settings, inputs)
     return res
 
 
 def run_examples(settings: Settings) -> list[dict]:
-    """Example budgets (example_budget_fractions x total need) for every report window and scenario."""
+    """Example budgets (example_budget_fractions x total need) for every report window."""
     ocfg = optimizer_config(settings)
     inputs = _begin(settings)
     need = load_need(settings)
     out = []
-    for (W, s), g in need.groupby(["window", "scenario"], sort=True):
+    for W, g in need.groupby("window", sort=True):
         total = float(g["need_usd_m"].sum())
         for f in ocfg.example_fractions:
-            out.append({"window": int(W), "scenario": s, "fraction": f,
-                        **_optimize_one(settings, ocfg, need, int(W), f * total, s)})
+            out.append({"window": int(W), "fraction": f, **_optimize_one(settings, ocfg, need, int(W), f * total)})
     _end(settings, inputs)
     return out
 
@@ -236,14 +234,13 @@ def run_sweep(settings: Settings) -> pd.DataFrame:
     inputs = _begin(settings)
     need = load_need(settings)
     rows = []
-    for W, s in need[["window", "scenario"]].drop_duplicates().sort_values(["window", "scenario"]).itertuples(
-            index=False):
-        g = need_for(need, int(W), s)
+    for W in sorted(need["window"].unique()):
+        g = need_for(need, int(W))
         total = float(g["need_usd_m"].sum())
         for f in ocfg.sweep_fractions:
             r = solve(g, f * total, ocfg)
             cov = dict(zip(r["allocation"]["category_id"], r["allocation"]["coverage"]))
-            rows.append({"window": int(W), "scenario": s, "fraction": f, "budget_usd_m": f * total,
+            rows.append({"window": int(W), "fraction": f, "budget_usd_m": f * total,
                          "total_shortfall_usd_m": r["summary"]["total_shortfall_usd_m"],
                          "objective": r["summary"]["objective"],
                          **{f"coverage_{j}": cov[j] for j in g["category_id"]},

@@ -83,8 +83,8 @@
           "2026-11"
         ],
         "official_budget_usd_m": 11966.252423657264,
-        "forecast_enemy_value_p50_usd_m": 9522.59892275568,
-        "ratio_forecast_to_official": 0.7957879029803445,
+        "forecast_enemy_value_usd_m": 9224.685172011672,
+        "ratio_forecast_to_official": 0.7708917416596095,
         "statuses": [
           "budget_law"
         ]
@@ -97,8 +97,8 @@
           "2027-01"
         ],
         "official_budget_usd_m": 40814.19088349465,
-        "forecast_enemy_value_p50_usd_m": 28843.55740034632,
-        "ratio_forecast_to_official": 0.7067041334393013,
+        "forecast_enemy_value_usd_m": 28598.306432757825,
+        "ratio_forecast_to_official": 0.7006951703242766,
         "statuses": [
           "budget_law",
           "draft_2027_29_budget"
@@ -114,8 +114,8 @@
           "2027-03"
         ],
         "official_budget_usd_m": 74577.5629558549,
-        "forecast_enemy_value_p50_usd_m": 54310.398771083564,
-        "ratio_forecast_to_official": 0.7282404602471633,
+        "forecast_enemy_value_usd_m": 54609.178188354184,
+        "ratio_forecast_to_official": 0.7322467512203273,
         "statuses": [
           "budget_law",
           "draft_2027_29_budget"
@@ -172,8 +172,8 @@
           "2026-11"
         ],
         "official_budget_usd_m": 8133.333333333333,
-        "need_p50_usd_m": 4307.969680342056,
-        "ratio_need_p50_to_official": 0.5296684033207446,
+        "need_usd_m": 4173.5852021777955,
+        "ratio_need_to_official": 0.5131457215792372,
         "months_using_2026_proxy": []
       },
       {
@@ -184,8 +184,8 @@
           "2027-01"
         ],
         "official_budget_usd_m": 24400.0,
-        "need_p50_usd_m": 13082.88041346951,
-        "ratio_need_p50_to_official": 0.5361836235028488,
+        "need_usd_m": 12954.721383730179,
+        "ratio_need_to_official": 0.5309312042512369,
         "months_using_2026_proxy": [
           "2027-01"
         ]
@@ -200,8 +200,8 @@
           "2027-03"
         ],
         "official_budget_usd_m": 40666.666666666664,
-        "need_p50_usd_m": 24548.612467229745,
-        "ratio_need_p50_to_official": 0.603654404931879,
+        "need_usd_m": 24688.32542174651,
+        "ratio_need_to_official": 0.6070899693872093,
         "months_using_2026_proxy": [
           "2027-01",
           "2027-02",

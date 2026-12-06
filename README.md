@@ -5,8 +5,8 @@
 `sbai`, Rusya–Ukrayna savaşının (tam ölçekli evre, 2022-02-24'ten itibaren) **gerçek** kayıp verilerinden şunları üretir:
 
 1. Kaynak × taraf × kategori bazında aylık kayıp akışlarından oluşan bir **aylık panel**;
-2. Her seri için 1–5 ay ilerisine **tahminler** (temel modeller, ETS, global LightGBM; kayan başlangıçlı geriye dönük
-   test, model seçimi ve conformal tahmin aralıkları);
+2. Her seri için 1–5 ay ilerisine **tahminler**: tüm seriler için tek model, global **LightGBM**; altı model
+   (naive, ma3, snaive12, ets, lgbm, ens) son 12 ay üzerinde geriye dönük testle **karşılaştırılır**;
 3. Tahmin edilen adetlerin belgelenmiş birim maliyetlerle çarpılmasıyla **düşmanın 1, 3 ve 5 ay içinde neye ve ne kadar
    harcayacağının / kaybedeceğinin parasal tahmini** (milyon USD);
 4. Kendi yetenek kategorilerimiz için **ihtiyaç bütçesi** = kendi tahmini kayıplarımızın ikamesi + düşmanın tahmini
@@ -63,15 +63,17 @@ Küratörlü referans dosyaları (salt okunur, `config/reference/`):
 - **Aday modeller:** `naive`, `ma3`, `snaive12`, `ets` (log1p ölçeğinde sönümlü toplamsal trend), `lgbm` (tüm uygun
   serilerde eğitilen, her ufuk için ayrı doğrudan LightGBM modeli; yalnızca t ve öncesi veriden özellikler, takvim
   özelliği yok), `ens` (ets, lgbm ve ma3 ortalaması).
-- **Geriye dönük test:** her başlangıç ayı T için (2024-02 … bitiş − 1) tüm adaylar yeniden kurulur. S = bitiş ayı −
-  12 ay olmak üzere hedefi ≤ S olan noktalar seçim penceresi, başlangıcı ≥ S olan noktalar test penceresidir;
-  başlangıcı S'den önce ve hedefi S'den sonra olan noktalar gelecek bilgisi sızıntısını önlemek için her iki pencereden
-  çıkarılır (`window = excluded`). Seri başına test noktası h = 1..5 için 12, 11, 10, 9, 8'dir. Her (seri, ufuk) için
-  seçim penceresinde en düşük MASE'li model seçilir.
-- **Tahmin aralıkları:** log ölçeğinde çevrimiçi kayan pencereli split-conformal; T'de verilen aralık seçilen modelin
-  hedef ayı ≤ T olan en son 24 kalıntısının %10/%90 kantillerini kullanır (yetersizse grup havuzu).
+- **Nihai tahmin (rev. 6):** tüm uygun seriler ve tüm ufuklar (h = 1–5) için tek model: LightGBM
+  (`forecast.final_model: lgbm`). Seri bazında model seçimi ve tahmin aralığı yoktur; her seri-ay için tek bir tahmin
+  değeri vardır. Geçmişi 24 aydan kısa olan seriler (şu an yalnızca `gs:RU:ugv`) son 3 ayın ortalamasıyla tahmin edilir
+  (`ma3_fallback`).
+- **Model karşılaştırması (geriye dönük test):** yalnızca son 12 ay: başlangıç ayları T = bitiş − 12 … bitiş − 1, ufuklar
+  T + h ≤ bitiş (seri başına h = 1..5 için 12, 11, 10, 9, 8 nokta). Her tahmin yalnızca T ve öncesindeki veriyi kullanır
+  (LightGBM her (T, h) için t + h ≤ T satırlarıyla yeniden eğitilir). Altı modelin tümü tüm uygun serilerde çalıştırılır;
+  `model_comparison.csv`, (seri, ufuk) hücreleri üzerinden ortalama/medyan MASE, kazanılan hücre sayısı, naive'i yenme
+  oranı ve sırayı genel, ufuk, grup ve kategori bazında verir (eşitlikte daha basit model kazanır).
 - **Maliyetlendirme:** değer = adet × birim maliyet (fiyatlanmamış kategoriler para toplamlarına girmez); pencere
-  toplamları P10/P90 için komonoton (ihtiyatlı) toplanır; birim maliyet duyarlılığı ×0,5 / ×1,5.
+  toplamları aylık tahminlerin toplamıdır; birim maliyet duyarlılığı ×0,5 / ×1,5 (`value_low_usd_m`, `value_high_usd_m`).
 - **Bütçe planı:** ikame_j = kendi (Oryx UA) tahmini kayıplarının değeri; tehdit_j = κ × Σ_c threat_map[c][j] × düşman
   değeri_c; κ = UKR / RUS SIPRI 2025 askerî harcaması (84,1 / 190 = 0,442632).
 - **Optimizasyon:** artan cezalı dört açık bandı (dışbükey), tehdit payına göre kritiklik ağırlığı, personel için %90
@@ -102,7 +104,7 @@ Komutlar proje kökünden, yalıtılmış modda çalıştırılır: `python -I -
 
 ```bash
 python -I -m sbai all                                     # fetch → build → backtest → forecast → plan → optimize → report
-python -I -m sbai all --budget-usd-m 12000 --window 3 --scenario p50   # ayrıca kullanıcı bütçesiyle dağıtım
+python -I -m sbai all --budget-usd-m 12000 --window 3   # ayrıca kullanıcı bütçesiyle dağıtım
 ```
 
 Adım adım:
@@ -111,14 +113,14 @@ Adım adım:
 |---|---|
 | `fetch [--latest] [--force]` | İki depoyu `git` ile sabitlenmiş commit'ten (veya `--latest` ile uzak HEAD'den) indirir, `data/raw/MANIFEST.json` yazar. Var olan dizin yalnızca adres, commit, temiz çalışma ağacı ve önceki MANIFEST özetleri tutuyorsa yeniden kullanılır; aksi halde `--force` gerekir. |
 | `build` | Ham verileri okur; GS ve Oryx aylık serilerini, paneli, kısmi ay dosyasını ve kalite raporunu üretir. |
-| `backtest` | Kayan başlangıçlı geriye dönük test, metrikler, model seçimi ve conformal aralıklar. |
-| `forecast` | Son tam aydan itibaren 1–5 aylık tahminler ve 1/3/5 aylık pencere toplamları. |
-| `plan [--window W] [--scenario p50\|p90]` | Maliyetlendirme ve ihtiyaç bütçesi (tüm pencere ve senaryolar hesaplanır; seçenekler yalnızca özeti seçer). |
-| `optimize --window W --budget-usd-m B [--scenario p50\|p90]` | B bütçesinin optimal dağılımı. |
+| `backtest` | Son 12 ay üzerinde altı modelin geriye dönük testi, metrikler ve model karşılaştırması. |
+| `forecast` | Son tam aydan itibaren LightGBM ile 1–5 aylık tahminler ve 1/3/5 aylık pencere toplamları. |
+| `plan [--window W]` | Maliyetlendirme ve ihtiyaç bütçesi (tüm pencereler hesaplanır; `--window` yalnızca özeti seçer). |
+| `optimize --window W --budget-usd-m B` | B bütçesinin optimal dağılımı. |
 | `report` | Türkçe rapor, şekiller ve `run_summary.json`. |
 
-`all`, örnek bütçeleri (ihtiyacın 0,8 ve 1,0 katı) ve bütçe taramasını (ihtiyacın 0,5–1,5 katı) W ∈ {1, 3, 5} ve
-P50/P90 için çalıştırır ve sonunda kısa bir Türkçe özet yazdırır. Günlük kayıt hem ekrana hem `outputs/run.log`
+`all`, örnek bütçeleri (ihtiyacın 0,8 ve 1,0 katı) ve bütçe taramasını (ihtiyacın 0,5–1,5 katı) W ∈ {1, 3, 5} için
+çalıştırır ve sonunda kısa bir Türkçe özet yazdırır. Günlük kayıt hem ekrana hem `outputs/run.log`
 dosyasına yazılır.
 
 Testler (yalnızca gerçek veriyle; `data/raw` yoksa atlanır):
@@ -135,13 +137,13 @@ python -I -m pytest -q
 | T4 | Oryx günlük akış kuralı (rev. 4), 22 (taraf, kategori) çiftinin tamamı; tekrar eden satırlarda en büyük değer kuralı |
 | T5 | Panel bütünlüğü; her seri-ayın ve her seri başlangıcının ham dosyalardan bağımsız yeniden hesaplanması; düzeltme sonrası uygunluk |
 | T6 | Özelliklerde gelecek bilgisi sızıntısı olmaması |
-| T7 | Seçim/test/dışlanan pencereler (rev. 5); çevrimiçi conformal havuzlarında ileriye bakış olmaması; takvim özelliği olmaması |
+| T7 | Geriye dönük test başlangıçlarının tam olarak son 12 ay olması; kesilmiş panelle yeniden hesaplamada aynı tahminler (sızıntı yok); takvim özelliği olmaması; `model_comparison.csv`'nin `backtest_metrics.csv` ile tutarlılığı (ortalama/medyan, kazanılan hücreler, naive'i yenme oranı, sıra) |
 | T8 | Değer = adet × birim maliyet; birim maliyetlerin minfin toplamları / GS kümülatifleriyle %0,5 içinde uyumu |
 | T9 | Σ tehdit = κ × Σ düşman değeri; Σ ikame = Σ kendi kayıp değeri; kategori bazında eşlemeler |
 | T10 | Optimizasyon kısıtları ve her dağılımın (örnekler, kullanıcı bütçeleri, tarama) bağımsız açgözlü kesin optimumla karşılaştırılması; tabanlar gevşetildiğinde NaN gölge değer |
 | T11 | Kaynak kodda rastgele sayı / sahte veri üreticisi kullanılmadığının statik taranması |
 | T12 | Karma zinciri: panelde veya budget_need.csv'de tek bayt değişikliği ya da plan'dan sonra bir yapılandırma/referans dosyası değişikliği sonraki adımları "stale outputs" hatasıyla durdurur |
-| T13 | Geriye dönük test satırlarının, pencerelerin, ölçeğin, basit adayların, metriklerin, model seçiminin, üretim kantillerinin ve nihai P10/P50/P90 ile pencere toplamlarının panelden bağımsız yeniden hesaplanması (son başlangıç için bağımsız ETS ve LightGBM uydurması dahil) |
+| T13 | Geriye dönük test satırlarının, ölçeğin, basit adayların, metriklerin, nihai tahminlerin (tüm uygun seriler için LightGBM; bağımsız LightGBM uydurmasıyla) ve pencere toplamlarının panelden bağımsız yeniden hesaplanması |
 
 ## Çıktılar
 
@@ -157,13 +159,13 @@ python -I -m pytest -q
 
 | Dosya | İçerik |
 |---|---|
-| `backtest_predictions.csv`, `backtest_metrics.csv`, `backtest_metrics_group.csv`, `backtest_intervals.csv` | Geriye dönük test tahminleri, hata metrikleri (MAE, RMSE, MASE, sMAPE), test noktası aralıkları |
-| `model_selection.csv` | (seri, ufuk) başına seçilen model, test MASE'leri, beceri, kapsama ve üretim kantilleri |
-| `forecasts_monthly.csv`, `forecasts_windows.csv` | Aylık P10/P50/P90 tahminleri ve 1/3/5 aylık pencere toplamları |
+| `backtest_predictions.csv`, `backtest_metrics.csv` | Son 12 ayın geriye dönük test tahminleri ve (seri, ufuk, model) başına hata metrikleri (MAE, RMSE, MASE, sMAPE) |
+| `model_comparison.csv` | Model karşılaştırması: kapsam (genel/ufuk/grup/kategori) × model başına ortalama ve medyan MASE, kazanılan hücre, naive'i yenme oranı, sıra |
+| `forecasts_monthly.csv`, `forecasts_windows.csv` | Aylık tahminler (`units`) ve 1/3/5 aylık pencere toplamları |
 | `enemy_spending_forecast.csv`, `own_loss_forecast.csv` | Düşman (GS ve Oryx-RU) ve kendi (Oryx-UA) tahmini değerleri, kategori ve TOPLAM satırları |
 | `backtest_value.csv`, `backtest_value_summary.csv` | Parasallaştırılmış GS toplamının geriye dönük testi ve ufuk başına MAPE |
-| `budget_need.csv`, `planner_context.json` | Pencere/senaryo/kategori bazında ikame, tehdit ve toplam ihtiyaç; resmî bütçelerle makullük bağlamı |
-| `allocation_W{W}_{s}_B{B}.csv`, `allocations_summary.csv`, `budget_sweep.csv` | Dağılım sonuçları, özet (durum, φ, gölge değer) ve bütçe taraması |
+| `budget_need.csv`, `planner_context.json` | Pencere/kategori bazında ikame, tehdit ve toplam ihtiyaç; resmî bütçelerle makullük bağlamı |
+| `allocation_W{W}_B{B}.csv`, `allocations_summary.csv`, `budget_sweep.csv` | Dağılım sonuçları, özet (durum, φ, gölge değer) ve bütçe taraması |
 | `report.html`, `report.md`, `figures/*.png`, `run_summary.json` | Türkçe rapor (HTML kendi içinde bütündür), şekiller ve anahtar sayılar |
 | `*_meta.json`, `run.log` | Karma zinciri kayıtları ve çalışma günlüğü |
 
@@ -180,10 +182,10 @@ python -I -m pytest -q
 - `threat_map` ve κ politika varsayımlarıdır (rev. 4b: düşmanın araç kayıpları yarı yarıya İHA/EW ve ateş desteğine
   eşlenir; lojistik ihtiyacı yalnızca ikameden gelir).
 - Mühimmat, yakıt, maaşlar ve dış yardım modellenmez; özel teçhizat ve insansız kara araçları fiyatlanmamıştır.
-- 2026'daki yapısal kırılmalar (özellikle GS İHA ve araç serileri) geçmişe dayalı modellerin güvenilirliğini azaltır;
-  test penceresinde aralık kapsaması nominal düzeyin altında kalabilir (güncel değerler raporun 5. bölümündedir).
-- Pencere ve kategori toplamlarında P10/P90 değerleri komonoton toplanır (ihtiyatlı); toplamlar olasılıksal olarak tam
-  %10/%90 değildir.
+- 2026'daki yapısal kırılmalar (özellikle GS İHA ve araç serileri) geçmişe dayalı modellerin güvenilirliğini azaltır.
+- Tahminler tek bir değerdir (tahmin aralığı yoktur); olası hata büyüklüğü için raporun 5. bölümündeki geriye dönük
+  test hatalarına bakılabilir. LightGBM tüm seriler için kullanılır, ancak her ufuk/grup/kategoride en iyi model
+  olmayabilir (güncel karşılaştırma raporun 5. bölümündedir).
 - RUS 2027 savunma bütçesi taslaktır; UKR 2027 ayları için 2026 bütçesi vekil olarak kullanılır. Resmî bütçe
   karşılaştırmaları yalnızca makullük bağlamıdır.
 - Sonuçlar tahmine dayalı ve korelasyoneldir; nedensel bir iddia içermez.

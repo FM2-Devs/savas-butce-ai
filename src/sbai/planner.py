@@ -1,8 +1,7 @@
 """SPEC §11 — budget planner: own need = replacement of own forecast losses + kappa x mapped enemy value.
 
-`python -I -m sbai plan [--window W] [--scenario s]` first runs the costing (§10), then writes
-outputs/budget_need.csv (all windows x scenarios) and outputs/planner_context.json. --window/--scenario only
-choose which (W, s) is printed as a summary.
+`python -I -m sbai plan [--window W]` first runs the costing (§10), then writes outputs/budget_need.csv (all
+windows) and outputs/planner_context.json. --window only chooses which window is printed as a summary.
 """
 
 from __future__ import annotations
@@ -16,9 +15,8 @@ from sbai.costing import TOTAL, run_costing
 from sbai.utils import (SbaiError, config_files, file_hashes, log, month_add, verify_inputs, write_csv, write_json,
                         write_step_meta)
 
-NEED_COLUMNS = ["window", "scenario", "category_id", "name_tr", "replacement_usd_m", "threat_usd_m", "need_usd_m",
+NEED_COLUMNS = ["window", "category_id", "name_tr", "replacement_usd_m", "threat_usd_m", "need_usd_m",
                 "share", "kappa", "enemy_source"]
-SCENARIOS = ("p10", "p50", "p90")
 
 
 def load_official_budgets(settings: Settings) -> pd.DataFrame:
@@ -115,36 +113,32 @@ def compute_need(settings: Settings, enemy_tab: pd.DataFrame, own_tab: pd.DataFr
         raise SbaiError(f"Config: planner.enemy_source must be gs or oryx, got {enemy_source!r}")
     if own_source != "oryx":
         raise SbaiError(f"Config: planner.own_source must be oryx (the only source with own losses), got {own_source!r}")
-    scenarios = list(pc["scenarios"])
-    if not scenarios or any(s not in SCENARIOS for s in scenarios):
-        raise SbaiError(f"Config: planner.scenarios must be a subset of {SCENARIOS}, got {scenarios}")
     enemy, own = settings.cfg["project"]["enemy_side"], settings.cfg["project"]["own_side"]
     ids, names, repl, threat = budget_maps(settings)
     rows = []
     for W in settings.cfg["forecast"]["report_windows"]:
-        for s in scenarios:
-            col = f"value_{s}"
-            ev = _category_values(enemy_tab, enemy_source, enemy, int(W), col)
-            ov = _category_values(own_tab, own_source, own, int(W), col)
-            replacement = {j: 0.0 for j in ids}
-            for c, v in ov.items():
-                if c not in repl:
-                    raise SbaiError(f"planner: own priced category {c!r} has no replacement_map entry")
-                replacement[repl[c]] += v
-            mapped = {j: 0.0 for j in ids}
-            for c, v in ev.items():
-                if c not in threat:
-                    raise SbaiError(f"planner: enemy priced category {c!r} has no threat_map entry")
-                for j, w in threat[c].items():
-                    mapped[j] += w * v
-            threat_j = {j: kappa * mapped[j] for j in ids}
-            need = {j: replacement[j] + threat_j[j] for j in ids}
-            total = sum(need.values())
-            for j in ids:
-                rows.append({"window": int(W), "scenario": s, "category_id": j, "name_tr": names[j],
-                             "replacement_usd_m": replacement[j], "threat_usd_m": threat_j[j], "need_usd_m": need[j],
-                             "share": need[j] / total if total > 0 else math.nan, "kappa": kappa,
-                             "enemy_source": enemy_source})
+        col = "value_usd_m"
+        ev = _category_values(enemy_tab, enemy_source, enemy, int(W), col)
+        ov = _category_values(own_tab, own_source, own, int(W), col)
+        replacement = {j: 0.0 for j in ids}
+        for c, v in ov.items():
+            if c not in repl:
+                raise SbaiError(f"planner: own priced category {c!r} has no replacement_map entry")
+            replacement[repl[c]] += v
+        mapped = {j: 0.0 for j in ids}
+        for c, v in ev.items():
+            if c not in threat:
+                raise SbaiError(f"planner: enemy priced category {c!r} has no threat_map entry")
+            for j, w in threat[c].items():
+                mapped[j] += w * v
+        threat_j = {j: kappa * mapped[j] for j in ids}
+        need = {j: replacement[j] + threat_j[j] for j in ids}
+        total = sum(need.values())
+        for j in ids:
+            rows.append({"window": int(W), "category_id": j, "name_tr": names[j],
+                         "replacement_usd_m": replacement[j], "threat_usd_m": threat_j[j], "need_usd_m": need[j],
+                         "share": need[j] / total if total > 0 else math.nan, "kappa": kappa,
+                         "enemy_source": enemy_source})
     return pd.DataFrame(rows, columns=NEED_COLUMNS)
 
 
@@ -172,14 +166,14 @@ def planner_context(settings: Settings, ob: pd.DataFrame, enemy_tab: pd.DataFram
     enemy_windows, own_windows = [], []
     for W in windows:
         off = sum(m["monthly_usd_m"] for m in enemy_months[:W])
-        fv = float(tot.loc[W, "value_p50"])
+        fv = float(tot.loc[W, "value_usd_m"])
         enemy_windows.append({"window": W, "months": months[:W], "official_budget_usd_m": off,
-                              "forecast_enemy_value_p50_usd_m": fv, "ratio_forecast_to_official": fv / off,
+                              "forecast_enemy_value_usd_m": fv, "ratio_forecast_to_official": fv / off,
                               "statuses": sorted({m["status"] for m in enemy_months[:W]})})
         own_off = own_monthly * W
-        npl = float(need[(need["window"] == W) & (need["scenario"] == "p50")]["need_usd_m"].sum())
+        npl = float(need[need["window"] == W]["need_usd_m"].sum())
         own_windows.append({"window": W, "months": months[:W], "official_budget_usd_m": own_off,
-                            "need_p50_usd_m": npl, "ratio_need_p50_to_official": npl / own_off,
+                            "need_usd_m": npl, "ratio_need_to_official": npl / own_off,
                             "months_using_2026_proxy": [m["target_month"] for m in own_months[:W] if m["proxy"]]})
     return {
         "note": "Plausibility context only; not used by the planner or optimizer.",
@@ -197,12 +191,11 @@ def planner_context(settings: Settings, ob: pd.DataFrame, enemy_tab: pd.DataFram
     }
 
 
-def run_plan(settings: Settings, window: int | None = None, scenario: str | None = None) -> dict:
+def run_plan(settings: Settings, window: int | None = None) -> dict:
     out = settings.path("outputs")
     # SPEC §18.3: the config/reference files plan reads (incl. unit costs, official budgets, threat_map) are
     # recorded and chained like its data inputs
     inputs = verify_inputs(settings, "plan", [out / "forecasts_windows.csv", out / "backtest_predictions.csv",
-                                              out / "model_selection.csv",
                                               settings.path("processed") / "monthly_panel.csv"],
                            config=config_files(settings, "unit_costs", "official_budgets"))
     costing = run_costing(settings)
@@ -221,11 +214,9 @@ def run_plan(settings: Settings, window: int | None = None, scenario: str | None
     show = need
     if window is not None:
         show = show[show["window"] == window]
-    if scenario is not None:
-        show = show[show["scenario"] == scenario]
     if show.empty:
-        raise SbaiError(f"plan: no budget need rows for window={window} scenario={scenario}")
-    for (W, s), g in show.groupby(["window", "scenario"], sort=True):
-        log.info("need W=%d %s: total %.1f USD m (replacement %.1f, threat %.1f)", W, s, g["need_usd_m"].sum(),
+        raise SbaiError(f"plan: no budget need rows for window={window}")
+    for W, g in show.groupby("window", sort=True):
+        log.info("need W=%d: total %.1f USD m (replacement %.1f, threat %.1f)", W, g["need_usd_m"].sum(),
                  g["replacement_usd_m"].sum(), g["threat_usd_m"].sum())
     return {"need": need, "context": ctx, "kappa": kappa, **costing}

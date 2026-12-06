@@ -1,25 +1,19 @@
 {
   "step": "optimize",
-  "created_at_utc": "2026-11-25T13:26:24Z",
+  "created_at_utc": "2026-12-06T00:59:07Z",
   "inputs": {
-    "config/default.yaml": "6df76e01ac9c06dac86f95ebdf82b6d448aa860d2b7879b509e2d7bbb32b7cbd",
+    "config/default.yaml": "7bec20974f93a121d2ed0347de4bb50715af1c42e67ee57c00b0e45f9ef09405",
     "config/reference/mappings.yaml": "0ebb14647238b9a544ddcb9983974e981f8d2de68a0e0644a811ce2df1a85c48",
-    "outputs/budget_need.csv": "3fcb4536a6bd1f02adf64a9242f7e149ceb453e8611ca42d57076b5196af3704"
+    "outputs/budget_need.csv": "b5b40643e64b6b05f373dc5648c72c399a9a66f9476cffef3ad57c3947b86362"
   },
   "outputs": {
-    "outputs/allocation_W1_p50_B3446.csv": "290931072285c82fade4952a29e57845e21aff6a85350ea88f01dee56165feb5",
-    "outputs/allocation_W1_p50_B4308.csv": "aa8f71e4fc4c1c58beed0bea24504528ec3d396d4ca1007c61de0158b6fdb565",
-    "outputs/allocation_W1_p90_B5728.csv": "caebe68076d63a93a8f2e89886ef63ec0f9df801f945f103e1402acdbd4c9e98",
-    "outputs/allocation_W1_p90_B7160.csv": "bfe8f9adaf862387554f59bd3851cf4b52730d444b243d8a87b2d27998b171c9",
-    "outputs/allocation_W3_p50_B10466.csv": "f0651f53cc8acedf1dc778d5e9f52d6dd31363941945471f1b094675e1fda2b1",
-    "outputs/allocation_W3_p50_B13083.csv": "33f70610f63ff23920c8d4e1c4b4f7483fa01fa9942471d9436b71f353abc923",
-    "outputs/allocation_W3_p90_B18391.csv": "588bc8b9c5adeb6672ef75886951d5c0aa12ec36a6d66baa2759a4e73ae4eb6c",
-    "outputs/allocation_W3_p90_B22988.csv": "b478cf37e20a6a14db61485b7662a6e1f5c7e846916a20cb3a4b4eca005420e5",
-    "outputs/allocation_W5_p50_B19639.csv": "2286c7b8baac3ba8d2d0bd4c0e0ab95e8cf42671d7769b2e8aa38136ed300252",
-    "outputs/allocation_W5_p50_B24549.csv": "05505b03ba23b16475c9a53189180826e2f1a0b383a7f3cc2759a8968cc7a30b",
-    "outputs/allocation_W5_p90_B37339.csv": "a416119948052f466a98cf780650d835405bd5c9f8c5e9f22aaf22bcc1e5b3cb",
-    "outputs/allocation_W5_p90_B46673.csv": "748f0a5d04a896fc393e9118e73809792f2ba8860cf07284e96235846278c338",
-    "outputs/allocations_summary.csv": "a1b9f7185404bd0dc7f050a2ea2ce7e7c13fc855433f632ba1e772b1acde9b8c",
-    "outputs/budget_sweep.csv": "8ad80eab09523d0e2b52cfe2db987c4414e948a40847b2ab0010b5fda39d9cfc"
+    "outputs/allocation_W1_B3339.csv": "1d6569d288517258e4b645e1ea0e7f671efcb708891b5596cfecc0ae4b01929e",
+    "outputs/allocation_W1_B4174.csv": "0e6e1db3a20a78be446906b186fae265e88703295bb24d0e674e2a3236e95816",
+    "outputs/allocation_W3_B10364.csv": "683c0f9dacf0fe644fb096a42307038d9a7279cc121d5f9f66b69c354ccbfd62",
+    "outputs/allocation_W3_B12955.csv": "45aae8dff99693c3ff72829c4753c038deab31e6438b405da10f3cb67f24cb94",
+    "outputs/allocation_W5_B19751.csv": "48ca94078816124613e74c87f0a9799d5e2b52f86cc409bc0b11345f33b0aff8",
+    "outputs/allocation_W5_B24688.csv": "6acf9860fa39fff61d4842c34f315f68fa9e90819be8e1d26582f9db3883ab59",
+    "outputs/allocations_summary.csv": "f8b245c5d4becde7d44d4ab1805b77abd353b29f41e39212934d7677dd33fa5b",
+    "outputs/budget_sweep.csv": "b98b9a0ac4f1a8f169bcf5b89468115dc01a8c22618370d2204394cab9ce7938"
   }
 }

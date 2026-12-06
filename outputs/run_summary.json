@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-11-25T13:26:25Z",
+  "generated_at_utc": "2026-12-06T00:59:08Z",
   "end_month": "2026-10",
   "forecast_months": [
     "2026-11",
@@ -10,254 +10,220 @@
   ],
   "n_series": 36,
   "n_eligible": 35,
-  "test_window": {
-    "S": "2025-10",
-    "definition": "selection: target_month <= S; test: origin >= S; excluded: origin < S < target_month (SPEC 18.1)",
-    "test_points_per_series_by_h": {
-      "1": [
-        12,
-        12
-      ],
-      "2": [
-        11,
-        11
-      ],
-      "3": [
-        10,
-        10
-      ],
-      "4": [
-        9,
-        9
-      ],
-      "5": [
-        8,
-        8
-      ]
-    }
+  "final_model": "lgbm",
+  "backtest": {
+    "origins": [
+      "2025-10",
+      "2026-09"
+    ],
+    "test_window_months": 12,
+    "n_cells": 175
   },
-  "test_mase_by_h": [
+  "model_comparison_overall": [
+    {
+      "key": "all",
+      "model": "lgbm",
+      "rank": 1,
+      "mase_mean": 1.9316621520287816,
+      "mase_median": 0.7604443058137972,
+      "wins": 39,
+      "n_cells": 175,
+      "beats_naive_share": 0.6514285714285715
+    },
+    {
+      "key": "all",
+      "model": "naive",
+      "rank": 2,
+      "mase_mean": 2.082617736184731,
+      "mase_median": 0.846281786058065,
+      "wins": 39,
+      "n_cells": 175,
+      "beats_naive_share": null
+    },
+    {
+      "key": "all",
+      "model": "ens",
+      "rank": 3,
+      "mase_mean": 2.1107779309095487,
+      "mase_median": 0.7271183563722128,
+      "wins": 19,
+      "n_cells": 175,
+      "beats_naive_share": 0.6342857142857142
+    },
+    {
+      "key": "all",
+      "model": "ma3",
+      "rank": 4,
+      "mase_mean": 2.233372255808689,
+      "mase_median": 0.811823461542199,
+      "wins": 16,
+      "n_cells": 175,
+      "beats_naive_share": 0.56
+    },
+    {
+      "key": "all",
+      "model": "ets",
+      "rank": 5,
+      "mase_mean": 2.353644204853933,
+      "mase_median": 0.7059142343121942,
+      "wins": 38,
+      "n_cells": 175,
+      "beats_naive_share": 0.6228571428571429
+    },
+    {
+      "key": "all",
+      "model": "snaive12",
+      "rank": 6,
+      "mase_mean": 3.3224581438029976,
+      "mase_median": 1.1151630773392318,
+      "wins": 24,
+      "n_cells": 175,
+      "beats_naive_share": 0.2742857142857143
+    }
+  ],
+  "best_model_by_horizon": [
     {
       "h": 1,
-      "selected": 0.9797671303733424,
-      "naive": 1.0426706132987695,
-      "ma3": 1.171780898680188
+      "model": "lgbm",
+      "mase_mean": 0.978711996678166
     },
     {
       "h": 2,
-      "selected": 1.4662328619006089,
-      "naive": 1.4562413889193095,
-      "ma3": 1.6309369621538132
+      "model": "lgbm",
+      "mase_mean": 1.4351614804254151
     },
     {
       "h": 3,
-      "selected": 2.009418375583927,
-      "naive": 2.018668408395866,
-      "ma3": 2.165335653486061
+      "model": "lgbm",
+      "mase_mean": 1.9806612933822705
     },
     {
       "h": 4,
-      "selected": 2.33498677768442,
-      "naive": 2.62639091345681,
-      "ma3": 2.7727116069407556
+      "model": "lgbm",
+      "mase_mean": 2.355672274408747
     },
     {
       "h": 5,
-      "selected": 2.8880000637680796,
-      "naive": 3.269117356852898,
-      "ma3": 3.426096157782627
+      "model": "lgbm",
+      "mase_mean": 2.9081037152493114
     }
   ],
-  "test_coverage_by_h": [
+  "backtest_value_mape": [
     {
       "h": 1,
-      "coverage": 0.7,
-      "n_points": 420
-    },
-    {
-      "h": 2,
-      "coverage": 0.7064935064935065,
-      "n_points": 385
-    },
-    {
-      "h": 3,
-      "coverage": 0.6285714285714286,
-      "n_points": 350
-    },
-    {
-      "h": 4,
-      "coverage": 0.6095238095238096,
-      "n_points": 315
-    },
-    {
-      "h": 5,
-      "coverage": 0.5535714285714286,
-      "n_points": 280
-    }
-  ],
-  "test_upper_p90_coverage_by_h": [
-    {
-      "h": 1,
-      "coverage": 0.8357142857142857
-    },
-    {
-      "h": 2,
-      "coverage": 0.8467532467532467
-    },
-    {
-      "h": 3,
-      "coverage": 0.76
-    },
-    {
-      "h": 4,
-      "coverage": 0.7428571428571429
-    },
-    {
-      "h": 5,
-      "coverage": 0.6964285714285714
-    }
-  ],
-  "backtest_value_mape_test": [
-    {
-      "h": 1,
-      "selected": 0.1211979655219863,
+      "lgbm": 0.1285982420992172,
       "naive": 0.1226047668497409
     },
     {
       "h": 2,
-      "selected": 0.2350432221567193,
+      "lgbm": 0.206740817223765,
       "naive": 0.2034620502679119
     },
     {
       "h": 3,
-      "selected": 0.3188169718039487,
+      "lgbm": 0.2964491803707816,
       "naive": 0.2879879631071439
     },
     {
       "h": 4,
-      "selected": 0.286332712005651,
+      "lgbm": 0.3080716764824871,
       "naive": 0.3418259728044597
     },
     {
       "h": 5,
-      "selected": 0.327386049573375,
+      "lgbm": 0.3465836205316129,
       "naive": 0.3963791183632529
     }
   ],
-  "enemy_total_value_p50_usd_m": {
+  "enemy_total_value_usd_m": {
     "gs": {
-      "1": 9522.59892275568,
-      "3": 28843.55740034632,
-      "5": 54310.398771083564
+      "1": 9224.685172011672,
+      "3": 28598.306432757825,
+      "5": 54609.17818835418
     },
     "oryx": {
-      "1": 175.99721792232535,
-      "3": 528.0815566186832,
-      "5": 917.8143636566164
+      "1": 189.33477273251623,
+      "3": 557.2953703402376,
+      "5": 969.1638031458224
     }
   },
   "own_need_usd_m": [
     {
       "window": 1,
-      "scenario": "p50",
-      "replacement": 92.9666834802002,
-      "threat": 4215.0029968618555,
-      "need": 4307.969680342057
-    },
-    {
-      "window": 1,
-      "scenario": "p90",
-      "replacement": 182.99409110238432,
-      "threat": 6976.7060764761745,
-      "need": 7159.70016757856
+      "replacement": 90.44823919789282,
+      "threat": 4083.136962979903,
+      "need": 4173.5852021777955
     },
     {
       "window": 3,
-      "scenario": "p50",
-      "replacement": 315.8110588951665,
-      "threat": 12767.069354574343,
-      "need": 13082.88041346951
-    },
-    {
-      "window": 3,
-      "scenario": "p90",
-      "replacement": 604.1750903188619,
-      "threat": 22384.260612140868,
-      "need": 22988.435702459727
+      "replacement": 296.2078521779013,
+      "threat": 12658.513531552277,
+      "need": 12954.721383730179
     },
     {
       "window": 5,
-      "scenario": "p50",
-      "replacement": 509.1149059238124,
-      "threat": 24039.497561305932,
-      "need": 24548.612467229745
-    },
-    {
-      "window": 5,
-      "scenario": "p90",
-      "replacement": 985.8427089124199,
-      "threat": 45687.516250729605,
-      "need": 46673.35895964202
+      "replacement": 516.5786552171062,
+      "threat": 24171.746766529403,
+      "need": 24688.325421746507
     }
   ],
   "kappa": 0.4426315789473684,
   "example_allocation": {
     "window": 3,
-    "scenario": "p50",
     "fraction": 0.8,
-    "budget_usd_m": 10466.304330775609,
+    "budget_usd_m": 10363.777106984144,
     "status": "optimal",
     "phi": 1,
-    "shadow_value_per_usd_m": 3.051277862423223,
-    "total_shortfall_usd_m": 2616.5760826939,
+    "shadow_value_per_usd_m": 2.943134049580091,
+    "total_shortfall_usd_m": 2590.944276746036,
     "categories": [
       {
         "category_id": "personnel",
-        "need_usd_m": 1727.2017052725218,
-        "allocation_usd_m": 1554.4815347452698,
+        "need_usd_m": 1661.178572984171,
+        "allocation_usd_m": 1495.060715685754,
         "coverage": 0.9
       },
       {
         "category_id": "armor",
-        "need_usd_m": 411.2206151022026,
-        "allocation_usd_m": 164.48824604088105,
+        "need_usd_m": 403.0197533415385,
+        "allocation_usd_m": 161.2079013366154,
         "coverage": 0.4
       },
       {
         "category_id": "fires",
-        "need_usd_m": 2819.7674038584883,
-        "allocation_usd_m": 1973.8371827009416,
+        "need_usd_m": 3016.4285840430653,
+        "allocation_usd_m": 2111.500008830146,
         "coverage": 0.7000000000000001
       },
       {
         "category_id": "air_defense",
-        "need_usd_m": 3292.818093015436,
-        "allocation_usd_m": 2581.059787577702,
-        "coverage": 0.783845239751482
+        "need_usd_m": 3090.586141197436,
+        "allocation_usd_m": 2440.7148617478338,
+        "coverage": 0.789725556978712
       },
       {
         "category_id": "uas_ew",
-        "need_usd_m": 4519.377082444942,
-        "allocation_usd_m": 4067.439374200448,
-        "coverage": 0.8999999999999999
+        "need_usd_m": 4483.780573036414,
+        "allocation_usd_m": 4035.402515732773,
+        "coverage": 0.9
       },
       {
         "category_id": "aviation",
-        "need_usd_m": 296.059947277491,
-        "allocation_usd_m": 118.4239789109964,
+        "need_usd_m": 292.07148725914914,
+        "allocation_usd_m": 116.82859490365963,
         "coverage": 0.3999999999999999
       },
       {
         "category_id": "logistics",
-        "need_usd_m": 6.429673817379801,
-        "allocation_usd_m": 2.5718695269519207,
+        "need_usd_m": 4.707186652462567,
+        "allocation_usd_m": 1.8828746609850269,
         "coverage": 0.4
       },
       {
         "category_id": "naval",
-        "need_usd_m": 10.005892681048737,
-        "allocation_usd_m": 4.002357072419494,
-        "coverage": 0.3999999999999999
+        "need_usd_m": 2.949085215942315,
+        "allocation_usd_m": 1.179634086376926,
+        "coverage": 0.4000000000000001
       },
       {
         "category_id": "special",
@@ -269,9 +235,9 @@
   },
   "figures": [
     "fig1_dusman_deger.png",
-    "fig2_yelpaze_top4.png",
+    "fig2_tahmin_top4.png",
     "fig3_ihtiyac.png",
-    "fig4_dagilim_W3_p50.png",
+    "fig4_dagilim_W3.png",
     "fig5_tarama_acik.png",
     "fig6_tarama_karsilama.png"
   ]

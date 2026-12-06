@@ -1,6 +1,6 @@
 """T10 — optimizer (SPEC §12, §18.2, §18.4) on the REAL planner output (outputs/budget_need.csv).
 
-W = 3, P50, every sweep fraction: sum x <= B; x >= 0; floors met or status floors_relaxed; fraction >= 1 -> total
+W = 3, every sweep fraction: sum x <= B; x >= 0; floors met or status floors_relaxed; fraction >= 1 -> total
 shortfall <= 1e-6 x total need; objective non-increasing in B; coverage <= cap + 1e-9. Every allocation (all runs in
 allocations_summary.csv and every budget_sweep.csv row) equals an independently computed exact optimum: the problem
 is separable convex piecewise-linear, so a greedy allocation by marginal value per USD (c_j * p_k per shortfall band
@@ -17,7 +17,7 @@ import pytest
 from sbai.config import load_settings
 from sbai.optimizer import need_for, optimizer_config, solve
 
-W, SCEN = 3, "p50"
+W = 3
 RT = {"float_precision": "round_trip"}
 
 
@@ -32,14 +32,13 @@ def ocfg_raw(cfg):
 
 @pytest.fixture(scope="module")
 def need_all(outputs, need):
-    return pd.read_csv(need(outputs / "budget_need.csv"), dtype={"category_id": str, "name_tr": str, "scenario": str},
-                       **RT)
+    return pd.read_csv(need(outputs / "budget_need.csv"), dtype={"category_id": str, "name_tr": str}, **RT)
 
 
 @pytest.fixture(scope="module")
 def setup(root, need_all):
     settings = load_settings(root=root)
-    return optimizer_config(settings), need_for(need_all, W, SCEN)
+    return optimizer_config(settings), need_for(need_all, W)
 
 
 # ---------------------------------------------------------------------------
@@ -149,11 +148,12 @@ def _check_solution(alloc: pd.DataFrame, summ: dict, B: float, ocfg, where: str)
 # Tests
 # ---------------------------------------------------------------------------
 
-def test_t10_sweep_w3_p50(setup, ocfg_raw, outputs, need):
+def test_t10_sweep_w3(setup, ocfg_raw, outputs, need):
     ocfg, rows = setup
     total = float(rows["need_usd_m"].sum())
     sweep = pd.read_csv(need(outputs / "budget_sweep.csv"), **RT)
-    sw = sweep[(sweep["window"] == W) & (sweep["scenario"] == SCEN)].reset_index(drop=True)
+    assert "scenario" not in sweep.columns
+    sw = sweep[sweep["window"] == W].reset_index(drop=True)
     assert np.allclose(sorted(sw["fraction"]), sorted(ocfg_raw["sweep"]), rtol=0, atol=1e-12)
     prev_obj = math.inf
     for f in sorted(ocfg_raw["sweep"]):
@@ -178,30 +178,35 @@ def test_t10_sweep_w3_p50(setup, ocfg_raw, outputs, need):
 
 
 def test_t10_every_sweep_row_is_the_exact_optimum(ocfg_raw, need_all, outputs, need):
-    """All (W, s) x fractions in budget_sweep.csv (allocation = coverage x need) vs the greedy optimum."""
+    """All windows x fractions in budget_sweep.csv (allocation = coverage x need) vs the greedy optimum."""
     sweep = pd.read_csv(need(outputs / "budget_sweep.csv"), **RT)
-    assert len(sweep) == need_all[["window", "scenario"]].drop_duplicates().shape[0] * len(ocfg_raw["sweep"])
+    assert "scenario" not in need_all.columns
+    assert len(sweep) == need_all["window"].nunique() * len(ocfg_raw["sweep"])
     for r in sweep.itertuples(index=False):
-        rows = need_all[(need_all["window"] == r.window) & (need_all["scenario"] == r.scenario)].reset_index(drop=True)
+        rows = need_all[need_all["window"] == r.window].reset_index(drop=True)
         assert math.isclose(r.budget_usd_m, r.fraction * rows["need_usd_m"].sum(), rel_tol=1e-12)
         x = np.array([0.0 if math.isnan(getattr(r, f"coverage_{j}")) else getattr(r, f"coverage_{j}") * n
                       for j, n in zip(rows["category_id"], rows["need_usd_m"])])
         assert_matches_greedy(x, r.objective, rows, r.budget_usd_m, ocfg_raw,
-                              f"sweep W={r.window} {r.scenario} f={r.fraction}")
+                              f"sweep W={r.window} f={r.fraction}")
 
 
 def test_t10_written_allocations(setup, ocfg_raw, need_all, outputs, need):
     """Every allocation in allocations_summary.csv (examples + user budgets) satisfies the constraints and equals
     the exact optimum."""
     ocfg, _ = setup
-    summ = pd.read_csv(need(outputs / "allocations_summary.csv"), dtype={"scenario": str, "status": str}, **RT)
-    assert not summ.duplicated(["window", "scenario", "budget_usd_m"]).any()
+    summ = pd.read_csv(need(outputs / "allocations_summary.csv"), dtype={"status": str}, **RT)
+    assert "scenario" not in summ.columns
+    assert not summ.duplicated(["window", "budget_usd_m"]).any()
+    # the report's example (W = 3, 0.8 x need) exists
+    total3 = need_all.loc[need_all["window"] == 3, "need_usd_m"].sum()
+    assert any(r.window == 3 and math.isclose(r.budget_usd_m, 0.8 * total3, rel_tol=1e-9) for r in summ.itertuples())
     for r in summ.itertuples(index=False):
-        alloc = pd.read_csv(need(outputs / f"allocation_W{r.window}_{r.scenario}_B{round(r.budget_usd_m)}.csv"),
+        alloc = pd.read_csv(need(outputs / f"allocation_W{r.window}_B{round(r.budget_usd_m)}.csv"),
                             keep_default_na=False, na_values=[""], **RT)
-        g = need_all[(need_all["window"] == r.window) & (need_all["scenario"] == r.scenario)].reset_index(drop=True)
+        g = need_all[need_all["window"] == r.window].reset_index(drop=True)
         assert np.allclose(alloc["need_usd_m"], g["need_usd_m"], rtol=1e-12, atol=0)
-        where = f"W={r.window} {r.scenario} B={r.budget_usd_m}"
+        where = f"W={r.window} B={r.budget_usd_m}"
         _check_solution(alloc, r._asdict(), float(r.budget_usd_m), ocfg, where)
         gr = assert_matches_greedy(alloc["allocation_usd_m"].to_numpy(float), r.objective, g, r.budget_usd_m,
                                    ocfg_raw, where)
@@ -213,7 +218,7 @@ def test_t10_written_allocations(setup, ocfg_raw, need_all, outputs, need):
 
 @pytest.mark.parametrize("scale", [0.0, 0.5])
 def test_t10_floors_relaxed(setup, ocfg_raw, scale):
-    """B below the floor total (W = 3, P50, real need): status floors_relaxed, phi = B / floor total, the floors are
+    """B below the floor total (W = 3, real need): status floors_relaxed, phi = B / floor total, the floors are
     scaled and nothing else is funded, the shadow value is NaN (§18.2), and the result is the exact optimum."""
     ocfg, rows = setup
     needv = rows["need_usd_m"].to_numpy(float)

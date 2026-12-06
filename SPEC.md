@@ -11,8 +11,9 @@ One forecast period = one calendar month.
 1. Ingest REAL daily war data: (a) Ukrainian General Staff (GS) daily cumulative claims of Russian losses,
    (b) Oryx visually-confirmed equipment losses of both sides (daily snapshots by equipment type).
 2. Build a monthly panel of loss/expenditure flows per (source, side, category).
-3. Train/evaluate forecasting models (baselines, ETS, a global LightGBM model) with rolling-origin backtests and
-   forecast each series 1..5 months ahead with prediction intervals.
+3. Compare forecasting models (baselines, ETS, a global LightGBM model, an ensemble) in a rolling-origin backtest
+   over the last 12 months, and forecast every series 1..5 months ahead with ONE model, LightGBM (rev. 6: no per-series
+   model selection, no prediction intervals, a single scenario).
 4. Convert forecast units into money with documented unit costs → "what the enemy will spend/lose on what,
    and how much" for the next 1, 3 and 5 months.
 5. Budget planner: own required budget per own capability category = replacement of own forecast losses +
@@ -76,7 +77,7 @@ Month keys are strings `YYYY-MM` in all CSV outputs. Money is in **USD millions*
 ## 4. Stages
 
 - **Stage 1:** §5 fetch, §6 GS ingest, §7 Oryx ingest, §8 panel + quality report, CLI `fetch`, `build`; tests T1–T5.
-- **Stage 2:** §9 features, models, backtest, selection, intervals, final forecast; CLI `backtest`, `forecast`; tests T6–T7.
+- **Stage 2:** §9 features, models, backtest + model comparison, final forecast; CLI `backtest`, `forecast`; tests T6–T7.
 - **Stage 3:** §10 costing, §11 planner, §12 optimizer, §13 report, §14 CLI `plan`, `optimize`, `report`, `all`,
   README (Turkish); tests T8–T11.
 
@@ -230,82 +231,75 @@ Features at (i, t), computed from data ≤ t only (NaN where unavailable):
   for `gs:RU:c` → log1p(`oryx:RU:c` at t) if that series exists, else NaN.
 Model: `lightgbm.LGBMRegressor(**config.forecast.lgbm)`. Ineligible series: excluded from training; forecast = `ma3`.
 
-### 9.4 Backtest — `python -I -m sbai backtest`
-- Origins: every month T from `start_month + min_history − 1` (2024-02) to `end_month − 1`.
-  For each T and h with `T + h ≤ end_month`, for every eligible series with `T − start_i + 1 ≥ min_history`:
-  compute all candidates. LightGBM is retrained for every (T, h).
-- `test_start = end_month − test_window_months + 1` (expected 2025-11). `window = 'test'` if target_month ≥ test_start,
-  else `'selection'`.
-- `outputs/backtest_predictions.csv`: `series_id,origin,h,target_month,model,pred,actual,window,scale,flags`.
-- Metrics per (series, h, model, window): n, MAE, RMSE, MASE, sMAPE, mean log error (`log1p(a) − log1p(p)`).
+### 9.4 Backtest — `python -I -m sbai backtest` (rev. 6)
+- Origins: the last `test_window_months` (12) months before end_month: T = `end_month − 12 … end_month − 1`
+  (2025-10 … 2026-09 for end_month 2026-10). For each T and h with `T + h ≤ end_month`, for every eligible series with
+  `T − start_i + 1 ≥ min_history`: compute **all** candidates from data ≤ T only. LightGBM is retrained for every
+  (T, h) on rows with `t + h ≤ T`. Points per series: 12, 11, 10, 9, 8 for h = 1..5. There is no selection/test split.
+- `outputs/backtest_predictions.csv`: `series_id,origin,h,target_month,model,pred,actual,scale,flags`.
+- Metrics per (series, h, model): n, MAE, RMSE, MASE, sMAPE, mean log error (`log1p(a) − log1p(p)`).
   MASE: per point `|a − p| / scale`, `scale` = mean |y_t − y_{t−1}| over the series' months ≤ origin (1.0 if 0).
   sMAPE per point `2|a−p|/(|a|+|p|)`, 0 when both are 0.
-- `outputs/backtest_metrics.csv` (per series) and `outputs/backtest_metrics_group.csv`
-  (mean of series MASE per (group, h, model, window)).
-- Runtime target: < 10 minutes.
+  `outputs/backtest_metrics.csv`: `series_id,group,h,model,n,mae,rmse,mase,smape,mean_log_error`.
+- Runtime target: < 10 minutes (≈ 15 s in practice).
 
-### 9.5 Model selection — `outputs/model_selection.csv`
-For each (series, h): among candidates with ≥ `min_selection_points` selection points, choose the lowest mean
-selection-window MASE; ties (|Δ| < 1e-12) broken by `tie_break_order`. If none qualifies → `ens`.
-Columns: `series_id,h,selected_model,sel_mase,test_mase_selected,test_mase_naive,test_mase_ma3,skill_vs_naive,
-test_coverage,q_lo,q_hi` where `skill_vs_naive = 1 − test_mase_selected / test_mase_naive`.
+### 9.5 Model comparison — `outputs/model_comparison.csv` (rev. 6; replaces model selection)
+A **cell** is one (series, h). For each scope ∈ {`overall` (key `all`), `horizon` (key `1`..`5`), `group` (key
+`gs_RU`/`oryx_RU`/`oryx_UA`), `category` (key = category)} and each model, over the cells of that key:
+`n_points` (Σ n), `n_cells`, `mase_mean`, `mase_median` (of the cells' MASE), `wins` (cells where the model has the
+lowest MASE; ties |Δ| < 1e-12 → the simpler model in the order of `forecast.candidates` = naive, ma3, snaive12, ets,
+lgbm, ens), `win_share = wins / cells`, `beats_naive_share` (share of cells with MASE < naive's; NaN for naive), `rank`
+by `mase_mean` within (scope, key) (1 = best; ties → simpler model). Columns:
+`scope,key,model,n_points,n_cells,mase_mean,mase_median,wins,win_share,beats_naive_share,rank`. The overall ranking is
+logged. The comparison is informational only: it does not choose the final model.
 
-### 9.6 Prediction intervals — online rolling-window split-conformal in log space (rev. 3)
-Residuals `e = log1p(actual) − log1p(pred)` of the selected model m for (i, h), ordered by target month.
-An interval issued at origin T uses the residual pool R(T) = the most recent `forecast.conformal_window` (24) residuals
-of (i, h, m) whose **target_month ≤ T** (already observed at T — no look-ahead).
-- If |R(T)| ≥ `min_residuals_for_series_interval` (8): (q_lo, q_hi) = `np.quantile(R(T), [0.1, 0.9])` (linear), basis `own`.
-- Else group pool: union over all series j of the same group (each with its own selected model for this h) of their most
-  recent 24 residuals with target_month ≤ T; if that pool has ≥ 8 residuals use it (basis `group`), else no interval
-  (NaN, flag `no_interval`).
-- Evaluation: every test point gets the interval issued at **its own origin** T (online; earlier test-window residuals
-  with target ≤ T may be used). Test coverage = share of test points with
-  `q_lo ≤ log1p(actual) − log1p(pred) ≤ q_hi`.
-- Production: T = end_month (all residuals observed) → the most recent 24.
-- `model_selection.csv`: `q_lo/q_hi` = production quantiles (+ `basis_prod`, `n_resid_prod`); `test_coverage` = online
-  test coverage; keep your extra diagnostic columns.
-- Rationale: the war has regime shifts (2026); a static pool from 2024–2025 under-covered (57–67 % vs 80 % in rev. 2).
+### 9.6 Final forecast — `python -I -m sbai forecast` (rev. 6)
+Origin = end_month. `forecast.final_model: lgbm` — for **every** eligible series and h = 1..5 the LightGBM direct model
+of horizon h trained on all eligible rows with `t + h ≤ end_month` (§9.3). Ineligible series (history <
+min_history_months; currently only `gs:RU:ugv`): `model = ma3_fallback`, `units = ma3`, flag `insufficient_history`.
+One value per series-month (no intervals). `forecast` reads only the panel (not the backtest outputs).
+- `outputs/forecasts_monthly.csv`: `series_id,source,side,category,origin,h,target_month,model,units,eligible,flags`
+- `outputs/forecasts_windows.csv`: `series_id,source,side,category,origin,window,units,eligible` with
+  `units = Σ_{h=1..W}` of the monthly values for W ∈ (1, 3, 5).
 
-### 9.7 Final forecast — `python -I -m sbai forecast`
-Origin = end_month. For each eligible series and h = 1..5: selected model refit on all data ≤ end_month
-(LightGBM rows with `t + h ≤ end_month`). `p50` = point forecast; `p10 = clip0(expm1(log1p(p50)+q_lo))`,
-`p90 = expm1(log1p(p50)+q_hi)` (production quantiles). Ineligible series: `model = ma3_fallback`, `p50 = ma3`,
-`p10 = p90 = NaN`, flag `insufficient_history`.
-- `outputs/forecasts_monthly.csv`: `series_id,source,side,category,origin,h,target_month,model,p10,p50,p90,eligible,flags`
-- `outputs/forecasts_windows.csv`: for W in (1, 3, 5): `units_p10/p50/p90 = Σ_{h=1..W}` of the monthly values
-  (comonotone sum — conservative for P10/P90; state this in the report).
+(Rev. 1–5 §9.5 model selection and §9.6 split-conformal intervals were **removed in rev. 6**, together with the config
+keys `tie_break_order`, `min_selection_points`, `interval_quantiles`, `min_residuals_for_series_interval`,
+`conformal_window` and the outputs `model_selection.csv`, `backtest_intervals.csv`, `backtest_metrics_group.csv`.)
 
 ## 10. Costing
 
 - Unit costs from `unit_costs.csv` (`unit_cost_usd_m`, `priced`). Unpriced categories → money NaN, excluded from
   money totals and flagged.
-- For every forecast/window row: `value_p10/p50/p90 = units × unit_cost`; `value_p50_low/high = value_p50 × sensitivity_multipliers`.
-- `outputs/enemy_spending_forecast.csv`: for `gs:RU:*` and `oryx:RU:*`, per window W and category: units p10/p50/p90,
-  unit_cost_usd_m, value_p10/p50/p90, value_p50_low/high, priced, plus one `TOTAL` row per (source, W) summing priced rows.
+- For every window row: `value_usd_m = units × unit_cost`; `value_low_usd_m / value_high_usd_m = value_usd_m ×
+  sensitivity_multipliers` (0.5 / 1.5).
+- `outputs/enemy_spending_forecast.csv`: for `gs:RU:*` and `oryx:RU:*`, per window W and category:
+  `source,side,window,category,series_id,units,unit_cost_usd_m,value_usd_m,value_low_usd_m,value_high_usd_m,priced,
+  eligible,flags`, plus one `TOTAL` row per (source, W) summing priced rows.
 - `outputs/own_loss_forecast.csv`: same for `oryx:UA:*`.
 - `outputs/backtest_value.csv`: for each backtest (origin, h) where all priced `gs:RU` series have a prediction:
-  monetized total actual vs. predicted, for (a) each series' selected model for that h and (b) `naive`;
-  `ape = |pred − actual| / actual`. Summary: MAPE per h on the test window for both.
+  monetized total actual vs. predicted, for (a) the final model `lgbm` and (b) `naive`
+  (`pred_lgbm_usd_m`, `pred_naive_usd_m`, `ape_lgbm`, `ape_naive`; `ape = |pred − actual| / actual`).
+  `backtest_value_summary.csv`: MAPE per h for both (`h,n_points,mape_lgbm,mape_naive`).
 
-## 11. Planner — `python -I -m sbai plan [--window W] [--scenario p50|p90]`
+## 11. Planner — `python -I -m sbai plan [--window W]`
 
 - κ: if `auto` → `UKR sipri_milex(kappa_year) / RUS sipri_milex(kappa_year)` from `official_budgets.csv`
   (expected 84.1 / 190 = 0.442632).
-- For W ∈ report_windows, s ∈ {p50, p90}:
-  - `enemy_value_c = Σ_{h=1..W} value_s` of enemy series (`planner.enemy_source`, default `gs`), priced only
-  - `own_value_c = Σ_{h=1..W} value_s` of `oryx:UA:c`, priced only
+- For W ∈ report_windows (single scenario, rev. 6):
+  - `enemy_value_c = value_usd_m` (window W) of enemy series (`planner.enemy_source`, default `gs`), priced only
+  - `own_value_c = value_usd_m` (window W) of `oryx:UA:c`, priced only
   - `replacement_j = Σ_{c: replacement_map[c] = j} own_value_c`
   - `threat_j = κ × Σ_c threat_map[c][j] × enemy_value_c`
   - `need_j = replacement_j + threat_j`, `share_j = need_j / Σ_j need_j`
-- `outputs/budget_need.csv`: `window,scenario,category_id,name_tr,replacement_usd_m,threat_usd_m,need_usd_m,share,kappa,enemy_source`
+- `outputs/budget_need.csv`: `window,category_id,name_tr,replacement_usd_m,threat_usd_m,need_usd_m,share,kappa,enemy_source`
 - `outputs/planner_context.json` (plausibility context only):
   - enemy official budget per target month: RUS `national_defence` of the target month's year / 12
     (2026 → 12121.0 bn RUB budget law; 2027 → 17100 bn RUB draft — mark the status), converted with FX 84.411 RUB/USD;
-    per window: official enemy budget for the window vs. forecast enemy value P50 (ratio);
+    per window: official enemy budget for the window vs. forecast enemy value (`forecast_enemy_value_usd_m`, ratio);
   - own official budget: UKR 2026 `defence_security_usd` 97.6 bn USD / 12 per month (2026 used as proxy for 2027 months,
-    flagged); ratio of own need P50 to it per window.
+    flagged); own need per window (`need_usd_m`) and `ratio_need_to_official`.
 
-## 12. Optimizer — `python -I -m sbai optimize --window W --budget-usd-m B [--scenario p50]`
+## 12. Optimizer — `python -I -m sbai optimize --window W --budget-usd-m B`
 
 Active categories: `need_j > 1e-9` (others: allocation 0, status `no_need`).
 Criticality: `T_j = threat_j / Σ threat` (0 if Σ threat = 0); `c_j = (1 − β) + β · T_j / mean_active(T)` (c_j = 1 if the mean is 0).
@@ -319,13 +313,13 @@ LP (scipy `linprog(method='highs')`), variables per active j: `x_j`, `s_{j,1..4}
 - `Σ_j x_j ≤ B`
 - If `Σ_j f_j need_j > B`: scale all floors by `φ = B / Σ f_j need_j`, solve, status `floors_relaxed` (report φ).
 - Solver status ≠ 0 → raise.
-Outputs per run: `outputs/allocation_W{W}_{s}_B{round(B)}.csv` with
+Outputs per run: `outputs/allocation_W{W}_B{round(B)}.csv` with
 `category_id,name_tr,need_usd_m,allocation_usd_m,coverage,shortfall_usd_m,surplus_usd_m,criticality,floor`; and one
-row appended (no duplicates for identical (W, s, B)) to `outputs/allocations_summary.csv`:
-`window,scenario,budget_usd_m,allocated_usd_m,unallocated_usd_m,total_need_usd_m,total_shortfall_usd_m,objective,status,phi,shadow_value_per_usd_m`
+row appended (no duplicates for identical (W, B)) to `outputs/allocations_summary.csv`:
+`window,budget_usd_m,allocated_usd_m,unallocated_usd_m,total_need_usd_m,total_shortfall_usd_m,objective,status,phi,shadow_value_per_usd_m`
 where `shadow_value_per_usd_m = −(dual of the budget constraint)` from `res.ineqlin.marginals` (≥ 0).
-Sweep: for each (W, s) and fraction f in `sweep_fractions`, B = f × Σ need → `outputs/budget_sweep.csv`
-(`window,scenario,fraction,budget_usd_m,total_shortfall_usd_m,objective` + `coverage_<category_id>` columns).
+Sweep: for each W and fraction f in `sweep_fractions`, B = f × Σ need → `outputs/budget_sweep.csv`
+(`window,fraction,budget_usd_m,total_shortfall_usd_m,objective` + `coverage_<category_id>` columns).
 Post-check: `Σ x ≤ B (1 + 1e-9) + 1e-9`.
 
 ## 13. Report — `python -I -m sbai report`
@@ -334,42 +328,46 @@ Turkish. Self-contained `outputs/report.html` (inline CSS, figures embedded as b
 (figures referenced from `outputs/figures/`). matplotlib Agg backend, DejaVu Sans. Turkish number format in the report
 (thousands `.`, decimal `,`); money as "milyon USD" with 1 decimal and totals also in "milyar USD".
 Sections, in this order:
-1. **Yönetici özeti** — for W = 1, 3, 5 (P50): enemy forecast total value and top-3 categories; own need total and
-   category shares; optimized allocation for B = 0.8 × need (W = 3, P50) with coverages; a short interpretation.
+1. **Yönetici özeti** — for W = 1, 3, 5: enemy forecast total value and top-3 categories; own need total and
+   category shares; optimized allocation for B = 0.8 × need (W = 3) with coverages; a short interpretation.
 2. **Veri kaynakları ve doğrulama** — table from MANIFEST (source, repo, commit, commit date, files, date range);
    unit-cost table (category, cost, derivation, source); official budget rows used; the sentence
    "Bu çalışmada sentetik, simüle edilmiş veya uydurulmuş veri kullanılmamıştır." plus how this is verified (T1, T11).
 3. **Veri kalitesi** — series table (start, months, eligible, clipped), taxonomy events (count + examples),
    level-shift table (flag GS `uav` and `vehicles` increases in 2026), series-start overrides, and a partial-month
-   sanity check: for each GS series, `pace = flow_so_far / (p50(h=1) × days_covered / days_in_month)` (display only;
+   sanity check: for each GS series, `pace = flow_so_far / (forecast(h=1) × days_covered / days_in_month)` (display only;
    label it "Kasım ilk N gün temposu / tahmin").
-4. **Yöntem** — candidates, features, direct multi-horizon, rolling-origin backtest, selection/test split, conformal intervals.
-5. **Model başarımı** — test-window table per group and h: mean MASE (selected vs naive vs ma3), skill, coverage
-   (target 80%); selected-model frequency; monetized total backtest MAPE per h (selected vs naive).
-6. **Düşman harcama tahmini** — per W: table (category, units P50 [P10–P90], unit cost, value P50, low–high cost
-   sensitivity) for GS (primary) and a compact Oryx-RU comparison; mark rows where `p50(h=5) / y(end_month)` is > 1.5 or
-   < 0.67 as "güçlü değişim öngörüsü"; stacked-bar chart of P50 value by category for
-   W = 1, 3, 5; fan charts (last 24 months + P10/P50/P90 for h = 1..5) for the top-4 enemy categories by W = 5 value.
-7. **İhtiyaç bütçesi** — per W and scenario: replacement, threat, total, share by own category; stacked-bar chart;
+4. **Yöntem** — candidates, features, direct multi-horizon, LightGBM as the single final model, the 12-month backtest.
+5. **Model karşılaştırması** (rev. 6) — from `model_comparison.csv`: overall ranking table (model, ortalama MASE,
+   medyan MASE, kazandığı hücre sayısı, Naive'i yenme oranı), best model per horizon, per group; 3–5 "bulgular" bullets
+   generated only from the numbers; one sentence that the final forecast uses LightGBM for all series as the project's
+   main model; monetized total backtest MAPE per h (lgbm vs naive).
+6. **Düşman harcama tahmini** — per W: table (category, units, unit cost, value, low–high cost sensitivity) for GS
+   (primary) and a compact Oryx-RU comparison; mark rows where `forecast(h=5) / y(end_month)` is > 1.5 or < 0.67 as
+   "güçlü değişim öngörüsü"; stacked-bar chart of value by category for W = 1, 3, 5; line charts (last 24 months +
+   the LightGBM forecast for h = 1..5, no band) for the top-4 enemy categories by W = 5 value.
+7. **İhtiyaç bütçesi** — per W: replacement, threat, total, share by own category; stacked-bar chart;
    plausibility context from `planner_context.json`.
-8. **Verilen bütçeyle optimal dağılım** — allocation tables for the example budgets (0.8 and 1.0 × need; W = 3; P50 and
-   P90) and the user budget if given; need-vs-allocation chart; budget-sweep chart (total shortfall vs budget fraction
+8. **Verilen bütçeyle optimal dağılım** — allocation tables for the example budgets (0.8 and 1.0 × need; W = 3) and
+   the user budget if given; need-vs-allocation chart; budget-sweep chart (total shortfall vs budget fraction
    and coverage per category).
 9. **Varsayımlar ve sınırlılıklar** — must include: GS numbers are Ukrainian official claims (likely overstated);
    Oryx is a visually confirmed lower bound and reflects documentation dates (batch updates); unit costs are average
    implied values from Forbes-Ukraine-based totals (minfin), the UAV cost is highly uncertain; personnel cost covers the
    sign-on bonus only; `threat_map` and κ are policy assumptions; ammunition, fuel, salaries and aid are not modelled;
-   2026 structural shifts; comonotone interval sums; no causal claims.
+   2026 structural shifts; single-value forecasts (no intervals); no causal claims.
 10. **Nasıl çalıştırılır** — CLI commands.
-Also write `outputs/run_summary.json` with the key numbers (end_month, n_series, test MASE per h selected vs naive,
-coverage, enemy totals per W (P50), own need per W and scenario, κ, example allocation).
+Also write `outputs/run_summary.json` with the key numbers (end_month, n_series, final_model, backtest origins, overall
+model comparison, best model per h, monetized backtest MAPE per h, enemy totals per W, own need per W, κ, example
+allocation). Figures: `fig1_dusman_deger.png`, `fig2_tahmin_top4.png`, `fig3_ihtiyac.png`, `fig4_dagilim_W3.png`,
+`fig5_tarama_acik.png`, `fig6_tarama_karsilama.png`.
 
 ## 14. CLI — `python -I -m sbai <command> [--config config/default.yaml]`
 
-`fetch [--latest] [--force]`, `build`, `backtest`, `forecast`, `plan [--window W] [--scenario s]`,
-`optimize --window W --budget-usd-m B [--scenario s]`, `report`,
-`all [--budget-usd-m B] [--window W (default 3)] [--scenario s (default p50)] [--latest]` = fetch → build → backtest →
-forecast → plan → optimize (examples + sweep for W ∈ {1,3,5}, s ∈ {p50,p90}, plus the user budget if given) → report;
+`fetch [--latest] [--force]`, `build`, `backtest`, `forecast`, `plan [--window W]`,
+`optimize --window W --budget-usd-m B`, `report`,
+`all [--budget-usd-m B] [--window W (default 3)] [--latest]` = fetch → build → backtest →
+forecast → plan → optimize (examples + sweep for W ∈ {1,3,5}, plus the user budget if given) → report;
 finish with a short Turkish summary on stdout. Log to stdout and `outputs/run.log`. Each step reads earlier steps'
 files from disk and fails with a clear message if they are missing.
 
@@ -385,14 +383,15 @@ files from disk and fails with a clear message if they are missing.
   matches, `gs:RU:ugv` ineligible, `oryx:RU:uav` starts 2022-12 and `oryx:UA:uav` starts 2023-04 (overrides).
 - **T6** no feature leakage: for origins {2024-02, 2025-06, end_month−1}: features at T from the full panel equal the
   features from the panel truncated at T (NaN-aware exact equality); every LightGBM training row for (T, h) has t + h ≤ T.
-- **T7** backtest windows: `test_start = end_month − 11`; selection targets < test_start ≤ test targets;
-  no duplicate (series, origin, h, model); (rev. 3) for every test point, the residual pool used for its interval
-  contains only residuals with target_month ≤ that point's origin, and at most 24 per series; the LightGBM feature list
-  contains no calendar features.
+- **T7** (rev. 6) backtest: origins are exactly the last 12 months; every candidate for every eligible series and
+  (T, h) with T + h ≤ end_month (12..8 points per series); no duplicate (series, origin, h, model); no leakage: the
+  predictions of the first and last origin recomputed from the panel truncated at T are identical; the LightGBM
+  feature list contains no calendar features; `model_comparison.csv` agrees with an independent recomputation from
+  `backtest_metrics.csv` (means, medians, wins, win/beats-naive shares, ranks).
 - **T8** costing: `value = units × unit_cost` for priced, NaN for unpriced; minfin 2026-11-24 totals / GS cumulative
   (latest record ≤ 2026-11-24) within 0.5 % of `unit_costs.csv`.
 - **T9** planner: Σ threat = κ × Σ enemy priced value (rel. tol 1e-9); Σ replacement = Σ own priced value.
-- **T10** optimizer (real planner output, W = 3, P50, every sweep fraction): Σx ≤ B; x ≥ 0; floors met or
+- **T10** optimizer (real planner output, W = 3, every sweep fraction): Σx ≤ B; x ≥ 0; floors met or
   `floors_relaxed`; fraction ≥ 1 → total shortfall ≤ 1e-6 × total need; objective non-increasing in B;
   coverage ≤ cap + 1e-9.
 - **T11** static scan of `src/sbai/*.py`: forbid `np.random`, `numpy.random`, `import random`, `from random`,
@@ -450,7 +449,7 @@ end_month → raise. Eligibility is computed **after** the overrides are applied
 only. Mention this policy assumption in report section 9.
 
 17.8 **Report (§13) additions.**
-- Section 5: one-sided upper coverage of P90 on the test window = share of test points with `actual ≤ p90`, per h
+- ~~Section 5: one-sided upper coverage of P90~~ (obsolete since rev. 6: no intervals). Was: one-sided upper coverage of P90 on the test window = share of test points with `actual ≤ p90`, per h
   (and in `run_summary.json`). Say clearly what the empirical coverage means for the P90 budget scenario.
 - Section 9: after the overrides, Oryx combat-UAV counts are tiny (RU 22 units in 47 months, UA 12 in 43), so the own
   UAV replacement need is ≈ 0 and the UAV/EW budget comes almost entirely from the threat side.
@@ -458,7 +457,8 @@ only. Mention this policy assumption in report section 9.
 
 ## 18. Rev. 5 — final-audit fixes (SUPERSEDE earlier sections where they conflict)
 
-18.1 **No look-ahead in the test evaluation (§9.4/§9.5).** Let `S = end_month − test_window_months` (= 2025-10).
+18.1 **(Obsolete since rev. 6 — the backtest covers only the last 12 months and there is no selection window.)**
+**No look-ahead in the test evaluation (§9.4/§9.5).** Let `S = end_month − test_window_months` (= 2025-10).
 Selection window = backtest points with `target_month ≤ S`. **Test window = points with `origin ≥ S`** (so test targets
 start at S + h). Points with `origin < S < target_month` belong to neither window and are excluded from selection, test
 metrics, test coverage and the monetized backtest summary (they stay in `backtest_predictions.csv` with
@@ -477,10 +477,10 @@ re-run `<step>`" (`build` is the producer of the config hashes it reads; `plan` 
 Rewrite the report §2 sentence about T12 so it is exactly true.
 
 18.4 **Tests that can catch real bugs.**
-- **T13 (new)** independent recomputation from `monthly_panel.csv`: every backtest row's actual, window (18.1), scale
-  (months ≤ origin only), naive / ma3 / snaive12 (incl. fallback flags); per-(series, h, model, window) metrics; the
-  selection with tie-break order; the production quantiles; and every final p10/p50/p90 in `forecasts_monthly.csv`
-  plus the window sums. (Do not import sbai's model/backtest code in the test.)
+- **T13 (new; rev. 6 form)** independent recomputation from `monthly_panel.csv`: every backtest row's actual, scale
+  (months ≤ origin only), naive / ma3 / snaive12 (incl. fallback flags), ens; per-(series, h, model) metrics; and every
+  final forecast in `forecasts_monthly.csv` (LightGBM for every eligible series by an independent LightGBM fit, ma3 for
+  ineligible ones) plus the window sums. (Do not import sbai's model/backtest code in the test.)
 - **T10** additionally compares every allocation (summary runs and sweep) with an independently computed exact optimum:
   the problem is separable convex piecewise-linear, so a greedy allocation by marginal value per USD
   (`c_j · p_k` per band, then `ε · c_j` for surplus up to the cap, floors first) is exact; tolerance 1e-6 × max(1, B).
@@ -491,7 +491,20 @@ Rewrite the report §2 sentence about T12 so it is exactly true.
 - Section 1 (Yönetici özeti) adds one sentence: the need is ~97–98 % threat-driven and the UAV category is ~46 % of
   the enemy value at a highly uncertain unit cost, so the budget split mainly reflects `threat_map`, κ and the UAV
   unit cost (state the actual computed percentages).
-- Section 5 states the 18.1 test-window definition and the number of test points per h.
+- Section 5 states the backtest origins (last 12 months) and the number of test points per h.
+
+## 19. Rev. 6 — simplification (SUPERSEDES earlier sections where they conflict)
+
+The project must be easy to explain, so:
+- **One final model:** LightGBM (`forecast.final_model: lgbm`) forecasts every eligible series and every horizon
+  (§9.6). Ineligible series keep the ma3 fallback.
+- **No per-series model selection and no prediction intervals:** removed `model_selection.csv`,
+  `backtest_intervals.csv`, `backtest_metrics_group.csv`, the conformal code and the related config keys.
+- **Model comparison instead of selection:** all six models are backtested on the last 12 months only and compared in
+  `model_comparison.csv` (§9.5); the report presents the comparison in section 5 "Model karşılaştırması".
+- **Single scenario everywhere:** plain column names (`units`, `value_usd_m`, `value_low_usd_m`, `value_high_usd_m`),
+  no `scenario` column in `budget_need.csv`, `allocations_summary.csv`, `budget_sweep.csv`; allocation files
+  `allocation_W{W}_B{round(B)}.csv`; no `planner.scenarios` config and no `--scenario` CLI option.
 
 ## 16. Stage report (what you return after each stage)
 

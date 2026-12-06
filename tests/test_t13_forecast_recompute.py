@@ -1,19 +1,15 @@
-"""T13 — independent recomputation of the forecasting stage from monthly_panel.csv (SPEC §18.4). Nothing from sbai is
-imported: the rules of SPEC §9 / §18.1 are re-implemented here.
+"""T13 — independent recomputation of the forecasting stage from monthly_panel.csv (SPEC §9, rev. 6). Nothing from
+sbai is imported: the rules are re-implemented here.
 
-- every backtest row: the expected (series, origin, h, model) set, target month, actual, window (§18.1), scale
-  (months <= origin only), naive / ma3 / snaive12 incl. the fallback flag, ens = mean(ets, lgbm, ma3);
-- per-(series, h, model, window) metrics and the group means;
-- the model selection with the tie-break order (selection window only);
-- the production quantiles (selected model's residuals, most recent `conformal_window` with target <= end_month,
-  own pool if >= min residuals, else the group pool);
-- every final p10/p50/p90 in forecasts_monthly.csv: p50 of naive/ma3/snaive12 directly, of ets by an independent
-  statsmodels fit, of lgbm by an independent LightGBM fit on an independently built feature table (SPEC §9.3), ens as
-  their mean; p10/p90 from p50 and the recomputed quantiles; and the window sums in forecasts_windows.csv.
+- every backtest row: the expected (series, origin, h, model) set with origins = the last 12 months, target month,
+  actual, scale (months <= origin only), naive / ma3 / snaive12 incl. the fallback flag, ens = mean(ets, lgbm, ma3);
+- the per-(series, h, model) metrics;
+- every final forecast in forecasts_monthly.csv: LightGBM for every eligible series and horizon, recomputed by an
+  independent LightGBM fit on an independently built feature table (SPEC §9.3); ma3 for ineligible series; and the
+  window sums in forecasts_windows.csv.
 """
 
 import math
-import warnings
 from collections import defaultdict
 
 import numpy as np
@@ -21,7 +17,6 @@ import pandas as pd
 import pytest
 
 RT = {"float_precision": "round_trip", "keep_default_na": False, "na_values": [""]}
-TIE = 1e-12
 GROUPS = ["gs_RU", "oryx_RU", "oryx_UA"]
 FEATURES = [f"lag{k}" for k in range(1, 7)] + ["ma3_l", "ma6_l", "ma12_l", "std6", "mom1", "mom3", "dev6", "category",
                                                 "group", "x_gs_personnel_lag1", "x_gs_personnel_mom3",
@@ -83,16 +78,11 @@ def _scale(y, j):
     return sc if sc > 0 else 1.0
 
 
-def _window(origin, target, S):
-    return "test" if origin >= S else ("selection" if target <= S else "excluded")
-
-
 @pytest.fixture(scope="module")
 def recomputed(cfg, fc, panel, preds):
-    """Backtest rows with independently recomputed actual / window / scale (and the file's predictions)."""
+    """Backtest rows with independently recomputed actual / scale (and the file's predictions)."""
     S, end = panel
-    sel_end = madd(end, -int(fc["test_window_months"]))
-    first = madd(cfg["panel"]["start_month"], int(fc["min_history_months"]) - 1)
+    first = madd(end, -int(fc["test_window_months"]))       # origins: the last 12 months (end-12 .. end-1)
     expected = set()
     T = first
     while T <= madd(end, -1):
@@ -109,10 +99,9 @@ def recomputed(cfg, fc, panel, preds):
         s = S[r.series_id]
         j = s["pos"][r.origin]
         tm = madd(r.origin, r.h)
-        rows.append((s["y"][s["pos"][tm]] if tm in s["pos"] else math.nan, _window(r.origin, tm, sel_end),
-                     _scale(s["y"], j), s["group"]))
-    p["actual_x"], p["window_x"], p["scale_x"], p["group"] = zip(*rows)
-    return {"p": p, "expected": expected, "S": sel_end, "end": end}
+        rows.append((s["y"][s["pos"][tm]] if tm in s["pos"] else math.nan, _scale(s["y"], j), s["group"]))
+    p["actual_x"], p["scale_x"], p["group"] = zip(*rows)
+    return {"p": p, "expected": expected, "end": end}
 
 
 # ---------------------------------------------------------------------------
@@ -128,7 +117,6 @@ def test_t13_backtest_rows(recomputed, panel):
                                            f"extra {len(got - recomputed['expected'])}")
     assert (p["target_month"] == [madd(o, h) for o, h in zip(p["origin"], p["h"])]).all()
     assert np.allclose(p["actual"], p["actual_x"], rtol=0, atol=1e-9), "actual != panel value of the target month"
-    assert (p["window"] == p["window_x"]).all(), "window labels differ from SPEC 18.1"
     assert np.allclose(p["scale"], p["scale_x"], rtol=1e-12, atol=0), "scale must use the months <= origin only"
     bad = defaultdict(list)
     for r in p[p["model"].isin(["naive", "ma3", "snaive12"])].itertuples(index=False):
@@ -150,13 +138,11 @@ def test_t13_backtest_rows(recomputed, panel):
 
 
 # ---------------------------------------------------------------------------
-# B. metrics, C. selection
+# B. metrics
 # ---------------------------------------------------------------------------
 
-@pytest.fixture(scope="module")
-def metrics_x(recomputed):
-    p = recomputed["p"]
-    p = p[p["window_x"] != "excluded"].copy()
+def test_t13_metrics(recomputed, outputs, need):
+    p = recomputed["p"].copy()
     a, f = p["actual_x"].to_numpy(float), p["pred"].to_numpy(float)
     p["ae"] = np.abs(a - f)
     p["se"] = (a - f) ** 2
@@ -164,143 +150,22 @@ def metrics_x(recomputed):
     den = np.abs(a) + np.abs(f)
     p["sape"] = np.where(den == 0, 0.0, 2 * p["ae"] / np.where(den == 0, 1.0, den))
     p["le"] = np.log1p(a) - np.log1p(f)
-    m = (p.groupby(["series_id", "h", "model", "window_x"])
+    m = (p.groupby(["series_id", "h", "model"])
          .agg(n=("ae", "size"), mae=("ae", "mean"), mse=("se", "mean"), mase=("ase", "mean"), smape=("sape", "mean"),
-              mle=("le", "mean"), group=("group", "first")).reset_index().rename(columns={"window_x": "window"}))
+              mle=("le", "mean"), group=("group", "first")).reset_index())
     m["rmse"] = np.sqrt(m.pop("mse"))
-    return m
-
-
-def test_t13_metrics(metrics_x, outputs, need):
     got = pd.read_csv(need(outputs / "backtest_metrics.csv"), **RT)
-    mm = metrics_x.merge(got, on=["series_id", "h", "model", "window"], how="outer", suffixes=("", "_f"),
-                         indicator=True)
-    assert (mm["_merge"] == "both").all(), "metric rows differ (excluded points must have no metrics)"
-    assert (mm["n"] == mm["n_f"]).all()
+    mm = m.merge(got, on=["series_id", "h", "model"], how="outer", suffixes=("", "_f"), indicator=True)
+    assert (mm["_merge"] == "both").all(), "metric rows differ"
+    assert (mm["n"] == mm["n_f"]).all() and (mm["group"] == mm["group_f"]).all()
     for c, cf in (("mae", "mae_f"), ("rmse", "rmse_f"), ("mase", "mase_f"), ("smape", "smape_f"),
                   ("mle", "mean_log_error")):
         assert np.allclose(mm[c], mm[cf], rtol=1e-9, atol=1e-12), f"metric {c} differs"
-    grp = pd.read_csv(need(outputs / "backtest_metrics_group.csv"), **RT)
-    gx = metrics_x.groupby(["group", "h", "model", "window"]).agg(mase_mean=("mase", "mean"), n_points=("n", "sum"),
-                                                                  n_series=("series_id", "nunique")).reset_index()
-    gm = gx.merge(grp, on=["group", "h", "model", "window"], how="outer", suffixes=("", "_f"), indicator=True)
-    assert (gm["_merge"] == "both").all()
-    assert np.allclose(gm["mase_mean"], gm["mase_mean_f"], rtol=1e-9, atol=1e-12)
-    assert (gm["n_points"] == gm["n_points_f"]).all() and (gm["n_series"] == gm["n_series_f"]).all()
-
-
-@pytest.fixture(scope="module")
-def selection_x(metrics_x, fc, panel):
-    S, _ = panel
-    M = {(r.series_id, int(r.h), r.model, r.window): (int(r.n), float(r.mase)) for r in metrics_x.itertuples()}
-    order = list(fc["tie_break_order"])
-    out = {}
-    for sid, s in S.items():
-        if not s["eligible"]:
-            continue
-        for h in fc["horizons"]:
-            q = {m: M[(sid, h, m, "selection")][1] for m in fc["candidates"]
-                 if (sid, h, m, "selection") in M and M[(sid, h, m, "selection")][0] >= int(fc["min_selection_points"])}
-            if not q:
-                out[(sid, int(h))] = "ens"
-                continue
-            best = min(q.values())
-            out[(sid, int(h))] = min((m for m in q if q[m] - best < TIE), key=order.index)
-    return out, M
-
-
-def test_t13_selection(selection_x, outputs, need):
-    sel, M = selection_x
-    got = pd.read_csv(need(outputs / "model_selection.csv"), **RT)
-    assert set(zip(got["series_id"], got["h"].astype(int))) == set(sel) and len(got) == len(sel)
-    for r in got.itertuples(index=False):
-        k = (r.series_id, int(r.h))
-        m = sel[k]
-        assert r.selected_model == m, f"{k}: selected {r.selected_model}, recomputed {m}"
-        n_sel, sel_mase = M.get((*k, m, "selection"), (0, math.nan))
-        n_test, test_sel = M.get((*k, m, "test"), (0, math.nan))
-        naive, ma3 = M[(*k, "naive", "test")][1], M[(*k, "ma3", "test")][1]
-        assert close(r.sel_mase, sel_mase, 1e-9) and close(r.test_mase_selected, test_sel, 1e-9)
-        assert close(r.test_mase_naive, naive, 1e-9) and close(r.test_mase_ma3, ma3, 1e-9)
-        skill = 1 - test_sel / naive if naive > 0 else math.nan     # undefined when naive is perfect
-        assert close(r.skill_vs_naive, skill, 1e-9, 1e-12)
-        assert int(r.n_selection_points) == n_sel and int(r.n_test_points) == n_test
 
 
 # ---------------------------------------------------------------------------
-# D. production quantiles
+# C. final forecasts (independent LightGBM fit for the final origin), D. window sums
 # ---------------------------------------------------------------------------
-
-@pytest.fixture(scope="module")
-def quantiles_x(recomputed, selection_x, fc, panel):
-    sel, _ = selection_x
-    S, end = panel
-    p = recomputed["p"]
-    chosen = p[[sel.get((s, h)) == m for s, h, m in zip(p["series_id"], p["h"], p["model"])]]
-    res = defaultdict(list)       # (series, h) -> [(target, residual)] over ALL windows (§18.1: pools unchanged)
-    for r in chosen.itertuples(index=False):
-        res[(r.series_id, r.h)].append((r.target_month, math.log1p(r.actual_x) - math.log1p(r.pred)))
-    members = defaultdict(list)
-    for (sid, h), v in res.items():
-        v.sort()
-        members[(S[sid]["group"], h)].append(sid)
-    W, n_min, (ql, qh) = int(fc["conformal_window"]), int(fc["min_residuals_for_series_interval"]), \
-        fc["interval_quantiles"]
-
-    def recent(sid, h):
-        return [e for t, e in res.get((sid, h), []) if t <= end][-W:]
-
-    out = {}
-    for (sid, h) in sel:
-        own = recent(sid, h)
-        if len(own) >= n_min:
-            q = np.quantile(own, [ql, qh])
-            out[(sid, h)] = (float(q[0]), float(q[1]), "own", len(own))
-            continue
-        pool = [e for sj in members[(S[sid]["group"], h)] for e in recent(sj, h)]
-        if len(pool) >= n_min:
-            q = np.quantile(pool, [ql, qh])
-            out[(sid, h)] = (float(q[0]), float(q[1]), "group", len(pool))
-        else:
-            out[(sid, h)] = (math.nan, math.nan, "none", len(pool))
-    return out
-
-
-def test_t13_production_quantiles(quantiles_x, outputs, need):
-    got = pd.read_csv(need(outputs / "model_selection.csv"), dtype={"basis_prod": str}, **RT)
-    for r in got.itertuples(index=False):
-        lo, hi, basis, n = quantiles_x[(r.series_id, int(r.h))]
-        assert r.basis_prod == basis and int(r.n_resid_prod) == n, f"{r.series_id} h={r.h}: pool differs"
-        assert close(r.q_lo, lo, 0, 1e-12) and close(r.q_hi, hi, 0, 1e-12), f"{r.series_id} h={r.h}: quantiles"
-
-
-# ---------------------------------------------------------------------------
-# E. final forecasts (independent ETS and LightGBM fits for the final origin), F. window sums
-# ---------------------------------------------------------------------------
-
-def _ets_final(y: np.ndarray, H: int) -> dict:
-    from statsmodels.tsa.holtwinters import ExponentialSmoothing
-    fallback, cap = float(np.mean(y[-3:])), 10.0 * float(np.max(y))
-    try:
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore")
-            fit = ExponentialSmoothing(np.log1p(y.astype(float)), trend="add", damped_trend=True, seasonal=None,
-                                       initialization_method="estimated").fit(optimized=True)
-            f = np.asarray(fit.forecast(H), dtype=float)
-    except Exception:
-        return {h: (fallback, "ets_fallback:fit_error") for h in range(1, H + 1)}
-    out = {}
-    with np.errstate(over="ignore", invalid="ignore"):
-        for h in range(1, H + 1):
-            v = float(np.expm1(f[h - 1]))
-            if not math.isfinite(v):
-                out[h] = (fallback, "ets_fallback:non_finite")
-            elif max(v, 0.0) > cap:
-                out[h] = (fallback, "ets_fallback:too_large")
-            else:
-                out[h] = (max(v, 0.0), "")
-    return out
-
 
 def _features(S: dict, categories: list[str]) -> pd.DataFrame:
     """SPEC §9.3 feature table (all series, all months), built here without sbai."""
@@ -359,71 +224,50 @@ def _lgbm_final(S: dict, end: str, H: int, params: dict, categories: list[str]) 
 
 
 @pytest.fixture(scope="module")
-def final_x(panel, fc, mappings, selection_x, quantiles_x):
+def final_x(panel, fc, mappings):
     S, end = panel
-    sel, _ = selection_x
+    assert fc["final_model"] == "lgbm"
     H = max(int(h) for h in fc["horizons"])
     cats = sorted(set(mappings["gs_fields"]) | {c for c in mappings["oryx_types"].values() if c is not None})
     lg = _lgbm_final(S, end, H, dict(fc["lgbm"]), cats)
     out = {}
     for sid, s in S.items():
-        y = s["y"]
-        ma3 = float(np.mean(y[-3:]))
-        if not s["eligible"]:
-            for h in range(1, H + 1):
-                out[(sid, h)] = ("ma3_fallback", math.nan, ma3, math.nan, "insufficient_history")
-            continue
-        ets = _ets_final(y, H)
         for h in range(1, H + 1):
-            m12 = madd(end, h - 12)
-            cand = {"naive": (float(y[-1]), ""), "ma3": (ma3, ""),
-                    "snaive12": (float(y[s["pos"][m12]]), "") if m12 >= s["start"] else (float(y[-1]),
-                                                                                        "snaive_fallback"),
-                    "ets": ets[h], "lgbm": (lg[(sid, h)], ""),
-                    "ens": ((ets[h][0] + lg[(sid, h)] + ma3) / 3.0, ets[h][1])}
-            model = sel[(sid, h)]
-            p50, flag = cand[model]
-            lo, hi, basis, _ = quantiles_x[(sid, h)]
-            flags = [flag] if flag else []
-            if basis == "none":
-                p10 = p90 = math.nan
-                flags.append("no_interval")
+            if s["eligible"]:
+                out[(sid, h)] = ("lgbm", lg[(sid, h)], "")
             else:
-                p10 = max(0.0, math.expm1(math.log1p(p50) + lo))
-                p90 = math.expm1(math.log1p(p50) + hi)
-                if basis == "group":
-                    flags.append("interval_group")
-            out[(sid, h)] = (model, p10, p50, p90, ";".join(flags))
+                out[(sid, h)] = ("ma3_fallback", float(np.mean(s["y"][-3:])), "insufficient_history")
     return out
 
 
-def test_t13_final_forecasts(final_x, panel, fc, outputs, need):
+def test_t13_final_forecasts(final_x, panel, outputs, need):
     S, end = panel
     got = pd.read_csv(need(outputs / "forecasts_monthly.csv"), dtype={"origin": str, "target_month": str,
                                                                       "flags": str}, **RT)
+    assert list(got.columns) == ["series_id", "source", "side", "category", "origin", "h", "target_month", "model",
+                                 "units", "eligible", "flags"]
     got["flags"] = got["flags"].fillna("")
     assert set(zip(got["series_id"], got["h"].astype(int))) == set(final_x) and len(got) == len(final_x)
     assert (got["origin"] == end).all()
     assert (got["target_month"] == [madd(end, int(h)) for h in got["h"]]).all()
     bad = []
     for r in got.itertuples(index=False):
-        model, p10, p50, p90, flags = final_x[(r.series_id, int(r.h))]
-        ok = (r.model == model and close(r.p50, p50, 1e-9, 1e-9) and close(r.p10, p10, 1e-9, 1e-9)
-              and close(r.p90, p90, 1e-9, 1e-9) and r.flags == flags
+        model, units, flags = final_x[(r.series_id, int(r.h))]
+        ok = (r.model == model and close(r.units, units, 1e-9, 1e-9) and r.flags == flags
               and str(r.eligible) == str(S[r.series_id]["eligible"]))
         if not ok:
-            bad.append((r.series_id, int(r.h), r.model, model, r.p50, p50, r.p10, p10, r.p90, p90, r.flags, flags))
+            bad.append((r.series_id, int(r.h), r.model, model, r.units, units, r.flags, flags))
     assert not bad, f"{len(bad)} final forecast rows differ, e.g. {bad[:3]}"
-    used = set(got.loc[got["eligible"].astype(str) == "True", "model"])
-    assert {"lgbm", "ets"} <= used, "the final forecasts should exercise the ETS and LightGBM recomputation"
+    # ONE model for every eligible series and horizon
+    assert set(got.loc[got["eligible"].astype(str) == "True", "model"]) == {"lgbm"}
+    assert set(got.loc[got["eligible"].astype(str) != "True", "model"]) <= {"ma3_fallback"}
 
 
 def test_t13_window_sums(final_x, fc, outputs, need):
     got = pd.read_csv(need(outputs / "forecasts_windows.csv"), **RT)
+    assert list(got.columns) == ["series_id", "source", "side", "category", "origin", "window", "units", "eligible"]
     windows = [int(w) for w in fc["report_windows"]]
     assert len(got) == len({sid for sid, _ in final_x}) * len(windows)
     for r in got.itertuples(index=False):
-        rows = [final_x[(r.series_id, h)] for h in range(1, int(r.window) + 1)]
-        for i, q in ((1, "p10"), (2, "p50"), (3, "p90")):
-            want = float(np.sum([x[i] for x in rows]))        # comonotone sum; NaN propagates
-            assert close(getattr(r, f"units_{q}"), want, 1e-9, 1e-9), f"{r.series_id} W={r.window} {q}"
+        want = float(np.sum([final_x[(r.series_id, h)][1] for h in range(1, int(r.window) + 1)]))
+        assert close(r.units, want, 1e-9, 1e-9), f"{r.series_id} W={r.window}"

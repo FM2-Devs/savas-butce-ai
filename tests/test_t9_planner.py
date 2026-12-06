@@ -1,4 +1,4 @@
-"""T9 — planner (SPEC §11): for every window and scenario, sum of threat = kappa x sum of the enemy's priced value
+"""T9 — planner (SPEC §11): for every window (single scenario, rev. 6), sum of threat = kappa x sum of the enemy's priced value
 (rel. tol 1e-9) and sum of replacement = sum of the own priced value; additionally every category's replacement and
 threat are recomputed here from mappings.yaml (replacement_map, threat_map), and kappa from official_budgets.csv."""
 
@@ -51,23 +51,25 @@ def test_t9_threat_and_replacement_sums(cfg, mappings, tables, kappa):
     enemy_source = cfg["planner"]["enemy_source"]
     assert (need["enemy_source"] == enemy_source).all()
     ids = [c["id"] for c in mappings["own_budget_categories"]]
-    combos = {(int(w), s) for w, s in zip(need["window"], need["scenario"])}
-    assert combos == {(int(w), s) for w in cfg["forecast"]["report_windows"] for s in cfg["planner"]["scenarios"]}
-    for (W, s), g in need.groupby(["window", "scenario"]):
+    assert list(need.columns) == ["window", "category_id", "name_tr", "replacement_usd_m", "threat_usd_m",
+                                  "need_usd_m", "share", "kappa", "enemy_source"]
+    assert sorted(need["window"].unique()) == sorted(int(w) for w in cfg["forecast"]["report_windows"])
+    for W, g in need.groupby("window"):
+        s = "value_usd_m"
         assert g["category_id"].tolist() == ids
-        ev = _priced_values(enemy, enemy_source, cfg["project"]["enemy_side"], W, f"value_{s}")
-        ov = _priced_values(own, "oryx", cfg["project"]["own_side"], W, f"value_{s}")
+        ev = _priced_values(enemy, enemy_source, cfg["project"]["enemy_side"], W, s)
+        ov = _priced_values(own, "oryx", cfg["project"]["own_side"], W, s)
         # SPEC T9
-        assert _close(g["threat_usd_m"].sum(), kappa * sum(ev.values())), f"W={W} {s}: sum threat != kappa x enemy"
-        assert _close(g["replacement_usd_m"].sum(), sum(ov.values())), f"W={W} {s}: sum replacement != own value"
+        assert _close(g["threat_usd_m"].sum(), kappa * sum(ev.values())), f"W={W}: sum threat != kappa x enemy"
+        assert _close(g["replacement_usd_m"].sum(), sum(ov.values())), f"W={W}: sum replacement != own value"
         # per category, from the mappings
         repl = {j: sum(v for c, v in ov.items() if mappings["replacement_map"][c] == j) for j in ids}
         thr = {j: kappa * sum(w * ev[c] for c, row in mappings["threat_map"].items() if c in ev
                               for jj, w in row.items() if jj == j) for j in ids}
         assert set(ev) <= set(mappings["threat_map"]) and set(ov) <= set(mappings["replacement_map"])
         for r in g.itertuples(index=False):
-            assert _close(r.replacement_usd_m, repl[r.category_id]), f"W={W} {s} {r.category_id}: replacement"
-            assert _close(r.threat_usd_m, thr[r.category_id]), f"W={W} {s} {r.category_id}: threat"
+            assert _close(r.replacement_usd_m, repl[r.category_id]), f"W={W} {r.category_id}: replacement"
+            assert _close(r.threat_usd_m, thr[r.category_id]), f"W={W} {r.category_id}: threat"
             assert _close(r.need_usd_m, r.replacement_usd_m + r.threat_usd_m)
             assert _close(r.share, r.need_usd_m / g["need_usd_m"].sum())
         assert _close(g["share"].sum(), 1.0)
