@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-06T12:15:55Z",
+  "generated_at_utc": "2026-12-06T12:29:34Z",
   "start_month": "2022-03",
   "end_month": "2026-10",
   "end_month_setting": "auto",
@@ -8,6 +8,15 @@
   "last_complete_month_by_source": {
     "gs": "2026-10",
     "oryx": "2026-10"
+  },
+  "oryx_sides": {
+    "kept": [
+      "UA"
+    ],
+    "dropped": [
+      "RU"
+    ],
+    "note": "rev. 9: Oryx monthly series only for panel.oryx_sides (own side); enemy losses come from GS only. Daily flows and taxonomy events are computed for all sides of the raw Oryx files (raw-data verification)."
   },
   "manifest": {
     "gs_petroivaniuk": {
@@ -123,8 +132,8 @@
       "gaps": []
     }
   },
-  "n_series": 34,
-  "n_eligible": 33,
+  "n_series": 24,
+  "n_eligible": 23,
   "ineligible_series": [
     "gs:RU:ugv"
   ],
@@ -312,136 +321,6 @@
       "total_raw": 167844.0
     },
     {
-      "series_id": "oryx:RU:afv",
-      "source": "oryx",
-      "side": "RU",
-      "category": "afv",
-      "start": "2022-03",
-      "end": "2026-10",
-      "n_months": 56,
-      "eligible": true,
-      "n_clipped": 0,
-      "total": 10178.0,
-      "total_raw": 10178.0
-    },
-    {
-      "series_id": "oryx:RU:air_defense",
-      "source": "oryx",
-      "side": "RU",
-      "category": "air_defense",
-      "start": "2022-03",
-      "end": "2026-10",
-      "n_months": 56,
-      "eligible": true,
-      "n_clipped": 0,
-      "total": 559.0,
-      "total_raw": 559.0
-    },
-    {
-      "series_id": "oryx:RU:aircraft",
-      "source": "oryx",
-      "side": "RU",
-      "category": "aircraft",
-      "start": "2022-03",
-      "end": "2026-10",
-      "n_months": 56,
-      "eligible": true,
-      "n_clipped": 0,
-      "total": 202.0,
-      "total_raw": 202.0
-    },
-    {
-      "series_id": "oryx:RU:artillery",
-      "source": "oryx",
-      "side": "RU",
-      "category": "artillery",
-      "start": "2022-03",
-      "end": "2026-10",
-      "n_months": 56,
-      "eligible": true,
-      "n_clipped": 0,
-      "total": 1700.0,
-      "total_raw": 1700.0
-    },
-    {
-      "series_id": "oryx:RU:helicopter",
-      "source": "oryx",
-      "side": "RU",
-      "category": "helicopter",
-      "start": "2022-03",
-      "end": "2026-10",
-      "n_months": 56,
-      "eligible": true,
-      "n_clipped": 1,
-      "total": 182.0,
-      "total_raw": 181.0
-    },
-    {
-      "series_id": "oryx:RU:mrl",
-      "source": "oryx",
-      "side": "RU",
-      "category": "mrl",
-      "start": "2022-03",
-      "end": "2026-10",
-      "n_months": 56,
-      "eligible": true,
-      "n_clipped": 1,
-      "total": 640.0,
-      "total_raw": 636.0
-    },
-    {
-      "series_id": "oryx:RU:naval",
-      "source": "oryx",
-      "side": "RU",
-      "category": "naval",
-      "start": "2022-04",
-      "end": "2026-10",
-      "n_months": 55,
-      "eligible": true,
-      "n_clipped": 1,
-      "total": 38.0,
-      "total_raw": 37.0
-    },
-    {
-      "series_id": "oryx:RU:special",
-      "source": "oryx",
-      "side": "RU",
-      "category": "special",
-      "start": "2022-03",
-      "end": "2026-10",
-      "n_months": 56,
-      "eligible": true,
-      "n_clipped": 0,
-      "total": 1423.0,
-      "total_raw": 1423.0
-    },
-    {
-      "series_id": "oryx:RU:tank",
-      "source": "oryx",
-      "side": "RU",
-      "category": "tank",
-      "start": "2022-03",
-      "end": "2026-10",
-      "n_months": 56,
-      "eligible": true,
-      "n_clipped": 0,
-      "total": 4418.0,
-      "total_raw": 4418.0
-    },
-    {
-      "series_id": "oryx:RU:vehicles",
-      "source": "oryx",
-      "side": "RU",
-      "category": "vehicles",
-      "start": "2022-03",
-      "end": "2026-10",
-      "n_months": 56,
-      "eligible": true,
-      "n_clipped": 0,
-      "total": 4866.0,
-      "total_raw": 4866.0
-    },
-    {
       "series_id": "oryx:UA:afv",
       "source": "oryx",
       "side": "UA",
@@ -574,24 +453,6 @@
   ],
   "series_start_overrides": [],
   "clipped_months": [
-    {
-      "series_id": "oryx:RU:helicopter",
-      "month": "2025-04",
-      "raw_value": -1.0,
-      "in_panel": true
-    },
-    {
-      "series_id": "oryx:RU:mrl",
-      "month": "2022-08",
-      "raw_value": -4.0,
-      "in_panel": true
-    },
-    {
-      "series_id": "oryx:RU:naval",
-      "month": "2022-11",
-      "raw_value": -1.0,
-      "in_panel": true
-    },
     {
       "series_id": "oryx:UA:air_defense",
       "month": "2022-07",
@@ -2159,86 +2020,6 @@
       "ratio": 3.8883821042382003
     },
     {
-      "series_id": "oryx:RU:afv",
-      "last6_months": "2026-05..2026-10",
-      "prev_year_months": "2025-05..2025-10",
-      "mean_last6": 23.5,
-      "mean_prev_year": 111.16666666666667,
-      "ratio": 0.21139430284857572
-    },
-    {
-      "series_id": "oryx:RU:air_defense",
-      "last6_months": "2026-05..2026-10",
-      "prev_year_months": "2025-05..2025-10",
-      "mean_last6": 6.833333333333333,
-      "mean_prev_year": 6.166666666666667,
-      "ratio": 1.1081081081081081
-    },
-    {
-      "series_id": "oryx:RU:aircraft",
-      "last6_months": "2026-05..2026-10",
-      "prev_year_months": "2025-05..2025-10",
-      "mean_last6": 3.5,
-      "mean_prev_year": 4.833333333333333,
-      "ratio": 0.7241379310344828
-    },
-    {
-      "series_id": "oryx:RU:artillery",
-      "last6_months": "2026-05..2026-10",
-      "prev_year_months": "2025-05..2025-10",
-      "mean_last6": 20.666666666666668,
-      "mean_prev_year": 22.666666666666668,
-      "ratio": 0.9117647058823529
-    },
-    {
-      "series_id": "oryx:RU:helicopter",
-      "last6_months": "2026-05..2026-10",
-      "prev_year_months": "2025-05..2025-10",
-      "mean_last6": 2.1666666666666665,
-      "mean_prev_year": 1.8333333333333333,
-      "ratio": 1.1818181818181819
-    },
-    {
-      "series_id": "oryx:RU:mrl",
-      "last6_months": "2026-05..2026-10",
-      "prev_year_months": "2025-05..2025-10",
-      "mean_last6": 9.333333333333334,
-      "mean_prev_year": 7.833333333333333,
-      "ratio": 1.1914893617021278
-    },
-    {
-      "series_id": "oryx:RU:naval",
-      "last6_months": "2026-05..2026-10",
-      "prev_year_months": "2025-05..2025-10",
-      "mean_last6": 1.3333333333333333,
-      "mean_prev_year": 0.0,
-      "ratio": null
-    },
-    {
-      "series_id": "oryx:RU:special",
-      "last6_months": "2026-05..2026-10",
-      "prev_year_months": "2025-05..2025-10",
-      "mean_last6": 8.0,
-      "mean_prev_year": 11.833333333333334,
-      "ratio": 0.676056338028169
-    },
-    {
-      "series_id": "oryx:RU:tank",
-      "last6_months": "2026-05..2026-10",
-      "prev_year_months": "2025-05..2025-10",
-      "mean_last6": 11.0,
-      "mean_prev_year": 44.5,
-      "ratio": 0.24719101123595505
-    },
-    {
-      "series_id": "oryx:RU:vehicles",
-      "last6_months": "2026-05..2026-10",
-      "prev_year_months": "2025-05..2025-10",
-      "mean_last6": 51.833333333333336,
-      "mean_prev_year": 58.833333333333336,
-      "ratio": 0.8810198300283286
-    },
-    {
       "series_id": "oryx:UA:afv",
       "last6_months": "2026-05..2026-10",
       "prev_year_months": "2025-05..2025-10",
@@ -2459,106 +2240,6 @@
         "category": "vehicles",
         "month": "2026-11",
         "flow_so_far": 9582.0,
-        "days_covered": 23,
-        "last_date": "2026-11-23"
-      },
-      {
-        "series_id": "oryx:RU:afv",
-        "source": "oryx",
-        "side": "RU",
-        "category": "afv",
-        "month": "2026-11",
-        "flow_so_far": 14.0,
-        "days_covered": 23,
-        "last_date": "2026-11-23"
-      },
-      {
-        "series_id": "oryx:RU:air_defense",
-        "source": "oryx",
-        "side": "RU",
-        "category": "air_defense",
-        "month": "2026-11",
-        "flow_so_far": 3.0,
-        "days_covered": 23,
-        "last_date": "2026-11-23"
-      },
-      {
-        "series_id": "oryx:RU:aircraft",
-        "source": "oryx",
-        "side": "RU",
-        "category": "aircraft",
-        "month": "2026-11",
-        "flow_so_far": 4.0,
-        "days_covered": 23,
-        "last_date": "2026-11-23"
-      },
-      {
-        "series_id": "oryx:RU:artillery",
-        "source": "oryx",
-        "side": "RU",
-        "category": "artillery",
-        "month": "2026-11",
-        "flow_so_far": 9.0,
-        "days_covered": 23,
-        "last_date": "2026-11-23"
-      },
-      {
-        "series_id": "oryx:RU:helicopter",
-        "source": "oryx",
-        "side": "RU",
-        "category": "helicopter",
-        "month": "2026-11",
-        "flow_so_far": 3.0,
-        "days_covered": 23,
-        "last_date": "2026-11-23"
-      },
-      {
-        "series_id": "oryx:RU:mrl",
-        "source": "oryx",
-        "side": "RU",
-        "category": "mrl",
-        "month": "2026-11",
-        "flow_so_far": 9.0,
-        "days_covered": 23,
-        "last_date": "2026-11-23"
-      },
-      {
-        "series_id": "oryx:RU:naval",
-        "source": "oryx",
-        "side": "RU",
-        "category": "naval",
-        "month": "2026-11",
-        "flow_so_far": 1.0,
-        "days_covered": 23,
-        "last_date": "2026-11-23"
-      },
-      {
-        "series_id": "oryx:RU:special",
-        "source": "oryx",
-        "side": "RU",
-        "category": "special",
-        "month": "2026-11",
-        "flow_so_far": 13.0,
-        "days_covered": 23,
-        "last_date": "2026-11-23"
-      },
-      {
-        "series_id": "oryx:RU:tank",
-        "source": "oryx",
-        "side": "RU",
-        "category": "tank",
-        "month": "2026-11",
-        "flow_so_far": 9.0,
-        "days_covered": 23,
-        "last_date": "2026-11-23"
-      },
-      {
-        "series_id": "oryx:RU:vehicles",
-        "source": "oryx",
-        "side": "RU",
-        "category": "vehicles",
-        "month": "2026-11",
-        "flow_so_far": 22.0,
         "days_covered": 23,
         "last_date": "2026-11-23"
       },

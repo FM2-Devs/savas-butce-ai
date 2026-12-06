@@ -41,6 +41,10 @@ panel:
   start_month: "2022-03"     # first full month of the full-scale war
   end_month: auto            # = last complete month common to all sources
   month_end_tolerance_days: 3
+  # rev. 9 — Oryx is used ONLY for own-side (Ukraine) losses; the enemy's (Russia's) losses come ONLY from GS.
+  # The raw Oryx files contain both countries: daily flows / taxonomy events are still computed for both sides
+  # (raw-data verification), but only these sides become monthly Oryx series (interim, panel, partial month).
+  oryx_sides: [UA]
   series_start_overrides: {} # rev. 8 — the oryx:*:uav overrides were removed together with the Oryx UAV series
 
 forecast:
@@ -71,7 +75,7 @@ costing:
   sensitivity_multipliers: [0.5, 1.5]   # low / high unit-cost sensitivity around the central value
 
 planner:
-  enemy_source: gs        # gs (claims, wider coverage) | oryx (visually confirmed, lower bound)
+  # rev. 9: the enemy value always comes from GS (gs:RU:*); the former enemy_source option was removed
   own_source: oryx
   kappa: auto             # auto = UKR sipri_milex 2025 / RUS sipri_milex 2025 from official_budgets.csv; or a number
   kappa_year: 2025

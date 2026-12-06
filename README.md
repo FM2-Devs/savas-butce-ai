@@ -14,7 +14,10 @@
 5. Verilen bir bütçenin kategorilere **optimal dağıtımı** (dışbükey parçalı doğrusal program);
 6. Türkçe bir **rapor** (`outputs/report.html`, `outputs/report.md`), CSV çıktıları ve bir komut satırı arayüzü.
 
-Düşman = RU, kendi taraf = UA (yalnızca yapılandırma etiketleridir). Bir tahmin dönemi bir takvim ayıdır; para birimi her
+Düşman = RU, kendi taraf = UA (yalnızca yapılandırma etiketleridir). **Kaynak kuralı (rev. 9):** düşmanın (Rusya)
+kayıpları yalnızca GS serilerinden (`gs:RU:*`), kendi (Ukrayna) kayıplarımız yalnızca Oryx'in Ukrayna listesinden
+(`oryx:UA:*`) alınır; panelde, özelliklerde, geriye dönük testte, tahminlerde, maliyetlendirmede, planlayıcıda ve
+raporda `oryx:RU:*` serisi yoktur. Bir tahmin dönemi bir takvim ayıdır; para birimi her
 yerde milyon USD'dir (`usd_m`).
 
 **Veri akışı diyagramı:** [`docs/uml.html`](docs/uml.html) — kaynak sitelerden dosyalara, modellere ve çıktılara kadar
@@ -59,11 +62,16 @@ Küratörlü referans dosyaları (salt okunur, `config/reference/`):
   (ülke, tür) satırlarında en büyük değer tutulur. Oryx İHA türleri (keşif ve muharebe) kullanılmaz:
   Oryx yalnızca enkazı fotoğraflanan İHA'ları sayar, keşif listesi 2026-05-03'te kesildi ve muharebe İHA sayıları
   neredeyse sıfırdır; bu yüzden `oryx:*:uav` serileri yoktur (rev. 8).
+- **Oryx tarafları (rev. 9):** `panel.oryx_sides: [UA]` — Oryx yalnızca kendi kayıplarımız için kullanılır. Ham Oryx
+  dosyaları her iki ülkeyi de içerdiğinden günlük akışlar ve sınıflandırma olayları (ham veri doğrulaması için) her iki
+  taraf için hesaplanır; aylık Oryx serileri (`oryx_monthly.csv`, panel, kısmi ay) ise yalnızca UA içindir.
 - **Panel:** `series_id = kaynak:taraf:kategori`; bitiş ayı = kaynakların ortak son tam ayı; seri içinde boşluk veya NaN
   varsa derleme durur. En az 24 aylık geçmişi olan seriler tahmine uygundur.
 - **Karşılaştırılan 3 model (rev. 7):** `naive` (son ayın değeri, kıyas noktası), `ets` (log1p ölçeğinde sönümlü
   toplamsal trend), `lgbm` (tüm uygun serilerde eğitilen, her ufuk için ayrı doğrudan LightGBM modeli; yalnızca t ve
-  öncesi veriden özellikler, takvim özelliği yok).
+  öncesi veriden özellikler, takvim özelliği yok). Gruplar: `gs_RU`, `oryx_UA`. Eş seri özelliği `x_pair_lag1`
+  (rev. 9): aynı kategoride çatışmanın öbür tarafı, `gs:RU:c` ↔ `oryx:UA:c`; eş seri yoksa (ör. personel, seyir
+  füzesi, İKA) NaN.
 - **Nihai tahmin (rev. 6):** tüm uygun seriler ve tüm ufuklar (h = 1–5) için tek model: LightGBM
   (`forecast.final_model: lgbm`). Seri bazında model seçimi ve tahmin aralığı yoktur; her seri-ay için tek bir tahmin
   değeri vardır. Geçmişi 24 aydan kısa olan seriler (şu an yalnızca `gs:RU:ugv`) son 3 ayın ortalamasıyla tahmin edilir
@@ -76,7 +84,7 @@ Küratörlü referans dosyaları (salt okunur, `config/reference/`):
 - **Maliyetlendirme:** değer = adet × birim maliyet (fiyatlanmamış kategoriler para toplamlarına girmez); pencere
   toplamları aylık tahminlerin toplamıdır; birim maliyet duyarlılığı ×0,5 / ×1,5 (`value_low_usd_m`, `value_high_usd_m`).
 - **Bütçe planı:** ikame_j = kendi (Oryx UA) tahmini kayıplarının değeri; tehdit_j = κ × Σ_c threat_map[c][j] × düşman
-  değeri_c; κ = UKR / RUS SIPRI 2025 askerî harcaması (84,1 / 190 = 0,442632).
+  değeri_c (düşman değeri yalnızca GS'den; rev. 9'da `planner.enemy_source` seçeneği kaldırıldı); κ = UKR / RUS SIPRI 2025 askerî harcaması (84,1 / 190 = 0,442632).
 - **Optimizasyon:** artan cezalı dört açık bandı (dışbükey), tehdit payına göre kritiklik ağırlığı, personel için %90
   taban, ihtiyacın 1,25 katı tavan; `scipy.optimize.linprog` (HiGHS). Bütçe kısıtının gölge değeri raporlanır; bütçe
   tabanların toplamından küçükse tabanlar orantılı küçültülür (`floors_relaxed`) ve gölge değer tanımsızdır (NaN).
@@ -135,8 +143,8 @@ python -I -m pytest -q
 | T1 | MANIFEST bütünlüğü (sha256, commit SHA'ları, Oryx dosya sayısı) |
 | T2 | GS aylık akışlarının ham JSON'dan bağımsız yeniden hesaplanması |
 | T3 | Oryx tür adlarının tamamının eşlenmiş olması; atlanan satır sayıları |
-| T4 | Oryx günlük akış kuralı (rev. 4), 22 (taraf, kategori) çiftinin tamamı; tekrar eden satırlarda en büyük değer kuralı |
-| T5 | Panel bütünlüğü; her seri-ayın ve her seri başlangıcının ham dosyalardan bağımsız yeniden hesaplanması; düzeltme sonrası uygunluk |
+| T4 | Oryx günlük akış kuralı (rev. 4), ham dosyalardaki 20 (taraf, kategori) çiftinin tamamı (iki taraf); aylık seriler yalnızca `panel.oryx_sides` (UA) için; tekrar eden satırlarda en büyük değer kuralı |
+| T5 | Panel bütünlüğü (rev. 9: `oryx:RU:*` serisi yok, yalnızca `gs:RU` ve `oryx:UA`); her seri-ayın ve her seri başlangıcının ham dosyalardan bağımsız yeniden hesaplanması; düzeltme sonrası uygunluk |
 | T6 | Özelliklerde gelecek bilgisi sızıntısı olmaması |
 | T7 | Geriye dönük test başlangıçlarının tam olarak son 12 ay olması; kesilmiş panelle yeniden hesaplamada aynı tahminler (sızıntı yok); takvim özelliği olmaması; `model_comparison.csv`'nin `backtest_metrics.csv` ile tutarlılığı (ortalama/medyan, kazanılan hücreler, naive'i yenme oranı, sıra) |
 | T8 | Değer = adet × birim maliyet; birim maliyetlerin minfin toplamları / GS kümülatifleriyle %0,5 içinde uyumu |
@@ -163,7 +171,7 @@ python -I -m pytest -q
 | `backtest_predictions.csv`, `backtest_metrics.csv` | Son 12 ayın geriye dönük test tahminleri ve (seri, ufuk, model) başına hata metrikleri (MAE, RMSE, MASE, sMAPE) |
 | `model_comparison.csv` | Model karşılaştırması: kapsam (genel/ufuk/grup/kategori) × model başına ortalama ve medyan MASE, kazanılan hücre, naive'i yenme oranı, sıra |
 | `forecasts_monthly.csv`, `forecasts_windows.csv` | Aylık tahminler (`units`) ve 1/3/5 aylık pencere toplamları |
-| `enemy_spending_forecast.csv`, `own_loss_forecast.csv` | Düşman (GS ve Oryx-RU) ve kendi (Oryx-UA) tahmini değerleri, kategori ve TOPLAM satırları |
+| `enemy_spending_forecast.csv`, `own_loss_forecast.csv` | Düşman (yalnızca GS) ve kendi (Oryx-UA) tahmini değerleri, kategori ve TOPLAM satırları |
 | `backtest_value.csv`, `backtest_value_summary.csv` | Parasallaştırılmış GS toplamının geriye dönük testi ve ufuk başına MAPE |
 | `budget_need.csv`, `planner_context.json` | Pencere/kategori bazında ikame, tehdit ve toplam ihtiyaç; resmî bütçelerle makullük bağlamı |
 | `allocation_W{W}_B{B}.csv`, `allocations_summary.csv`, `budget_sweep.csv` | Dağılım sonuçları, özet (durum, φ, gölge değer) ve bütçe taraması |
@@ -175,7 +183,9 @@ python -I -m pytest -q
 - GS rakamları Ukrayna Genelkurmayı'nın resmî iddialarıdır; bağımsız olarak doğrulanmamıştır ve muhtemelen
   abartılıdır.
 - Oryx yalnızca görsel olarak doğrulanmış kayıpları içerir: bir alt sınırdır ve kaybın değil belgelenmenin tarihini
-  yansıtır (toplu güncellemeler aylık akışlarda sıçramalar yaratır). Seri başlangıç düzeltmelerinden sonra Oryx'in
+  yansıtır (toplu güncellemeler aylık akışlarda sıçramalar yaratır). Oryx yalnızca kendi kayıplarımız için
+  kullanıldığından ikame ihtiyacı da bir alt sınır niteliğindedir; düşman tarafı yalnızca GS'ye dayanır ve bağımsız bir
+  kaynakla karşılaştırılmaz. Seri başlangıç düzeltmelerinden sonra Oryx'in
   muharebe İHA'sı sayıları çok küçüktür; bu yüzden kendi İHA ikame ihtiyacı neredeyse sıfırdır ve İHA/EW bütçesi
   neredeyse tamamen tehdit tarafından gelir.
 - Birim maliyetler ortalama örtük değerlerdir (Forbes Ukraine temelli toplamlar); İHA birim maliyeti çok belirsizdir.

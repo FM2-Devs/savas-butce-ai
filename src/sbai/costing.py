@@ -171,7 +171,8 @@ def run_costing(settings: Settings) -> dict:
     if len(mult) != 2:
         raise SbaiError("Config: costing.sensitivity_multipliers must have two values (low, high)")
     enemy, own = settings.cfg["project"]["enemy_side"], settings.cfg["project"]["own_side"]
-    enemy_tab = value_table(windows, uc, mult, [("gs", enemy), ("oryx", enemy)])
+    # rev. 9: the enemy value comes ONLY from GS (gs:RU:*); Oryx is used only for own-side losses
+    enemy_tab = value_table(windows, uc, mult, [("gs", enemy)])
     own_tab = value_table(windows, uc, mult, [("oryx", own)])
     bv, bv_summary = backtest_value(settings, uc)
     out = settings.path("outputs")

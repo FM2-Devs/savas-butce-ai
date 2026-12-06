@@ -17,7 +17,7 @@ import pandas as pd
 import pytest
 
 RT = {"float_precision": "round_trip", "keep_default_na": False, "na_values": [""]}
-GROUPS = ["gs_RU", "oryx_RU", "oryx_UA"]
+GROUPS = ["gs_RU", "oryx_UA"]   # rev. 9
 FEATURES = [f"lag{k}" for k in range(1, 7)] + ["ma3_l", "ma6_l", "ma12_l", "std6", "mom1", "mom3", "dev6", "category",
                                                 "group", "x_gs_personnel_lag1", "x_gs_personnel_mom3",
                                                 "x_gs_artillery_lag1", "x_gs_uav_lag1", "x_pair_lag1"]
@@ -195,7 +195,8 @@ def _features(S: dict, categories: list[str]) -> pd.DataFrame:
         for name, (ref, col) in exo.items():
             r = S[ref]
             d[name] = np.array([base[ref][col][r["pos"][m]] if m in r["pos"] else np.nan for m in s["months"]])
-        pair = f"oryx:{'UA' if side == 'RU' else 'RU'}:{cat}" if src == "oryx" else f"oryx:RU:{cat}"
+        # rev. 9 pair rule: gs:RU:c <-> oryx:UA:c (both sides of the same fight, same category)
+        pair = {("gs", "RU"): f"oryx:UA:{cat}", ("oryx", "UA"): f"gs:RU:{cat}"}[(src, side)]
         d["x_pair_lag1"] = (np.log1p(np.array([S[pair]["y"][S[pair]["pos"][m]] if m in S[pair]["pos"] else np.nan
                                                for m in s["months"]]))
                             if pair in S else np.full(len(s["months"]), np.nan))

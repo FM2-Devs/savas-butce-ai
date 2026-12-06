@@ -215,6 +215,11 @@ def render_quality_md(q: dict) -> str:
     s.append("\n### Oryx (visually confirmed, leedrake5 byType snapshots)\n")
     s.append(f"Files: {ox['n_files']} ({ox['first_date']} .. {ox['last_date']}); rows read: {ox['n_rows']}; "
              f"rows kept: {ox['n_kept_rows']}; missing dates: {', '.join(ox['missing_dates']) or 'none'}\n")
+    os_ = q["oryx_sides"]
+    s.append(f"\nOryx sides in the panel (`panel.oryx_sides`, rev. 9): {', '.join(os_['kept'])}; dropped: "
+             f"{', '.join(os_['dropped']) or 'none'}. Oryx is used only for own-side losses; the enemy's losses come "
+             f"from GS only. Daily flows and taxonomy events below are computed for all sides of the raw files "
+             f"(raw-data verification).\n")
     s.append("\n## Series (panel, after series start overrides)\n")
     s.append(_md_table(q["series"], ["series_id", "start", "end", "n_months", "eligible", "n_clipped", "total"]))
     so = q["series_start_overrides"]
@@ -327,7 +332,17 @@ def run_build(settings: Settings) -> dict:
 
     # --- Oryx
     flows, events = ingest_oryx.daily_flows(od, settings.mappings.get("oryx_renames") or {})
-    ox_m = ingest_oryx.oryx_monthly(od, flows, start_month, end_month)
+    ox_all = ingest_oryx.oryx_monthly(od, flows, start_month, end_month)
+    # rev. 9: Oryx only for the own side(s) (panel.oryx_sides); the enemy's losses come from GS only. Daily flows
+    # and taxonomy events stay computed for both sides of the raw files (raw-data verification).
+    oryx_sides = settings.oryx_sides
+    ox_m = ox_all[ox_all["side"].isin(oryx_sides)].reset_index(drop=True)
+    missing_sides = sorted(set(oryx_sides) - set(ox_all["side"]))
+    if missing_sides:
+        raise SbaiError(f"panel.oryx_sides {missing_sides}: no Oryx monthly series for these sides in the raw data")
+    dropped_sides = sorted(set(ox_all["side"]) - set(oryx_sides))
+    log.info("Oryx monthly series kept for sides %s; dropped sides %s (daily flows / taxonomy events are still "
+             "computed for all sides for raw-data verification)", oryx_sides, dropped_sides)
     log.info("Oryx: %d taxonomy events (%d on side-level change days)", len(events),
              int(events["side_level_change"].sum()) if len(events) else 0)
 
@@ -370,6 +385,10 @@ def run_build(settings: Settings) -> dict:
         "month_end_tolerance_days": tol,
         "min_history_months": min_hist,
         "last_complete_month_by_source": {"gs": gs_last, "oryx": oryx_last},
+        "oryx_sides": {"kept": list(oryx_sides), "dropped": dropped_sides,
+                       "note": "rev. 9: Oryx monthly series only for panel.oryx_sides (own side); enemy losses come "
+                               "from GS only. Daily flows and taxonomy events are computed for all sides of the raw "
+                               "Oryx files (raw-data verification)."},
         "manifest": {s["id"]: {"repo_url": s["repo_url"], "commit_sha": s["commit_sha"],
                                "commit_date_iso": s["commit_date_iso"], "fetched_at_utc": s["fetched_at_utc"],
                                "fetch_mode": s["fetch_mode"], "n_files": len(s["files"])}

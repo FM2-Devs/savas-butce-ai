@@ -1,0 +1,10 @@
+category_id,name_tr,need_usd_m,allocation_usd_m,coverage,shortfall_usd_m,surplus_usd_m,criticality,floor,status
+personnel,Personel ve kuvvet üretimi,2814.2690796369466,2814.2690796369466,1,0,0,0.9773273378414942,0.9,active
+armor,Zırhlı/mekanize ve tanksavar,708.6689220354244,708.6689220354244,1,0,0,0.5709007947050894,0.0,active
+fires,Topçu ve roket ateş desteği,5743.373626341321,5743.373626341321,1,0,0,1.4495375010831368,0.0,active
+air_defense,Hava ve füze savunması,5816.663187811907,5816.663187811907,1,0,0,1.4815425557675166,0.0,active
+uas_ew,"İHA, karşı-İHA ve elektronik harp",8520.497967535897,8520.497967535897,1,0,0,1.945159114796671,0.0,active
+aviation,Hava araçları,549.454664422085,549.454664422085,1,0,0,0.5734075984376554,0.0,active
+logistics,Lojistik ve araçlar,8.33697984798925,8.33697984798925,1,0,0,0.5,0.0,active
+naval,Deniz kuvvetleri,12.529338550468186,12.529338550468186,1,0,0,0.5021250973684369,0.0,active
+special,"Özel teçhizat (mühendislik, radar, K2)",0.0,0.0,,0,0,,0.0,no_need

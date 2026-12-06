@@ -1,7 +1,7 @@
 # Data quality report
-Generated (UTC): 2026-12-06T12:15:55Z  
+Generated (UTC): 2026-12-06T12:29:34Z  
 Panel months: 2022-03 .. 2026-10 (end_month setting: auto; last complete month GS = 2026-10, Oryx = 2026-10)  
-Series: 34 (33 eligible with >= 24 months; ineligible: gs:RU:ugv)
+Series: 24 (23 eligible with >= 24 months; ineligible: gs:RU:ugv)
 ## Sources
 | source | commit | commit_date | fetch_mode | files |
 |---|---|---|---|---|
@@ -29,6 +29,8 @@ Fields deliberately ignored (`mappings.gs_ignored_fields`; any other unused fiel
 ### Oryx (visually confirmed, leedrake5 byType snapshots)
 Files: 1734 (2022-02-24 .. 2026-11-23); rows read: 89854; rows kept: 76105; missing dates: none
 
+Oryx sides in the panel (`panel.oryx_sides`, rev. 9): UA; dropped: RU. Oryx is used only for own-side losses; the enemy's losses come from GS only. Daily flows and taxonomy events below are computed for all sides of the raw files (raw-data verification).
+
 ## Series (panel, after series start overrides)
 | series_id | start | end | n_months | eligible | n_clipped | total |
 |---|---|---|---|---|---|---|
@@ -46,16 +48,6 @@ Files: 1734 (2022-02-24 .. 2026-11-23); rows read: 89854; rows kept: 76105; miss
 | gs:RU:uav | 2022-03 | 2026-10 | 56 | True | 0 | 590321 |
 | gs:RU:ugv | 2026-06 | 2026-10 | 5 | False | 0 | 1526 |
 | gs:RU:vehicles | 2022-03 | 2026-10 | 56 | True | 0 | 167844 |
-| oryx:RU:afv | 2022-03 | 2026-10 | 56 | True | 0 | 10178 |
-| oryx:RU:air_defense | 2022-03 | 2026-10 | 56 | True | 0 | 559 |
-| oryx:RU:aircraft | 2022-03 | 2026-10 | 56 | True | 0 | 202 |
-| oryx:RU:artillery | 2022-03 | 2026-10 | 56 | True | 0 | 1700 |
-| oryx:RU:helicopter | 2022-03 | 2026-10 | 56 | True | 1 | 182 |
-| oryx:RU:mrl | 2022-03 | 2026-10 | 56 | True | 1 | 640 |
-| oryx:RU:naval | 2022-04 | 2026-10 | 55 | True | 1 | 38 |
-| oryx:RU:special | 2022-03 | 2026-10 | 56 | True | 0 | 1423 |
-| oryx:RU:tank | 2022-03 | 2026-10 | 56 | True | 0 | 4418 |
-| oryx:RU:vehicles | 2022-03 | 2026-10 | 56 | True | 0 | 4866 |
 | oryx:UA:afv | 2022-03 | 2026-10 | 56 | True | 0 | 6836 |
 | oryx:UA:air_defense | 2022-03 | 2026-10 | 56 | True | 2 | 243 |
 | oryx:UA:aircraft | 2022-03 | 2026-10 | 56 | True | 1 | 119 |
@@ -73,13 +65,10 @@ Months before the override start are dropped from the panel and from everything 
 
 _none_
 
-## Clipped months (raw_value < 0 set to 0): 13 (13 inside the panel, 0 in months dropped by an override)
+## Clipped months (raw_value < 0 set to 0): 10 (10 inside the panel, 0 in months dropped by an override)
 
 | series_id | month | raw_value | in_panel |
 |---|---|---|---|
-| oryx:RU:helicopter | 2025-04 | -1 | True |
-| oryx:RU:mrl | 2022-08 | -4 | True |
-| oryx:RU:naval | 2022-11 | -1 | True |
 | oryx:UA:air_defense | 2022-07 | -1 | True |
 | oryx:UA:air_defense | 2023-11 | -1 | True |
 | oryx:UA:aircraft | 2023-12 | -1 | True |
@@ -278,16 +267,6 @@ ratio = mean(last 6 months) / mean(the same 6 calendar months one year earlier);
 | gs:RU:uav | 2026-05..2026-10 | 2025-05..2025-10 | 54550.167 | 7006.167 | 7.786 |
 | gs:RU:ugv | 2026-05..2026-10 | 2025-05..2025-10 | NaN | NaN | NaN |
 | gs:RU:vehicles | 2026-05..2026-10 | 2025-05..2025-10 | 12645.667 | 3252.167 | 3.888 |
-| oryx:RU:afv | 2026-05..2026-10 | 2025-05..2025-10 | 23.500 | 111.167 | 0.211 |
-| oryx:RU:air_defense | 2026-05..2026-10 | 2025-05..2025-10 | 6.833 | 6.167 | 1.108 |
-| oryx:RU:aircraft | 2026-05..2026-10 | 2025-05..2025-10 | 3.500 | 4.833 | 0.724 |
-| oryx:RU:artillery | 2026-05..2026-10 | 2025-05..2025-10 | 20.667 | 22.667 | 0.912 |
-| oryx:RU:helicopter | 2026-05..2026-10 | 2025-05..2025-10 | 2.167 | 1.833 | 1.182 |
-| oryx:RU:mrl | 2026-05..2026-10 | 2025-05..2025-10 | 9.333 | 7.833 | 1.191 |
-| oryx:RU:naval | 2026-05..2026-10 | 2025-05..2025-10 | 1.333 | 0 | NaN |
-| oryx:RU:special | 2026-05..2026-10 | 2025-05..2025-10 | 8 | 11.833 | 0.676 |
-| oryx:RU:tank | 2026-05..2026-10 | 2025-05..2025-10 | 11 | 44.500 | 0.247 |
-| oryx:RU:vehicles | 2026-05..2026-10 | 2025-05..2025-10 | 51.833 | 58.833 | 0.881 |
 | oryx:UA:afv | 2026-05..2026-10 | 2025-05..2025-10 | 122.667 | 152.167 | 0.806 |
 | oryx:UA:air_defense | 2026-05..2026-10 | 2025-05..2025-10 | 0.500 | 2 | 0.250 |
 | oryx:UA:aircraft | 2026-05..2026-10 | 2025-05..2025-10 | 1 | 0.833 | 1.200 |
@@ -317,16 +296,6 @@ ratio = mean(last 6 months) / mean(the same 6 calendar months one year earlier);
 | gs:RU:uav | 26142 | 23 | 2026-11-23 |
 | gs:RU:ugv | 164 | 23 | 2026-11-23 |
 | gs:RU:vehicles | 9582 | 23 | 2026-11-23 |
-| oryx:RU:afv | 14 | 23 | 2026-11-23 |
-| oryx:RU:air_defense | 3 | 23 | 2026-11-23 |
-| oryx:RU:aircraft | 4 | 23 | 2026-11-23 |
-| oryx:RU:artillery | 9 | 23 | 2026-11-23 |
-| oryx:RU:helicopter | 3 | 23 | 2026-11-23 |
-| oryx:RU:mrl | 9 | 23 | 2026-11-23 |
-| oryx:RU:naval | 1 | 23 | 2026-11-23 |
-| oryx:RU:special | 13 | 23 | 2026-11-23 |
-| oryx:RU:tank | 9 | 23 | 2026-11-23 |
-| oryx:RU:vehicles | 22 | 23 | 2026-11-23 |
 | oryx:UA:afv | 71 | 23 | 2026-11-23 |
 | oryx:UA:air_defense | 0 | 23 | 2026-11-23 |
 | oryx:UA:aircraft | 0 | 23 | 2026-11-23 |

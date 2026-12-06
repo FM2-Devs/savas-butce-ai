@@ -1,6 +1,7 @@
 """T4 — Oryx daily flow rule (SPEC §17.3, rev. 4), recomputed independently from the raw byType rows (fixture
-`oryx_indep` in conftest.py) for ALL (side, category) pairs (22): the daily flows, the taxonomy-event rows and the
-monthly aggregation equal the ingest output; on non-event days the flow equals d_sum; on event days it equals
+`oryx_indep` in conftest.py) for ALL (side, category) pairs of the raw files (20, both sides): the daily flows and
+the taxonomy-event rows equal the ingest output; the monthly aggregation equals it for the sides in
+`panel.oryx_sides` (rev. 9: own side only), and the other sides have no monthly rows; on non-event days the flow equals d_sum; on event days it equals
 max(d, 0) on side-level taxonomy-change days and d otherwise. Also the duplicate rule (SPEC §7): every duplicate
 (country, name) group inside one file keeps the max type_total, and the counts equal the quality report."""
 
@@ -17,6 +18,7 @@ _MAP = yaml.safe_load((_ROOT / _CFG["paths"]["mappings"]).read_text(encoding="ut
 SIDES = sorted(set(_MAP["oryx_country_to_side"].values()))
 CATEGORIES = sorted({c for c in _MAP["oryx_types"].values() if c is not None})
 PAIRS = [(s, c) for s in SIDES for c in CATEGORIES]
+ORYX_SIDES = list(_CFG["panel"]["oryx_sides"])   # rev. 9: sides that become monthly series (own side)
 EVENT_COLUMNS = ["side", "category", "date", "side_level_change", "d_sum", "d_cont", "d_rename", "d", "flow",
                  "new_types", "gone_types"]
 
@@ -103,12 +105,23 @@ def test_t4_monthly_aggregation_and_start(side, cat, oryx_indep, monthly_csv):
     want = oryx_indep["monthly"].get((side, cat))
     assert want is not None, f"{side} {cat}: no series start in the raw data"
     got = monthly_csv[(monthly_csv["side"] == side) & (monthly_csv["category"] == cat)].reset_index(drop=True)
+    if side not in ORYX_SIDES:
+        assert got.empty, f"{side} {cat}: side not in panel.oryx_sides but has monthly rows"
+        return
     assert (got["source"] == "oryx").all()
     assert got["month"].tolist() == [m for m, _ in want], f"{side} {cat}: months differ"
     assert np.allclose(got["raw_value"].to_numpy(float), [raw for _, raw in want], rtol=0, atol=1e-9), \
         f"{side} {cat}: raw_value differs"
     assert np.allclose(got["value"].to_numpy(float), [max(raw, 0) for _, raw in want], rtol=0, atol=1e-9), \
         f"{side} {cat}: value != max(raw_value, 0)"
+
+
+def test_t4_monthly_only_oryx_sides(monthly_csv, quality):
+    """rev. 9: oryx_monthly.csv holds only the sides in panel.oryx_sides (UA); the quality report says so."""
+    assert ORYX_SIDES == ["UA"]
+    assert sorted(monthly_csv["side"].unique()) == ORYX_SIDES
+    assert quality["oryx_sides"]["kept"] == ORYX_SIDES
+    assert quality["oryx_sides"]["dropped"] == sorted(set(SIDES) - set(ORYX_SIDES)) == ["RU"]
 
 
 def test_t4_duplicate_rule(oryx_indep, quality):

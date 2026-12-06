@@ -9,7 +9,8 @@ War: Russia–Ukraine (full-scale phase, from 2022-02-24). Enemy = RU, own side 
 One forecast period = one calendar month.
 
 1. Ingest REAL daily war data: (a) Ukrainian General Staff (GS) daily cumulative claims of Russian losses,
-   (b) Oryx visually-confirmed equipment losses of both sides (daily snapshots by equipment type).
+   (b) Oryx visually-confirmed equipment losses of both sides (daily snapshots by equipment type); rev. 9: only the
+   own side's (UA) Oryx series are modelled — the enemy's losses come from GS only (§20).
 2. Build a monthly panel of loss/expenditure flows per (source, side, category).
 3. Compare forecasting models (baselines, ETS, a global LightGBM model, an ensemble) in a rolling-origin backtest
    over the last 12 months, and forecast every series 1..5 months ahead with ONE model, LightGBM (rev. 6: no per-series
@@ -227,10 +228,11 @@ Features at (i, t), computed from data ≤ t only (NaN where unavailable):
   uav/vehicles surge produced spurious rising h = 4–5 forecasts for Feb–Mar 2027). Seasonality remains testable through
   the `snaive12` candidate.
 - `category` (pandas Categorical with the fixed sorted list of all categories), `group` (Categorical:
-  `gs_RU`, `oryx_RU`, `oryx_UA`)
+  `gs_RU`, `oryx_UA`; rev. 9 — `oryx_RU` removed)
 - `x_gs_personnel_lag1`, `x_gs_personnel_mom3`, `x_gs_artillery_lag1`, `x_gs_uav_lag1` (from the GS series at t)
-- `x_pair_lag1`: for `oryx:RU:c` → log1p(`oryx:UA:c` at t); for `oryx:UA:c` → log1p(`oryx:RU:c` at t);
-  for `gs:RU:c` → log1p(`oryx:RU:c` at t) if that series exists, else NaN.
+- `x_pair_lag1` (rev. 9): the other side of the same fight in the same category: for `gs:RU:c` → log1p(`oryx:UA:c`
+  at t); for `oryx:UA:c` → log1p(`gs:RU:c` at t); NaN if the pair series does not exist (e.g. `personnel`,
+  `cruise_missile`, `ugv` are GS-only).
 Model: `lightgbm.LGBMRegressor(**config.forecast.lgbm)`. Ineligible series: excluded from training; forecast = `ma3`.
 
 ### 9.4 Backtest — `python -I -m sbai backtest` (rev. 6)
@@ -247,7 +249,7 @@ Model: `lightgbm.LGBMRegressor(**config.forecast.lgbm)`. Ineligible series: excl
 
 ### 9.5 Model comparison — `outputs/model_comparison.csv` (rev. 6; replaces model selection)
 A **cell** is one (series, h). For each scope ∈ {`overall` (key `all`), `horizon` (key `1`..`5`), `group` (key
-`gs_RU`/`oryx_RU`/`oryx_UA`), `category` (key = category)} and each model, over the cells of that key:
+`gs_RU`/`oryx_UA`), `category` (key = category)} and each model, over the cells of that key:
 `n_points` (Σ n), `n_cells`, `mase_mean`, `mase_median` (of the cells' MASE), `wins` (cells where the model has the
 lowest MASE; ties |Δ| < 1e-12 → the simpler model in the order of `forecast.candidates` = naive, ma3, snaive12, ets,
 lgbm, ens), `win_share = wins / cells`, `beats_naive_share` (share of cells with MASE < naive's; NaN for naive), `rank`
@@ -274,7 +276,7 @@ keys `tie_break_order`, `min_selection_points`, `interval_quantiles`, `min_resid
   money totals and flagged.
 - For every window row: `value_usd_m = units × unit_cost`; `value_low_usd_m / value_high_usd_m = value_usd_m ×
   sensitivity_multipliers` (0.5 / 1.5).
-- `outputs/enemy_spending_forecast.csv`: for `gs:RU:*` and `oryx:RU:*`, per window W and category:
+- `outputs/enemy_spending_forecast.csv`: for `gs:RU:*` only (rev. 9), per window W and category:
   `source,side,window,category,series_id,units,unit_cost_usd_m,value_usd_m,value_low_usd_m,value_high_usd_m,priced,
   eligible,flags`, plus one `TOTAL` row per (source, W) summing priced rows.
 - `outputs/own_loss_forecast.csv`: same for `oryx:UA:*`.
@@ -288,12 +290,14 @@ keys `tie_break_order`, `min_selection_points`, `interval_quantiles`, `min_resid
 - κ: if `auto` → `UKR sipri_milex(kappa_year) / RUS sipri_milex(kappa_year)` from `official_budgets.csv`
   (expected 84.1 / 190 = 0.442632).
 - For W ∈ report_windows (single scenario, rev. 6):
-  - `enemy_value_c = value_usd_m` (window W) of enemy series (`planner.enemy_source`, default `gs`), priced only
+  - `enemy_value_c = value_usd_m` (window W) of `gs:RU:c`, priced only (rev. 9: always GS; `planner.enemy_source`
+    removed — its presence in the config raises)
   - `own_value_c = value_usd_m` (window W) of `oryx:UA:c`, priced only
   - `replacement_j = Σ_{c: replacement_map[c] = j} own_value_c`
   - `threat_j = κ × Σ_c threat_map[c][j] × enemy_value_c`
   - `need_j = replacement_j + threat_j`, `share_j = need_j / Σ_j need_j`
-- `outputs/budget_need.csv`: `window,category_id,name_tr,replacement_usd_m,threat_usd_m,need_usd_m,share,kappa,enemy_source`
+- `outputs/budget_need.csv`: `window,category_id,name_tr,replacement_usd_m,threat_usd_m,need_usd_m,share,kappa`
+  (rev. 9: `enemy_source` column removed)
 - `outputs/planner_context.json` (plausibility context only):
   - enemy official budget per target month: RUS `national_defence` of the target month's year / 12
     (2026 → 12121.0 bn RUB budget law; 2027 → 17100 bn RUB draft — mark the status), converted with FX 84.411 RUB/USD;
@@ -345,7 +349,7 @@ Sections, in this order:
    generated only from the numbers; one sentence that the final forecast uses LightGBM for all series as the project's
    main model; monetized total backtest MAPE per h (lgbm vs naive).
 6. **Düşman harcama tahmini** — per W: table (category, units, unit cost, value, low–high cost sensitivity) for GS
-   (primary) and a compact Oryx-RU comparison; mark rows where `forecast(h=5) / y(end_month)` is > 1.5 or < 0.67 as
+   (the only enemy source, rev. 9; no Oryx-RU comparison); mark rows where `forecast(h=5) / y(end_month)` is > 1.5 or < 0.67 as
    "güçlü değişim öngörüsü"; stacked-bar chart of value by category for W = 1, 3, 5; line charts (last 24 months +
    the LightGBM forecast for h = 1..5, no band) for the top-4 enemy categories by W = 5 value.
 7. **İhtiyaç bütçesi** — per W: replacement, threat, total, share by own category; stacked-bar chart;
@@ -507,6 +511,26 @@ The project must be easy to explain, so:
 - **Single scenario everywhere:** plain column names (`units`, `value_usd_m`, `value_low_usd_m`, `value_high_usd_m`),
   no `scenario` column in `budget_need.csv`, `allocations_summary.csv`, `budget_sweep.csv`; allocation files
   `allocation_W{W}_B{round(B)}.csv`; no `planner.scenarios` config and no `--scenario` CLI option.
+
+## 20. Rev. 9 — enemy from GS only, own side from Oryx only (SUPERSEDES earlier sections where they conflict)
+
+- **Source rule:** the enemy's (Russia's) losses come ONLY from the GS series `gs:RU:*`; own (Ukraine) losses come ONLY
+  from the Oryx series `oryx:UA:*`. No `oryx:RU:*` series exists in the panel, features, backtest, forecasts, costing
+  tables, planner or report.
+- **Config:** `panel.oryx_sides: [UA]` (validated: non-empty, no duplicates, every entry a side of
+  `mappings.oryx_country_to_side`). `build` keeps only these sides when it turns Oryx daily flows into monthly series
+  (`data/interim/oryx_monthly.csv`, the panel, `partial_month.csv`). The raw Oryx files contain both countries, so the
+  daily flows (`oryx_daily_flows.csv`) and taxonomy events are still computed for **both** sides (raw-data
+  verification, T4); the quality report (`oryx_sides`: kept / dropped / note) and the log say so.
+- **Features (§9.3):** `group` ∈ {`gs_RU`, `oryx_UA`}; `x_pair_lag1`: `gs:RU:c` ↔ `oryx:UA:c` (NaN if the pair series
+  does not exist). The 20 feature names are unchanged.
+- **Costing / planner (§10, §11):** `enemy_spending_forecast.csv` has GS rows only; `planner.enemy_source` and the
+  `enemy_source` column of `budget_need.csv` are removed; `planner.own_source` stays `oryx`.
+- **Report (§13):** no Oryx-RU totals, text or comparison table; groups only `gs_RU` and `oryx_UA`;
+  `run_summary.json` `enemy_total_value_usd_m` has only `gs`.
+- **Tests:** T4 still recomputes the daily flows/events of all 20 raw (side, category) pairs, checks monthly rows only
+  for `panel.oryx_sides` and that the other sides have none; T5 asserts no `oryx:RU:*` series and
+  `(source, side)` ∈ {(gs, RU), (oryx, UA)}; T8/T9 enemy = GS only; T13 recomputes the features with the new pair rule.
 
 ## 16. Stage report (what you return after each stage)
 

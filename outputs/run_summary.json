@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-06T12:16:17Z",
+  "generated_at_utc": "2026-12-06T12:29:53Z",
   "end_month": "2026-10",
   "forecast_months": [
     "2026-11",
@@ -8,8 +8,8 @@
     "2027-02",
     "2027-03"
   ],
-  "n_series": 34,
-  "n_eligible": 33,
+  "n_series": 24,
+  "n_eligible": 23,
   "final_model": "lgbm",
   "backtest": {
     "origins": [
@@ -17,182 +17,177 @@
       "2026-09"
     ],
     "test_window_months": 12,
-    "n_cells": 165
+    "n_cells": 115
   },
   "model_comparison_overall": [
     {
       "key": "all",
       "model": "lgbm",
       "rank": 1,
-      "mase_mean": 2.0163566947543465,
-      "mase_median": 0.7836274102597396,
-      "wins": 61,
-      "n_cells": 165,
-      "beats_naive_share": 0.6303030303030303
+      "mase_mean": 2.624078477514088,
+      "mase_median": 0.942138952866148,
+      "wins": 43,
+      "n_cells": 115,
+      "beats_naive_share": 0.591304347826087
     },
     {
       "key": "all",
       "model": "naive",
       "rank": 2,
-      "mase_mean": 2.161869055160863,
-      "mase_median": 0.846281786058065,
-      "wins": 41,
-      "n_cells": 165,
+      "mase_mean": 2.7793688597720365,
+      "mase_median": 0.9745671717966145,
+      "wins": 34,
+      "n_cells": 115,
       "beats_naive_share": null
     },
     {
       "key": "all",
       "model": "ets",
       "rank": 3,
-      "mase_mean": 2.463046099794468,
-      "mase_median": 0.7059142343121942,
-      "wins": 63,
-      "n_cells": 165,
-      "beats_naive_share": 0.6303030303030303
+      "mase_mean": 3.258748872545301,
+      "mase_median": 0.8152244426837155,
+      "wins": 38,
+      "n_cells": 115,
+      "beats_naive_share": 0.591304347826087
     }
   ],
   "best_model_by_horizon": [
     {
       "h": 1,
       "model": "lgbm",
-      "mase_mean": 1.0097206347963812
+      "mase_mean": 1.2123566768156138
     },
     {
       "h": 2,
-      "model": "lgbm",
-      "mase_mean": 1.4711429795980522
+      "model": "naive",
+      "mase_mean": 1.8375431610041075
     },
     {
       "h": 3,
       "model": "lgbm",
-      "mase_mean": 2.000995504889348
+      "mase_mean": 2.642224374180965
     },
     {
       "h": 4,
       "model": "lgbm",
-      "mase_mean": 2.505883485298355
+      "mase_mean": 3.260497522651943
     },
     {
       "h": 5,
       "model": "lgbm",
-      "mase_mean": 3.0940408691895978
+      "mase_mean": 4.132162791954562
     }
   ],
   "backtest_value_mape": [
     {
       "h": 1,
-      "lgbm": 0.1225103503663162,
+      "lgbm": 0.1329877335150265,
       "naive": 0.1226047668497409
     },
     {
       "h": 2,
-      "lgbm": 0.183809209021324,
+      "lgbm": 0.2016447989724007,
       "naive": 0.2034620502679119
     },
     {
       "h": 3,
-      "lgbm": 0.2773859267442218,
+      "lgbm": 0.2919927115062038,
       "naive": 0.2879879631071439
     },
     {
       "h": 4,
-      "lgbm": 0.3215963409778142,
+      "lgbm": 0.3321374931992301,
       "naive": 0.3418259728044597
     },
     {
       "h": 5,
-      "lgbm": 0.3441439257981495,
+      "lgbm": 0.3555437185036042,
       "naive": 0.3963791183632529
     }
   ],
   "enemy_total_value_usd_m": {
     "gs": {
-      "1": 9333.847157153075,
-      "3": 28550.24019144369,
-      "5": 53363.23934500576
-    },
-    "oryx": {
-      "1": 193.16701575420177,
-      "3": 570.4566275230493,
-      "5": 985.3090766658604
+      "1": 9189.638814152617,
+      "3": 28680.04090187621,
+      "5": 53280.330153104005
     }
   },
   "own_need_usd_m": [
     {
       "window": 1,
-      "replacement": 96.03184691052864,
-      "threat": 4131.455504824072,
-      "need": 4227.4873517346
+      "replacement": 105.94731353436825,
+      "threat": 4067.624338264394,
+      "need": 4173.571651798762
     },
     {
       "window": 3,
-      "replacement": 318.70210646972663,
-      "threat": 12637.237895265336,
-      "need": 12955.940001735062
+      "replacement": 356.6022390722379,
+      "threat": 12694.691788672575,
+      "need": 13051.294027744812
     },
     {
       "window": 5,
-      "replacement": 531.4737333671349,
-      "threat": 23620.254889026233,
-      "need": 24151.728622393366
+      "replacement": 590.237103676531,
+      "threat": 23583.556662505507,
+      "need": 24173.79376618204
     }
   ],
   "kappa": 0.4426315789473684,
   "example_allocation": {
     "window": 3,
     "fraction": 0.8,
-    "budget_usd_m": 10364.752001388051,
+    "budget_usd_m": 10441.035222195853,
     "status": "optimal",
     "phi": 1,
-    "shadow_value_per_usd_m": 2.9353729333851297,
-    "total_shortfall_usd_m": 2591.1880003470105,
+    "shadow_value_per_usd_m": 2.945711886757593,
+    "total_shortfall_usd_m": 2610.258805548958,
     "categories": [
       {
         "category_id": "personnel",
-        "need_usd_m": 1592.96699956096,
-        "allocation_usd_m": 1433.670299604864,
-        "coverage": 0.8999999999999999
+        "need_usd_m": 1662.044719126358,
+        "allocation_usd_m": 1495.8402472137225,
+        "coverage": 0.9000000000000001
       },
       {
         "category_id": "armor",
-        "need_usd_m": 410.96297684359337,
-        "allocation_usd_m": 164.38519073743734,
-        "coverage": 0.3999999999999999
+        "need_usd_m": 431.9934674944983,
+        "allocation_usd_m": 172.79738699779932,
+        "coverage": 0.4
       },
       {
         "category_id": "fires",
-        "need_usd_m": 3043.19298491283,
-        "allocation_usd_m": 2130.235089438981,
+        "need_usd_m": 3041.696780010753,
+        "allocation_usd_m": 2129.187746007527,
         "coverage": 0.7
       },
       {
         "category_id": "air_defense",
-        "need_usd_m": 3078.180564686066,
-        "allocation_usd_m": 2457.670166108135,
-        "coverage": 0.7984165043153617
+        "need_usd_m": 3107.337050691361,
+        "allocation_usd_m": 2485.321926833258,
+        "coverage": 0.7998237353364326
       },
       {
         "category_id": "uas_ew",
-        "need_usd_m": 4493.073330411978,
-        "allocation_usd_m": 4043.76599737078,
+        "need_usd_m": 4469.198221949621,
+        "allocation_usd_m": 4022.278399754659,
         "coverage": 0.8999999999999999
       },
       {
         "category_id": "aviation",
-        "need_usd_m": 322.2585962804895,
-        "allocation_usd_m": 128.9034385121958,
-        "coverage": 0.4
+        "need_usd_m": 326.719353211234,
+        "allocation_usd_m": 130.6877412844936,
+        "coverage": 0.3999999999999999
       },
       {
         "category_id": "logistics",
-        "need_usd_m": 5.261788373273212,
-        "allocation_usd_m": 2.1047153493092843,
+        "need_usd_m": 4.377387709031149,
+        "allocation_usd_m": 1.7509550836124594,
         "coverage": 0.3999999999999999
       },
       {
         "category_id": "naval",
-        "need_usd_m": 10.04276066587205,
-        "allocation_usd_m": 4.01710426634882,
+        "need_usd_m": 7.927047551955471,
+        "allocation_usd_m": 3.170819020782188,
         "coverage": 0.4
       },
       {

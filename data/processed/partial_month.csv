@@ -13,16 +13,6 @@ gs:RU:tank,gs,RU,tank,2026-11,37,23,2026-11-23
 gs:RU:uav,gs,RU,uav,2026-11,26142,23,2026-11-23
 gs:RU:ugv,gs,RU,ugv,2026-11,164,23,2026-11-23
 gs:RU:vehicles,gs,RU,vehicles,2026-11,9582,23,2026-11-23
-oryx:RU:afv,oryx,RU,afv,2026-11,14,23,2026-11-23
-oryx:RU:air_defense,oryx,RU,air_defense,2026-11,3,23,2026-11-23
-oryx:RU:aircraft,oryx,RU,aircraft,2026-11,4,23,2026-11-23
-oryx:RU:artillery,oryx,RU,artillery,2026-11,9,23,2026-11-23
-oryx:RU:helicopter,oryx,RU,helicopter,2026-11,3,23,2026-11-23
-oryx:RU:mrl,oryx,RU,mrl,2026-11,9,23,2026-11-23
-oryx:RU:naval,oryx,RU,naval,2026-11,1,23,2026-11-23
-oryx:RU:special,oryx,RU,special,2026-11,13,23,2026-11-23
-oryx:RU:tank,oryx,RU,tank,2026-11,9,23,2026-11-23
-oryx:RU:vehicles,oryx,RU,vehicles,2026-11,22,23,2026-11-23
 oryx:UA:afv,oryx,UA,afv,2026-11,71,23,2026-11-23
 oryx:UA:air_defense,oryx,UA,air_defense,2026-11,0,23,2026-11-23
 oryx:UA:aircraft,oryx,UA,aircraft,2026-11,0,23,2026-11-23

@@ -39,7 +39,7 @@ KATEGORI = {"personnel": "Personel", "tank": "Tanklar", "afv": "Zırhlı muhareb
             "helicopter": "Helikopterler", "uav": "İHA'lar", "cruise_missile": "Seyir füzeleri",
             "naval": "Deniz unsurları", "vehicles": "Araçlar ve yakıt tankerleri", "special": "Özel teçhizat",
             "ugv": "İnsansız kara araçları"}
-GRUP = {"gs_RU": "GS – RU (iddia)", "oryx_RU": "Oryx – RU", "oryx_UA": "Oryx – UA"}
+GRUP = {"gs_RU": "GS – RU (iddia)", "oryx_UA": "Oryx – UA"}   # rev. 9: düşman yalnızca GS, kendi taraf yalnızca Oryx
 KAYNAK = {"gs": "GS", "oryx": "Oryx"}
 MODEL_TR = {"naive": "naive (son değer)", "ma3": "ma3 (3 aylık ortalama)", "snaive12": "snaive12 (12 ay önceki)",
             "ets": "ets (sönümlü trend)", "lgbm": "lgbm (LightGBM)", "ens": "ens (ets+lgbm+ma3 ort.)",
@@ -579,7 +579,6 @@ def build_report(settings: Settings, d: dict) -> tuple[Doc, dict, list[tuple[str
 
     # ---------- shared numbers ----------
     enemy_tot = {W: _total(d["enemy"], "gs", W) for W in windows}
-    oryx_tot = {W: _total(d["enemy"], "oryx", W) for W in windows}
     need_tot = need.groupby("window")[["replacement_usd_m", "threat_usd_m", "need_usd_m"]].sum()
     strong = _strong_change(d, end_month)
 
@@ -587,7 +586,8 @@ def build_report(settings: Settings, d: dict) -> tuple[Doc, dict, list[tuple[str
     doc.h(1, "1. Yönetici özeti")
     doc.p(f"Veri {tr_month(end_month)} sonuna kadar tam aylar içerir (son tam ay: {end_month}); tahminler "
           f"{tr_month(pm)} – {tr_month(month_add(end_month, max(windows)))} dönemini kapsar. Düşman = Rusya (RU), "
-          f"kendi taraf = Ukrayna (UA). Para birimi: milyon USD. Değerler, tahmin edilen kayıp adetlerinin belgelenmiş "
+          f"kendi taraf = Ukrayna (UA). Düşman kayıpları yalnızca GS iddialarından, kendi kayıplarımız yalnızca Oryx'in "
+          f"Ukrayna listesinden alınır. Para birimi: milyon USD. Değerler, tahmin edilen kayıp adetlerinin belgelenmiş "
           f"ortalama birim maliyetlerle çarpımıdır (düşmanın kayıplarını yerine koymak için yapacağı harcamanın bir "
           f"göstergesi).")
     rows = []
@@ -621,8 +621,7 @@ def build_report(settings: Settings, d: dict) -> tuple[Doc, dict, list[tuple[str
     share_threat = need_tot.loc[3, "threat_usd_m"] / need_tot.loc[3, "need_usd_m"]
     doc.p(f"Yorum: GS iddialarına dayalı LightGBM tahminine göre önümüzdeki 3 ayda düşman kayıplarının tahmini değeri "
           f"{tr_money_total(enemy_tot[3])}; bunun {tr_pct(g3['value_usd_m'].iat[0] / enemy_tot[3])} kadarı "
-          f"{kat(g3['category'].iat[0])} kaleminden gelir. Aynı dönem için Oryx'in görsel olarak doğrulanmış alt sınırı "
-          f"çok daha düşüktür ({tr_money(oryx_tot[3])}). Kendi ihtiyacın {tr_pct(share_threat)} kadarı tehdit "
+          f"{kat(g3['category'].iat[0])} kaleminden gelir. Kendi ihtiyacın {tr_pct(share_threat)} kadarı tehdit "
           f"karşılığından (κ = {tr_num(kappa, 4)} × eşlenmiş düşman değeri), kalanı Oryx'e göre kendi kayıplarımızın "
           f"ikamesinden oluşur. Bütçe ihtiyacın %80'i olduğunda optimizasyon, kritikliği en yüksek kategorileri "
           + ", ".join(f"{r.name_tr} (kritiklik {tr_num(r.criticality, 2)}, karşılama {tr_pct(r.coverage, 0)})"
@@ -703,7 +702,9 @@ def build_report(settings: Settings, d: dict) -> tuple[Doc, dict, list[tuple[str
           f"adları kümesi değiştiği günlerde (null'a eşlenen listeler dahil; ör. 2026-05'te keşif İHA'sı ve İKA "
           f"listelerinin kaldırılması) o tarafın tüm kategorilerinde akış 0'ın altına inemez: bu günlerdeki negatif "
           f"değerler kayıp değil, kalemlerin kategoriler arasında yeniden sınıflandırılmasıdır. Toplam {te['count']} "
-          f"olay satırı; bunların {te.get('n_floored', 0)} tanesinde akış 0'a sabitlendi. En büyük artefaktlı örnekler:")
+          f"olay satırı; bunların {te.get('n_floored', 0)} tanesinde akış 0'a sabitlendi. Günlük akışlar ve olaylar ham "
+          f"dosyaların doğrulanması için her iki taraf için de hesaplanır; panele ise yalnızca "
+          f"{', '.join(q['oryx_sides']['kept'])} tarafının Oryx serileri girer (rev. 9). En büyük artefaktlı örnekler:")
     doc.table(["Taraf", "Kategori", "Tarih", "d_sum", "d_cont", "d_rename", "Kullanılan akış", "Yeni listeler",
                "Kalkan listeler"],
               [[r.side, kat(r.category), r.date, tr_num(r.d_sum), tr_num(r.d_cont), tr_num(r.d_rename),
@@ -765,7 +766,8 @@ def build_report(settings: Settings, d: dict) -> tuple[Doc, dict, list[tuple[str
         "global LightGBM, her ufuk için ayrı doğrudan model).",
         "LightGBM özellikleri (yalnızca t ve öncesi veri): log1p gecikmeler 1–6, 3/6/12 aylık ortalamalar, 6 aylık "
         "standart sapma, momentum (lag1−lag2, lag1−lag4), 6 aylık ortalamadan sapma, kategori ve grup, GS personel/"
-        "topçu/İHA dışsal değişkenleri ve eş seri (RU↔UA veya GS↔Oryx-RU). Takvim özellikleri yoktur (rev. 3): az "
+        "topçu/İHA dışsal değişkenleri ve eş seri (aynı kategoride çatışmanın öbür tarafı: GS RU ↔ Oryx UA; eş seri "
+        "yoksa boş). Takvim özellikleri yoktur (rev. 3): az "
         "sayıda yıllık döngüde tek seferlik rejim değişimlerini mevsimsellik gibi ezberliyordu. Hedef: "
         "log1p(y_{t+h}) − log1p(ma3_t).",
         f"Nihai model: tüm uygun seriler (en az {fc['min_history_months']} aylık geçmiş) ve tüm ufuklar (h = 1–5) "
@@ -827,7 +829,7 @@ def build_report(settings: Settings, d: dict) -> tuple[Doc, dict, list[tuple[str
     hdr = ["En iyi model", "Ort. MASE", "LightGBM ort. MASE (sıra)", "Naive ort. MASE", "En çok kazanan (hücre)"]
     doc.table(["Ufuk"] + hdr, _scope_rows("horizon", [str(h) for h in H], lambda k: f"h = {k}"),
               numeric=[2, 3, 4], caption="Ufka göre en iyi model (ortalama MASE)")
-    groups = [g for g in ["gs_RU", "oryx_RU", "oryx_UA"] if g in set(comp.loc[comp["scope"] == "group", "key"])]
+    groups = [g for g in ["gs_RU", "oryx_UA"] if g in set(comp.loc[comp["scope"] == "group", "key"])]
     doc.table(["Grup"] + hdr, _scope_rows("group", groups, lambda k: GRUP.get(k, k)),
               numeric=[2, 3, 4], caption="Veri grubuna göre en iyi model (ortalama MASE)")
 
@@ -886,7 +888,8 @@ def build_report(settings: Settings, d: dict) -> tuple[Doc, dict, list[tuple[str
 
     # ===== 6. Düşman harcama tahmini =====
     doc.h(1, "6. Düşman harcama tahmini")
-    doc.p(f"Birincil kaynak GS iddialarıdır. Birim = LightGBM tahmini (pencere içindeki aylık tahminlerin toplamı); "
+    doc.p(f"Düşman kayıplarının tek kaynağı GS iddialarıdır (Oryx yalnızca kendi kayıplarımız için kullanılır). "
+          f"Birim = LightGBM tahmini (pencere içindeki aylık tahminlerin toplamı); "
           f"değer = birim × birim maliyet; düşük–yüksek "
           f"sütunu birim maliyet duyarlılığıdır (×{tr_num(cfg['costing']['sensitivity_multipliers'][0], 1)} ve "
           f"×{tr_num(cfg['costing']['sensitivity_multipliers'][1], 1)}). 'Güçlü değişim öngörüsü': tahmin(h=5) / "
@@ -917,22 +920,6 @@ def build_report(settings: Settings, d: dict) -> tuple[Doc, dict, list[tuple[str
                    "Tahmin(h=5)/son ay", "Not"], rows, numeric=[1, 2, 3, 4, 5],
                   caption=f"GS – {W} aylık pencere ("
                           + (tr_month(pm) if W == 1 else f"{tr_month(pm)} – {tr_month(month_add(end_month, W))}") + ")")
-    e = d["enemy"]
-    oc = sorted(set(e[(e["source"] == "oryx") & (e["category"] != TOTAL) & e["priced"]]["category"]))
-    rows = []
-    for c in oc + [TOTAL]:
-        row = [kat(c) if c != TOTAL else "TOPLAM (fiyatlı)"]
-        for W in windows:
-            vg = e[(e["source"] == "gs") & (e["window"] == W) & (e["category"] == c)]["value_usd_m"]
-            vo = e[(e["source"] == "oryx") & (e["window"] == W) & (e["category"] == c)]["value_usd_m"]
-            row += [tr_num(vg.iat[0], 1) if len(vg) else "—", tr_num(vo.iat[0], 1) if len(vo) else "—"]
-        rows.append(row)
-    hdr = ["Kategori"]
-    for W in windows:
-        hdr += [f"GS {W} ay", f"Oryx {W} ay"]
-    doc.table(hdr, rows, numeric=list(range(1, 2 * len(windows) + 1)),
-              caption="Oryx-RU karşılaştırması: tahmini değer (milyon USD); Oryx görsel olarak doğrulanmış alt "
-                      "sınırdır")
     doc.fig("fig1_dusman_deger.png", F["fig1_dusman_deger.png"],
             "Şekil 1 – GS düşman tahmini değeri, 1/3/5 aylık pencereler, kategori kırılımı (ilk 7 kategori + Diğer)")
     doc.fig("fig2_tahmin_top4.png", F["fig2_tahmin_top4.png"],
@@ -942,7 +929,7 @@ def build_report(settings: Settings, d: dict) -> tuple[Doc, dict, list[tuple[str
     # ===== 7. İhtiyaç bütçesi =====
     doc.h(1, "7. İhtiyaç bütçesi")
     doc.p(f"İhtiyaç = ikame (kendi kayıplarımızın değeri, Oryx UA) + tehdit karşılığı (κ = {tr_num(kappa, 6)} × "
-          f"threat_map ile eşlenen düşman değeri, kaynak: {cfg['planner']['enemy_source'].upper()}).")
+          f"threat_map ile eşlenen düşman değeri, kaynak: GS).")
     for W in windows:
         rows = []
         for j in names:
@@ -1048,7 +1035,9 @@ def build_report(settings: Settings, d: dict) -> tuple[Doc, dict, list[tuple[str
         "GS rakamları Ukrayna Silahlı Kuvvetleri Genelkurmayı'nın resmî iddialarıdır; bağımsız olarak doğrulanmamıştır "
         "ve muhtemelen abartılıdır.",
         "Oryx yalnızca görsel olarak doğrulanmış kayıpları içerir; bu nedenle bir alt sınırdır ve kaybın gerçekleştiği "
-        "tarihi değil belgelenme tarihini yansıtır (toplu güncellemeler aylık akışlarda sıçramalara yol açar).",
+        "tarihi değil belgelenme tarihini yansıtır (toplu güncellemeler aylık akışlarda sıçramalara yol açar). Oryx "
+        "burada yalnızca kendi kayıplarımız (UA) için kullanıldığından ikame ihtiyacı da bir alt sınır niteliğindedir; "
+        "düşman tarafı yalnızca GS'ye dayanır ve bağımsız bir kaynakla karşılaştırılmaz.",
         "Birim maliyetler, Forbes Ukraine temelli toplamlardan (index.minfin.com.ua) türetilmiş ortalama örtük "
         "değerlerdir; İHA birim maliyeti özellikle belirsizdir (GS İHA sayıları son 6 ayda bir yıl önceki aynı "
         f"ayların {tr_num(uav_ratio, 2)} katıdır ve tür karışımı bilinmiyor; gerçek ortalama birim maliyet çok daha "
@@ -1099,8 +1088,7 @@ def build_report(settings: Settings, d: dict) -> tuple[Doc, dict, list[tuple[str
                                   for k in map(str, H)],
         "backtest_value_mape": [{"h": int(r.h), "lgbm": r.mape_lgbm, "naive": r.mape_naive}
                                 for r in bv.itertuples(index=False)],
-        "enemy_total_value_usd_m": {"gs": {str(W): enemy_tot[W] for W in windows},
-                                        "oryx": {str(W): oryx_tot[W] for W in windows}},
+        "enemy_total_value_usd_m": {"gs": {str(W): enemy_tot[W] for W in windows}},
         "own_need_usd_m": [{"window": int(W), "replacement": r["replacement_usd_m"], "threat": r["threat_usd_m"],
                             "need": r["need_usd_m"]} for W, r in need_tot.iterrows()],
         "kappa": kappa,

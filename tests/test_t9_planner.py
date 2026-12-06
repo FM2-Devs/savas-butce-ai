@@ -1,5 +1,5 @@
 """T9 — planner (SPEC §11): for every window (single scenario, rev. 6), sum of threat = kappa x sum of the enemy's priced value
-(rel. tol 1e-9) and sum of replacement = sum of the own priced value; additionally every category's replacement and
+(enemy = GS only, rev. 9; rel. tol 1e-9) and sum of replacement = sum of the own priced value; additionally every category's replacement and
 threat are recomputed here from mappings.yaml (replacement_map, threat_map), and kappa from official_budgets.csv."""
 
 import csv
@@ -48,11 +48,13 @@ def test_t9_kappa(cfg, tables, kappa):
 
 def test_t9_threat_and_replacement_sums(cfg, mappings, tables, kappa):
     need, enemy, own = tables
-    enemy_source = cfg["planner"]["enemy_source"]
-    assert (need["enemy_source"] == enemy_source).all()
+    # rev. 9: the enemy value always comes from GS; the enemy_source option is gone
+    assert "enemy_source" not in cfg["planner"]
+    enemy_source = "gs"
+    assert set(enemy["source"]) == {"gs"}, "enemy_spending_forecast.csv must contain GS rows only"
     ids = [c["id"] for c in mappings["own_budget_categories"]]
     assert list(need.columns) == ["window", "category_id", "name_tr", "replacement_usd_m", "threat_usd_m",
-                                  "need_usd_m", "share", "kappa", "enemy_source"]
+                                  "need_usd_m", "share", "kappa"]
     assert sorted(need["window"].unique()) == sorted(int(w) for w in cfg["forecast"]["report_windows"])
     for W, g in need.groupby("window"):
         s = "value_usd_m"

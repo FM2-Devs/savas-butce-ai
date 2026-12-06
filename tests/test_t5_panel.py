@@ -1,5 +1,5 @@
 """T5 — panel integrity: contiguous months per series, no NaN in range, values >= 0, end_month recomputed from raw
-matches, gs:RU:ugv ineligible, oryx:*:uav overrides; and (SPEC §17.7) EVERY panel series-month (value, raw_value)
+matches, gs:RU:ugv ineligible, no Oryx UAV series, only the Oryx sides of panel.oryx_sides (rev. 9: UA); and (SPEC §17.7) EVERY panel series-month (value, raw_value)
 and every series start (incl. overrides) equals an independent recomputation from the raw files (GS: fixture
 `gs_indep`, Oryx: fixture `oryx_indep`, both in conftest.py), with eligibility computed after the overrides."""
 
@@ -19,7 +19,8 @@ def panel(processed, need):
 def expected(cfg, gs_indep, oryx_indep, end_month_raw):
     """series_id -> [(month, raw_value)] after the series start overrides, plus the natural starts."""
     exp = {f"gs:RU:{cat}": rows for cat, rows in gs_indep.items()}
-    exp.update({f"oryx:{side}:{cat}": rows for (side, cat), rows in oryx_indep["monthly"].items()})
+    sides = cfg["panel"]["oryx_sides"]   # rev. 9: Oryx only for the own side
+    exp.update({f"oryx:{side}:{cat}": rows for (side, cat), rows in oryx_indep["monthly"].items() if side in sides})
     natural = {sid: rows[0][0] for sid, rows in exp.items()}
     for sid, first in (cfg["panel"].get("series_start_overrides") or {}).items():
         # SPEC §17.5: an override must name a known series and lie in [natural start, end_month]
@@ -75,8 +76,13 @@ def test_t5_panel_integrity(cfg, mappings, panel, oryx_rows, norm_name, quality,
     assert set(panel.loc[panel["source"] == "gs", "series_id"]) == gs_ids
     c2s, types = mappings["oryx_country_to_side"], mappings["oryx_types"]
     oryx_ids = {f"oryx:{c2s[c]}:{types[norm_name(n)]}" for _, c, n, _ in oryx_rows
-                if types.get(norm_name(n)) is not None}
+                if types.get(norm_name(n)) is not None and c2s[c] in cfg["panel"]["oryx_sides"]}
     assert set(panel.loc[panel["source"] == "oryx", "series_id"]) == oryx_ids
+
+    # rev. 9: enemy (RU) losses only from GS, own (UA) losses only from Oryx; no oryx:RU series anywhere
+    assert cfg["panel"]["oryx_sides"] == [cfg["project"]["own_side"]] == ["UA"]
+    assert not panel["series_id"].str.startswith("oryx:RU:").any(), "oryx:RU series must not be in the panel"
+    assert set(zip(panel["source"], panel["side"])) == {("gs", "RU"), ("oryx", "UA")}
 
 
 def test_t5_every_series_month_matches_raw_recomputation(cfg, panel, expected):

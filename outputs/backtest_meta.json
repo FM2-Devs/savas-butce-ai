@@ -1,14 +1,14 @@
 {
   "step": "backtest",
-  "created_at_utc": "2026-12-06T12:16:14Z",
+  "created_at_utc": "2026-12-06T12:29:50Z",
   "inputs": {
-    "config/default.yaml": "6ce20c9d39ea07f21d4aaa495b19d9bf8c2552b1adaecb9f129455190b91a0b7",
+    "config/default.yaml": "088522e52c98ece3f6281cb7f4d4135db28c01d12dadd979bfebbfdeef72994c",
     "config/reference/mappings.yaml": "042611d52d0db9c7f031c3f4a2e3b1e8919c573d943893315263a4ba47dd0a85",
-    "data/processed/monthly_panel.csv": "0f56a2c57b5297d3fd27570d2261bbfd43dda9a0c7f4fecf3afd58104e3d9b9d"
+    "data/processed/monthly_panel.csv": "54d664387f06b867ec45ed763f082726fabb732496b64ef8a666cc71121b2ce8"
   },
   "outputs": {
-    "outputs/backtest_metrics.csv": "2b26733a61f0ae4c9e1d8564bea9e76b6e7d3ffaa97613a68fc2f7eb2f288891",
-    "outputs/backtest_predictions.csv": "f596bc085bcae9746292f6c83647431f2bc8b6bf7c45e55634dd92e42bf7b051",
-    "outputs/model_comparison.csv": "f6513aec97c8218983c9461c96893c520f4fe73732229b243807e3c183a03361"
+    "outputs/backtest_metrics.csv": "e77343ec7ebded1662e4f1c5068caba17e5ef093b1466dbfddb425384cf1e4e5",
+    "outputs/backtest_predictions.csv": "1833ae067eecd5a4a2b2bf0737767696dc1dd947b7532a5133507b59e075b6a9",
+    "outputs/model_comparison.csv": "6c74ae451403bc2fcf71d30226c3848126575935845e6d1a2a9267f66c9f9902"
   }
 }

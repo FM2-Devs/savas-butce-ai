@@ -35,7 +35,7 @@ def _close(a, b, rel):
 
 
 @pytest.mark.parametrize("fname,selectors", [
-    ("enemy_spending_forecast.csv", [("gs", "RU"), ("oryx", "RU")]),
+    ("enemy_spending_forecast.csv", [("gs", "RU")]),   # rev. 9: enemy value from GS only
     ("own_loss_forecast.csv", [("oryx", "UA")]),
 ])
 def test_t8_value_equals_units_times_unit_cost(fname, selectors, outputs, need, unit_costs, cfg):

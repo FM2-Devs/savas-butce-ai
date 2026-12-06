@@ -18,7 +18,7 @@ from sbai.config import Settings
 from sbai.utils import SbaiError, month_add, month_range, parse_month
 
 PANEL_COLUMNS = ["series_id", "source", "side", "category", "month", "value", "raw_value", "eligible"]
-GROUPS = ["gs_RU", "oryx_RU", "oryx_UA"]
+GROUPS = ["gs_RU", "oryx_UA"]   # rev. 9: no oryx_RU (enemy losses come from GS only)
 LAG_COLUMNS = [f"lag{k}" for k in range(1, 7)]
 # SPEC rev. 3: no calendar features (tgt_month_sin/cos removed)
 FEATURE_COLUMNS = LAG_COLUMNS + [
@@ -191,12 +191,13 @@ def base_features(y: np.ndarray) -> dict[str, np.ndarray]:
 
 
 def pair_series_id(s: Series) -> str:
-    if s.source == "oryx":
-        other = {"RU": "UA", "UA": "RU"}.get(s.side)
-        if other is None:
-            raise SbaiError(f"{s.sid}: no pair side for side {s.side!r}")
-        return f"oryx:{other}:{s.category}"
-    return f"oryx:RU:{s.category}"
+    """rev. 9: the pair is the other side of the same fight in the same category: gs:RU:c <-> oryx:UA:c
+    (enemy losses from GS, own losses from Oryx). A missing pair series gives a NaN feature."""
+    if s.source == "gs" and s.side == "RU":
+        return f"oryx:UA:{s.category}"
+    if s.source == "oryx" and s.side == "UA":
+        return f"gs:RU:{s.category}"
+    raise SbaiError(f"{s.sid}: no pair rule for source/side {s.source}:{s.side} (expected gs:RU or oryx:UA)")
 
 
 def feature_table(panel: Panel, h: int, categories: list[str]) -> pd.DataFrame:

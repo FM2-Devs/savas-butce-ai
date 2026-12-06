@@ -16,7 +16,10 @@ from sbai.utils import (SbaiError, config_files, file_hashes, log, month_add, ve
                         write_step_meta)
 
 NEED_COLUMNS = ["window", "category_id", "name_tr", "replacement_usd_m", "threat_usd_m", "need_usd_m",
-                "share", "kappa", "enemy_source"]
+                "share", "kappa"]
+# rev. 9: the enemy value always comes from GS (gs:RU:*), own losses from Oryx (oryx:UA:*); no source option
+ENEMY_SOURCE = "gs"
+OWN_SOURCE = "oryx"
 
 
 def load_official_budgets(settings: Settings) -> pd.DataFrame:
@@ -108,11 +111,13 @@ def _category_values(tab: pd.DataFrame, source: str, side: str, W: int, col: str
 
 def compute_need(settings: Settings, enemy_tab: pd.DataFrame, own_tab: pd.DataFrame, kappa: float) -> pd.DataFrame:
     pc = settings.cfg["planner"]
-    enemy_source, own_source = pc["enemy_source"], pc["own_source"]
-    if enemy_source not in ("gs", "oryx"):
-        raise SbaiError(f"Config: planner.enemy_source must be gs or oryx, got {enemy_source!r}")
-    if own_source != "oryx":
-        raise SbaiError(f"Config: planner.own_source must be oryx (the only source with own losses), got {own_source!r}")
+    if "enemy_source" in pc:
+        raise SbaiError("Config: planner.enemy_source was removed in rev. 9 (the enemy value always comes from GS); "
+                        "delete the key")
+    if pc["own_source"] != OWN_SOURCE:
+        raise SbaiError(f"Config: planner.own_source must be oryx (the only source with own losses), "
+                        f"got {pc['own_source']!r}")
+    enemy_source, own_source = ENEMY_SOURCE, OWN_SOURCE
     enemy, own = settings.cfg["project"]["enemy_side"], settings.cfg["project"]["own_side"]
     ids, names, repl, threat = budget_maps(settings)
     rows = []
@@ -137,15 +142,14 @@ def compute_need(settings: Settings, enemy_tab: pd.DataFrame, own_tab: pd.DataFr
         for j in ids:
             rows.append({"window": int(W), "category_id": j, "name_tr": names[j],
                          "replacement_usd_m": replacement[j], "threat_usd_m": threat_j[j], "need_usd_m": need[j],
-                         "share": need[j] / total if total > 0 else math.nan, "kappa": kappa,
-                         "enemy_source": enemy_source})
+                         "share": need[j] / total if total > 0 else math.nan, "kappa": kappa})
     return pd.DataFrame(rows, columns=NEED_COLUMNS)
 
 
 def planner_context(settings: Settings, ob: pd.DataFrame, enemy_tab: pd.DataFrame, need: pd.DataFrame,
                     origin: str, kappa_info: dict) -> dict:
     windows = [int(w) for w in settings.cfg["forecast"]["report_windows"]]
-    enemy_source = settings.cfg["planner"]["enemy_source"]
+    enemy_source = ENEMY_SOURCE
     enemy = settings.cfg["project"]["enemy_side"]
     fx = official_row(ob, "FX", "rub_per_usd", None, "RUB per USD")
     rub_per_usd = fx["value_num"]

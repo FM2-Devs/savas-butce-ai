@@ -58,6 +58,11 @@ class Settings:
         return dict(self.cfg["panel"].get("series_start_overrides") or {})
 
     @property
+    def oryx_sides(self) -> list[str]:
+        """rev. 9: the Oryx sides that become monthly series (own side only; the enemy comes from GS)."""
+        return list(self.cfg["panel"]["oryx_sides"])
+
+    @property
     def gs_categories(self) -> list[str]:
         return list(self.mappings["gs_fields"].keys())
 
@@ -109,6 +114,10 @@ def _validate_cfg(cfg: dict) -> None:
     tol = _need(panel, "month_end_tolerance_days", "panel")
     if not isinstance(tol, int) or isinstance(tol, bool) or tol < 0:
         raise SbaiError("Config: panel.month_end_tolerance_days must be a non-negative integer")
+    sides = _need(panel, "oryx_sides", "panel")
+    _str_list(sides, "panel.oryx_sides")
+    if len(set(sides)) != len(sides):
+        raise SbaiError(f"Config: panel.oryx_sides has duplicates: {sides!r}")
     overrides = panel.get("series_start_overrides") or {}
     if not isinstance(overrides, dict):
         raise SbaiError("Config: panel.series_start_overrides must be a mapping series_id -> 'YYYY-MM'")
@@ -166,6 +175,10 @@ def _validate_mappings(m: dict, cfg: dict) -> None:
     c2s = _need(m, "oryx_country_to_side", "mappings")
     if not isinstance(c2s, dict) or not c2s or not all(isinstance(k, str) and isinstance(v, str) for k, v in c2s.items()):
         raise SbaiError("Mappings: oryx_country_to_side must be a non-empty str->str mapping")
+    unknown_sides = set(cfg["panel"]["oryx_sides"]) - set(c2s.values())
+    if unknown_sides:
+        raise SbaiError(f"Config: panel.oryx_sides {sorted(unknown_sides)} are not sides of "
+                        f"mappings.oryx_country_to_side ({sorted(set(c2s.values()))})")
     # rev. 4 keys
     ignored = m.get("gs_ignored_fields") or []
     _str_list(ignored, "mappings.gs_ignored_fields", allow_empty=True)
