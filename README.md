@@ -179,6 +179,20 @@ python -I -m pytest -q
 | `rapor.html`, `rapor.md`, `figures/*.png`, `calistirma_ozeti.json` | Türkçe rapor (HTML kendi içinde bütündür), şekiller ve anahtar sayılar |
 | `*_meta.json`, `run.log` | Karma zinciri kayıtları ve çalışma günlüğü |
 
+## İnternetsiz sunum paketi
+
+İnternet bağlantısı olmayan bir ortamda sunum yapmak için:
+
+```bash
+python3 docs/sunum_paketi_olustur.py
+```
+
+Bu komut `sunum_paketi/` klasörünü üretir (git'e eklenmez). Klasörü USB belleğe kopyalayıp `BASLA.html` dosyasını
+açmanız yeterlidir. Diyagramdaki (`uml.html`) kod ve tablo bağlantıları paketin içindeki yerel kopyalara gider; satır
+bağlantıları (ör. `#L57-L72`) o satırları vurgular. Yalnızca SIPRI, Oryx, Minfin gibi dış site bağlantıları internet
+ister. Ham kaynak dosyalarının da pakete girmesi için önce `python -I -m sbai fetch` çalıştırılmış olmalıdır. Proje
+değiştiğinde komutu yeniden çalıştırıp klasörü tekrar kopyalayın.
+
 ## Sınırlılıklar
 
 - GS rakamları Ukrayna Genelkurmayı'nın resmî iddialarıdır; bağımsız olarak doğrulanmamıştır ve muhtemelen
