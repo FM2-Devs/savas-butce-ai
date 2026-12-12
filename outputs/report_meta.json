@@ -1,0 +1,30 @@
+{
+  "step": "report",
+  "created_at_utc": "2026-12-12T16:13:35Z",
+  "inputs": {
+    "config/default.yaml": "73300d7d1f1a2d7ebc938e6193cfa040dce3aef271dbec88dc8574e84e346e43",
+    "config/reference/birim_fiyatlar.csv": "b03f73aa89d53a8009b269ec62949ffbb6985083a5cd3d7fc8295872d1aa4250",
+    "config/reference/eslestirmeler.yaml": "c4428fdfd3b5d3d6ea70910073ad44da050fd8451353cf081d031e433ec71aae",
+    "config/reference/resmi_butceler.csv": "765e5816900aea4285aa20ff83c2a78c624297a4520f34f054572f11146aa8fe",
+    "data/processed/aylik_kayip_paneli.csv": "54d664387f06b867ec45ed763f082726fabb732496b64ef8a666cc71121b2ce8",
+    "data/processed/veri_kalite_raporu.json": "941c7300effc2b6bf26368dbaa087d0e13ec3cce98c7af8c052ee20810239059",
+    "data/processed/yarim_ay_kontrolu.csv": "8217178d23daf7f7206a49f096a66eda758ed85fc30bd18efde914f6079717a2",
+    "data/raw/MANIFEST.json": "fb22017a2f651e8832cb87fe870f6ec234c374a93ffa2ed94102a019f6a6c9ea",
+    "outputs/butce_hesap_baglami.json": "fd0d1bac8db023e4529fdf1c574367afec50138a3653ce58f458c6f7f7a1eb9d",
+    "outputs/model_karsilastirmasi.csv": "6c74ae451403bc2fcf71d30226c3848126575935845e6d1a2a9267f66c9f9902",
+    "outputs/model_testi_dolar_ozeti.csv": "f54fb66bfb0b2b9b8333da9029930ed4a276d8cb49fd7f166ce8db84f4dacf6c",
+    "outputs/rusya_kayip_degeri.csv": "5331e39a803a3eebddb1c62b0531cbe6838d33be6504e4f80d07d51bc4ff650e",
+    "outputs/rusya_kayip_tahmini_aylik.csv": "aca6867ffec5a30d01d3526a32ce0ab40c1d0b0c09b8eeb3640f0960fb5b98f1",
+    "outputs/ukrayna_butce_ihtiyaci.csv": "2331992049dfbb2069e25622065dcf975af2a6f3fdca3c91d4ed941f3ad4b174",
+    "outputs/ukrayna_kayip_degeri.csv": "d900b98c027723b1845d2304ea56efb495722edcec96586b6b16e69a32eb9d1e",
+    "outputs/ukrayna_kayip_tahmini_aylik.csv": "2bcadd52bd520b1cbdc13def108b069c649d17279d00ea75ade6d1c9cda095e3"
+  },
+  "outputs": {
+    "outputs/calistirma_ozeti.json": "e78ae851473f9d881b8ffb8eace9cb9404d00c95aa6bf17cc2e79e98b06c8cb2",
+    "outputs/figures/fig1_dusman_deger.png": "7c71d0df8f655058ab694bad828af48b77aef29c718ff089c7cb39bb911990fe",
+    "outputs/figures/fig2_tahmin_top4.png": "ca55853711ce856c3c37893e7134c62b08ab94e45adbcc14655c09c37f5e2cfc",
+    "outputs/figures/fig3_ihtiyac.png": "7e3bb9a0a9fcb21d4e064b1414f2351e364c50fcf08077e81919eeb75449451d",
+    "outputs/rapor.html": "41fa9c1d9fefc3c23ff802696f550c4fa115f6508bbea77ea88f1e923d80f0e1",
+    "outputs/rapor.md": "37f7e8cd1faf4cff8f0a873eac863b02dca8884c67bb7e7c0c3a3da1be069734"
+  }
+}

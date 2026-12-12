@@ -1,0 +1,141 @@
+{
+  "generated_at_utc": "2026-12-12T16:13:35Z",
+  "end_month": "2026-10",
+  "forecast_months": [
+    "2026-11",
+    "2026-12",
+    "2027-01",
+    "2027-02",
+    "2027-03"
+  ],
+  "n_series": 24,
+  "n_eligible": 23,
+  "final_model": "lgbm",
+  "backtest": {
+    "origins": [
+      "2025-10",
+      "2026-09"
+    ],
+    "test_window_months": 12,
+    "n_cells": 115
+  },
+  "model_comparison_overall": [
+    {
+      "key": "all",
+      "model": "lgbm",
+      "rank": 1,
+      "mase_mean": 2.624078477514088,
+      "mase_median": 0.942138952866148,
+      "wins": 43,
+      "n_cells": 115,
+      "beats_naive_share": 0.591304347826087
+    },
+    {
+      "key": "all",
+      "model": "naive",
+      "rank": 2,
+      "mase_mean": 2.7793688597720365,
+      "mase_median": 0.9745671717966145,
+      "wins": 34,
+      "n_cells": 115,
+      "beats_naive_share": null
+    },
+    {
+      "key": "all",
+      "model": "ets",
+      "rank": 3,
+      "mase_mean": 3.2587488725453015,
+      "mase_median": 0.8152244426837155,
+      "wins": 38,
+      "n_cells": 115,
+      "beats_naive_share": 0.591304347826087
+    }
+  ],
+  "best_model_by_horizon": [
+    {
+      "h": 1,
+      "model": "lgbm",
+      "mase_mean": 1.2123566768156138
+    },
+    {
+      "h": 2,
+      "model": "naive",
+      "mase_mean": 1.8375431610041075
+    },
+    {
+      "h": 3,
+      "model": "lgbm",
+      "mase_mean": 2.642224374180965
+    },
+    {
+      "h": 4,
+      "model": "lgbm",
+      "mase_mean": 3.260497522651943
+    },
+    {
+      "h": 5,
+      "model": "lgbm",
+      "mase_mean": 4.132162791954562
+    }
+  ],
+  "backtest_value_mape": [
+    {
+      "h": 1,
+      "lgbm": 0.13298773351502655,
+      "naive": 0.12260476684974092
+    },
+    {
+      "h": 2,
+      "lgbm": 0.20164479897240078,
+      "naive": 0.2034620502679119
+    },
+    {
+      "h": 3,
+      "lgbm": 0.2919927115062038,
+      "naive": 0.2879879631071439
+    },
+    {
+      "h": 4,
+      "lgbm": 0.33213749319923,
+      "naive": 0.3418259728044597
+    },
+    {
+      "h": 5,
+      "lgbm": 0.3555437185036042,
+      "naive": 0.3963791183632529
+    }
+  ],
+  "enemy_total_value_usd_m": {
+    "gs": {
+      "1": 9189.638814152615,
+      "3": 28680.040901876215,
+      "5": 53280.330153104005
+    }
+  },
+  "own_need_usd_m": [
+    {
+      "window": 1,
+      "replacement": 105.94731353436825,
+      "threat": 4067.624338264394,
+      "need": 4173.571651798762
+    },
+    {
+      "window": 3,
+      "replacement": 356.6022390722379,
+      "threat": 12694.691788672573,
+      "need": 13051.294027744812
+    },
+    {
+      "window": 5,
+      "replacement": 590.237103676531,
+      "threat": 23583.556662505507,
+      "need": 24173.79376618204
+    }
+  ],
+  "kappa": 0.4426315789473684,
+  "figures": [
+    "fig1_dusman_deger.png",
+    "fig2_tahmin_top4.png",
+    "fig3_ihtiyac.png"
+  ]
+}

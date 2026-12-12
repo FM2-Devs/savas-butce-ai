@@ -1,0 +1,14 @@
+{
+  "step": "backtest",
+  "created_at_utc": "2026-12-12T16:13:32Z",
+  "inputs": {
+    "config/default.yaml": "73300d7d1f1a2d7ebc938e6193cfa040dce3aef271dbec88dc8574e84e346e43",
+    "config/reference/eslestirmeler.yaml": "c4428fdfd3b5d3d6ea70910073ad44da050fd8451353cf081d031e433ec71aae",
+    "data/processed/aylik_kayip_paneli.csv": "54d664387f06b867ec45ed763f082726fabb732496b64ef8a666cc71121b2ce8"
+  },
+  "outputs": {
+    "outputs/model_karsilastirmasi.csv": "6c74ae451403bc2fcf71d30226c3848126575935845e6d1a2a9267f66c9f9902",
+    "outputs/model_testi_hatalari.csv": "e77343ec7ebded1662e4f1c5068caba17e5ef093b1466dbfddb425384cf1e4e5",
+    "outputs/model_testi_tahminleri.csv": "1833ae067eecd5a4a2b2bf0737767696dc1dd947b7532a5133507b59e075b6a9"
+  }
+}
