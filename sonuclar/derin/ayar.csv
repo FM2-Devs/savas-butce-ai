@@ -1,0 +1,7 @@
+model,ayar,parametre,dogrulama_hatasi
+mlp,"{'katmanlar': (32, 16), 'dropout': 0.0}",1637,0.41823073770007685
+mlp,"{'katmanlar': (64, 32), 'dropout': 0.2}",4293,0.4251790607805691
+mlp,"{'katmanlar': (128, 64, 32), 'dropout': 0.2}",14597,0.40694041577063383
+lstm,"{'birim': 8, 'dropout': 0.0}",805,0.42434337775348724
+lstm,"{'birim': 16, 'dropout': 0.2}",1797,0.4235415928069979
+lstm,"{'birim': 32, 'dropout': 0.2}",5317,0.4290630491324643

@@ -1,0 +1,9 @@
+pandas==3.0.5
+numpy==2.5.3
+scikit-learn==1.9.1
+lightgbm==4.7.0
+statsmodels==0.15.0
+matplotlib==3.11.2
+jupyter
+# Yalnızca derin öğrenme deneyi (kaynak/derin.py, defter 06) için:
+tensorflow==2.22.0

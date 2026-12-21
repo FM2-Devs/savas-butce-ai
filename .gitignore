@@ -1,7 +1,5 @@
-# Ham veri depoları `python -m sbai fetch` ile sabitlenmiş commitlerden indirilir
-data/raw/gs_petroivaniuk/
-data/raw/oryx_leedrake5/
 __pycache__/
-*.egg-info/
-.pytest_cache/
-sunum_paketi/
+.ipynb_checkpoints/
+.venv/
+veri/ham/gs/
+veri/ham/oryx/
