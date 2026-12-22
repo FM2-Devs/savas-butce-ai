@@ -172,8 +172,8 @@ def dugmeler(bolum, kod=None, defter=None, ayrinti=None):
         d.append(f'<button class="dugme" data-pen="k-{bolum}">Kodu göster</button>')
     if ayrinti:
         d.append(f'<button class="dugme" data-pen="a-{bolum}">Ayrıntı</button>')
-    if defter:
-        d.append(f'<a class="dugme" href="{GITHUB}defterler/{defter}" target="_blank" rel="noopener">Defteri aç ({defter[:2]})</a>')
+    for df in ([defter] if isinstance(defter, str) else defter or []):
+        d.append(f'<a class="dugme" href="{GITHUB}defterler/{df}" target="_blank" rel="noopener">Defteri aç ({df[:2]})</a>')
     pen = ""
     if kod:
         pen += f'<div class="pen-ic" id="k-{bolum}" data-baslik="{e(kod[0])}" hidden>{kod[1]}</div>'
@@ -196,7 +196,7 @@ def bolum(no, kimlik, ad, iddia, icerik, sinif=""):
 
 # ---------------------------------------------------------------- bölümler
 def bolumler():
-    """Sadeleştirilmiş site: 6 bölüm (Modeller, Hiperparametre, Kıyas, Derin öğrenme, Bütçe, Sonuç)."""
+    """Sadeleştirilmiş site: 7 bölüm (Veri seti, Modeller, Hiperparametre, Kıyas, Derin öğrenme, Bütçe, Sonuç)."""
     from kaynak.ozellikler import egitim_satirlari
     panel = panel_oku()
     k = pd.read_csv(S / "model_karsilastirma.csv").set_index("model")
@@ -210,8 +210,37 @@ def bolumler():
     en_iyi = sira[0]
     out = []
 
-    # 1 Modeller
-    out.append(bolum(1, "s1", "Modeller", "Bir istatistik yöntemi ve üç makine öğrenmesi modeli aynı koşullarda yarıştı.",
+    # 1 Veri seti
+    ru, ua = (panel[panel["taraf"] == t]["seri"].nunique() for t in ("RU", "UA"))
+    akis = ('<svg viewBox="0 0 900 170" class="svg" role="img">'
+            '<rect x="10" y="20" width="230" height="52" rx="12" fill="#0071e3" opacity=".15"/>'
+            '<text x="125" y="42" text-anchor="middle" class="g-deger">Genelkurmay</text><text x="125" y="60" text-anchor="middle" class="g-not">Rusya\'nın kayıpları (iddia)</text>'
+            '<rect x="10" y="98" width="230" height="52" rx="12" fill="#ff7a00" opacity=".18"/>'
+            '<text x="125" y="120" text-anchor="middle" class="g-deger">Oryx</text><text x="125" y="138" text-anchor="middle" class="g-not">Ukrayna\'nın kayıpları (fotoğraflı)</text>'
+            '<path d="M244 46 L330 80 M244 124 L330 90" stroke="currentColor" opacity=".35" stroke-width="2" fill="none"/>'
+            '<rect x="335" y="56" width="230" height="58" rx="12" fill="#34c759" opacity=".2"/>'
+            f'<text x="450" y="80" text-anchor="middle" class="g-deger">Aylık kayıp tablosu</text><text x="450" y="98" text-anchor="middle" class="g-not">{ru + ua} seri x {panel["ay"].nunique()} ay</text>'
+            '<path d="M569 85 L650 85" stroke="currentColor" opacity=".35" stroke-width="2"/>'
+            '<rect x="655" y="56" width="235" height="58" rx="12" fill="#af52de" opacity=".18"/>'
+            '<text x="772" y="80" text-anchor="middle" class="g-deger">19 girdi + hedef</text><text x="772" y="98" text-anchor="middle" class="g-not">modelin öğrendiği tablo</text></svg>')
+    out.append(bolum(1, "s1", "Veri seti", "İki kaynaktan aylık kayıp tablosu, ondan da modelin öğrendiği tablo üretildi.",
+        f'<div class="kart">{akis}</div><div class="izgara4">'
+        + sayi(ru, "Rusya serisi") + sayi(ua, "Ukrayna serisi")
+        + sayi(panel["ay"].nunique(), f"ay ({panel['ay'].min()} - {panel['ay'].max()})")
+        + sayi(tr(len(panel), 0), "satır (seri x ay)") + "</div>"
+        + dugmeler("veri", kod=("Veri setinin oluşturulması", parca("kaynak/veri.py", "aylik_akis", [
+              ("ay_sonu = pd.DataFrame", "Her ay sonundaki toplam kayıp alınır."),
+              ("akis = ay_sonu.diff()", "Aylık kayıp = bu ay sonu toplamı - geçen ay sonu toplamı."),
+          ]) + parca("kaynak/ozellikler.py", "seri_ozellikleri", [
+              ("log = np.log1p(deger)", "Kayıplar log ölçeğine çevrilir: log(1 + x)."),
+              ("kayip_{k}", "Bu ay ve 1-5 ay önceki değerler."),
+              ("for n in (3, 6, 12)", "Son 3, 6 ve 12 ayın ortalamaları."),
+              ('o["degisim_1"]', "Değişim: son ay ile önceki ay arasındaki fark."),
+              ('o["taban"]', "Son 3 ayın ortalaması: hedef buna göre ölçülür."),
+          ])), defter=("01_veri_kesfi.ipynb", "02_ozellikler.ipynb"))))
+
+    # 2 Modeller
+    out.append(bolum(2, "s2", "Modeller", "Bir istatistik yöntemi ve üç makine öğrenmesi modeli aynı koşullarda yarıştı.",
         '<div class="izgara4">'
         + kart("ETS", "<p>Geçmişten seviye ve eğilim bulur, ileri taşır.</p><span class='rozet gri'>istatistik</span>")
         + kart("Ridge regresyon", "<p>Her girdiye bir katsayı öğrenen doğrusal model.</p><span class='rozet'>ML</span>")
@@ -239,7 +268,7 @@ def bolumler():
                               "Seçilen ayar": k.loc[m, "secilen_ayar"].strip("{}").replace("'", "")} for m in k.index]
                             + [{"Model": TUM_AD[m], "Denenen": 3,
                                 "Seçilen ayar": d.loc[m, "secilen_ayar"].strip("{}").replace("'", "")} for m in d.index])
-    out.append(bolum(2, "s2", "Hiperparametre", f"{int(k['denenen_ayar'].sum()) + 6} ayar denendi; en iyisi test aylarını görmeden seçildi.",
+    out.append(bolum(3, "s3", "Hiperparametre", f"{int(k['denenen_ayar'].sum()) + 6} ayar denendi; en iyisi test aylarını görmeden seçildi.",
         '<div class="iki"><div class="kart"><h4>Seçilen ayarlar</h4>' + tablo_html(ayar_tab, ("Denenen",)) + '</div>'
         + '<div class="kart"><h4>LightGBM: en iyi 10 ayar (doğrulama hatası)</h4>' + cubuk(sat, vurgu="1.", en=520) + '</div></div>'
         + dugmeler("ayar", kod=("Hiperparametre seçimi", parca("kaynak/degerlendirme.py", "ayar_sec", [
@@ -252,7 +281,7 @@ def bolumler():
     sat = [(TUM_AD[m], hepsi[m], "seçilen model" if m == secilen else "") for m in sira]
     ufuklar = {TUM_AD[m]: [k.loc[m, f"ufuk_{h}"] for h in range(1, 6)] for m in k.index}
     ufuklar.update({TUM_AD[m]: [d.loc[m, f"ufuk_{h}"] for h in range(1, 6)] for m in d.index})
-    out.append(bolum(3, "s3", "Kıyas", f"En az hatayı {TUM_AD[en_iyi]} yaptı: {yuzde(hepsi[en_iyi])}.",
+    out.append(bolum(4, "s4", "Kıyas", f"En az hatayı {TUM_AD[en_iyi]} yaptı: {yuzde(hepsi[en_iyi])}.",
         '<div class="kart"><div class="seg" data-hedef="kiyas"><button aria-selected="true" data-s="0">Genel</button><button aria-selected="false" data-s="1">Ufuklara göre</button></div>'
         f'<div class="seg-ic" data-grup="kiyas" data-s="0"><h4>Test dolar hatası (düşük = iyi)</h4>{cubuk(sat, vurgu=TUM_AD[secilen])}</div>'
         f'<div class="seg-ic" data-grup="kiyas" data-s="1" hidden><h4>Kaç ay sonrası tahmin ediliyor?</h4>{cizgi(ufuklar, ["1 ay", "2 ay", "3 ay", "4 ay", "5 ay"])}</div>'
@@ -275,7 +304,7 @@ def bolumler():
     kisa = {"mlp": "MLP", "lstm": "LSTM"}
     iddia = (f"Sinir ağları en iyi ağaç modelini geçemedi: {kisa[en_ag]} {yuzde(hepsi[en_ag])}, {TUM_AD[en_agac]} {yuzde(hepsi[en_agac])}."
              if hepsi[en_ag] > hepsi[en_agac] else "Sinir ağları ağaç modelleriyle başa baş.")
-    out.append(bolum(4, "s4", "Derin öğrenme", iddia,
+    out.append(bolum(5, "s5", "Derin öğrenme", iddia,
         '<div class="iki"><div class="kart"><div class="seg" data-hedef="derin"><button aria-selected="true" data-s="0">Öğrenme eğrisi</button><button aria-selected="false" data-s="1">Tohum</button></div>'
         f'<div class="seg-ic" data-grup="derin" data-s="0"><h4>Eğitime verilen geçmiş arttıkça test hatası</h4>{cizgi(egri_ser, ["12 ay", "24 ay", "36 ay", "tümü"])}</div>'
         '<div class="seg-ic" data-grup="derin" data-s="1" hidden><h4>Aynı ayar, 3 farklı başlangıç tohumu</h4>'
@@ -302,7 +331,7 @@ def bolumler():
     b1 = butce[butce["pencere"] == 1].sort_values("ihtiyac", ascending=False)
     b1 = b1[b1["ihtiyac"] > 0.5]
     tehdit_pay = b1["tehdit"].sum() / b1["ihtiyac"].sum()
-    out.append(bolum(5, "s5", "Bütçe", f"{TUM_AD[secilen]} tahminiyle gelecek ay için ~{tr(toplam[1] / 1000, 1)} milyar $ gerekiyor.",
+    out.append(bolum(6, "s6", "Bütçe", f"{TUM_AD[secilen]} tahminiyle gelecek ay için ~{tr(toplam[1] / 1000, 1)} milyar $ gerekiyor.",
         '<div class="iki"><div class="kart"><h4>Gelecek 1 ay, kalem kalem (milyon $)</h4>'
         + cubuk([(r.ad, r.ihtiyac, "") for r in b1.itertuples()], bicim=lambda v: tr(v, 0), renk="#34c759", en=560)
         + '<p class="formul">İhtiyaç = yerine koyma + tehdit × κ</p>'
@@ -316,7 +345,7 @@ def bolumler():
           ])), defter="07_butce.ipynb")))
 
     # 6 Sonuç
-    out.append(bolum(6, "s6", "Sonuç", "Ağaç modelleri en iyi sonucu verdi; derin öğrenme için veri yetersiz.",
+    out.append(bolum(7, "s7", "Sonuç", "Ağaç modelleri en iyi sonucu verdi; derin öğrenme için veri yetersiz.",
         '<div class="izgara3">'
         + kart("En iyi model", f"<p>{TUM_AD[en_iyi]}: {yuzde(hepsi[en_iyi])}</p>")
         + kart("Ayar seçimi", "<p>Izgara araması, test aylarını görmeden.</p>")
