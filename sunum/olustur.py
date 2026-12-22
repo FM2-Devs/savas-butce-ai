@@ -6,7 +6,6 @@ Sayılar sonuclar/ altındaki CSV dosyalarından, kodlar kaynak/ altından okunu
 import ast
 import html
 import io
-import json
 import keyword
 import sys
 import tokenize
@@ -16,9 +15,9 @@ import pandas as pd
 
 KOK = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(KOK))
-from kaynak.butce import BUTCE_KALEMLERI, kappa  # noqa: E402
-from kaynak.modeller import IZGARALAR, MODEL_ADLARI  # noqa: E402
-from kaynak.ozellikler import OZELLIKLER, ozellik_tablosu  # noqa: E402
+from kaynak.butce import kappa  # noqa: E402
+from kaynak.modeller import MODEL_ADLARI  # noqa: E402
+from kaynak.ozellikler import ozellik_tablosu  # noqa: E402
 from kaynak.veri import panel_oku  # noqa: E402
 
 GITHUB = "https://github.com/FM2-Devs/savas-butce-ai/blob/main/"
@@ -167,10 +166,6 @@ def sayi(deger, etiket):
     return f'<div class="kart sayi"><b>{deger}</b><span>{etiket}</span></div>'
 
 
-def maddeler(*m):
-    return '<ul class="maddeler">' + "".join(f"<li>{x}</li>" for x in m) + "</ul>"
-
-
 def dugmeler(bolum, kod=None, defter=None, ayrinti=None):
     d = []
     if kod:
@@ -201,6 +196,8 @@ def bolum(no, kimlik, ad, iddia, icerik, sinif=""):
 
 # ---------------------------------------------------------------- bölümler
 def bolumler():
+    """Sadeleştirilmiş site: 6 bölüm (Modeller, Hiperparametre, Kıyas, Derin öğrenme, Bütçe, Sonuç)."""
+    from kaynak.ozellikler import egitim_satirlari
     panel = panel_oku()
     k = pd.read_csv(S / "model_karsilastirma.csv").set_index("model")
     d = pd.read_csv(S / "derin" / "ozet.csv").set_index("model")
@@ -208,112 +205,19 @@ def bolumler():
     egri = pd.read_csv(S / "derin" / "ogrenme_egrisi.csv")
     butce = pd.read_csv(S / "butce_ihtiyaci.csv")
     secilen = butce["model"].iloc[0]
-    ay_sayisi = panel["ay"].nunique()
-    ru, ua = (panel[panel["taraf"] == t]["seri"].nunique() for t in ("RU", "UA"))
+    hepsi = {**{m: k.loc[m, "test_dolar_hatasi"] for m in k.index}, **{m: d.loc[m, "test_dolar_hatasi"] for m in d.index}}
+    sira = sorted(hepsi, key=hepsi.get)
+    en_iyi = sira[0]
     out = []
 
-    # 1 Giriş
-    out.append(bolum(1, "s1", "Giriş", "Savaş kayıplarından 1-5 ay sonrasını tahmin edip Ukrayna'nın bütçe ihtiyacını hesaplıyoruz.",
-        '<div class="izgara3">'
-        + kart("Hangi model en iyi?", "<p>Bir istatistik yöntemi (ETS) ve üç makine öğrenmesi modeli aynı koşullarda yarışır.</p><a href='#s7'>Bölüm 7</a>")
-        + kart("Ayarlar nasıl seçildi?", "<p>Her modelin hiperparametreleri, test aylarını görmeden ızgara aramasıyla seçildi.</p><a href='#s6'>Bölüm 6</a>")
-        + kart("Derin öğrenme işe yarar mı?", "<p>MLP ve LSTM'i de denedik: bu kadar küçük veride en iyi ağaç modelini geçemediler.</p><a href='#s8'>Bölüm 8</a>")
-        + f'</div><p class="dipnot">{ru + ua} seri, {ay_sayisi} ay ({panel["ay"].min()} - {panel["ay"].max()}), 4 + 2 model. '
-          'Eğitim amaçlıdır; sayılar resmî iddialara ve açık kaynaklara dayanır.</p>', "orta"))
-
-    # 2 Veri
-    genis = panel.pivot(index="ay", columns="seri", values="deger")
-    iha = genis["gs:RU:iha"] / 1000
-    per = genis["gs:RU:personel"] / 1000
-    zir = genis["oryx:UA:zirhli"]
-    grafik = cizgi({"Rusya İHA (bin)": iha.tolist(), "Rusya personel (bin)": per.tolist()}, list(genis.index), bicim=lambda v: tr(v, 0))
-    out.append(bolum(2, "s2", "Veri", f"{ru + ua} seri, {ay_sayisi} ay: Rusya'nın kayıpları Genelkurmay'dan, Ukrayna'nınki Oryx'ten.",
-        '<div class="iki"><div class="kart"><h4>Aylık kayıp (bin adet)</h4>' + grafik +
-        '<p class="dipnot">2025 sonrası İHA sayısındaki patlama, modellerin en zorlandığı yer.</p></div><div class="sayilar">'
-        + sayi(ru, "Rusya serisi (Genelkurmay iddiası)") + sayi(ua, "Ukrayna serisi (Oryx, fotoğrafla doğrulanmış)")
-        + sayi(ay_sayisi, "ay (Mart 2022 - Ekim 2026)") + sayi(tr(len(panel), 0), "satır (seri x ay)") + "</div></div>"
-        + maddeler("Ham veriler iki GitHub deposundan sabit sürümle indirilir; günlük toplamlar ay sonu farkıyla aylık kayba çevrilir.",
-                   "Genelkurmay rakamları resmî iddiadır, abartılı olabilir; Oryx yalnızca fotoğraflı kayıpları sayar (alt sınır).",
-                   f"Ukrayna'da ayda ortalama {tr(zir.mean(), 0)} zırhlı araç kaybı var; Rusya tarafında aynı kalem ayda {tr(genis['gs:RU:zirhli'].mean(), 0)} (iddia).")
-        + dugmeler("veri", kod=("Veri hazırlama: günlük toplamdan aylık kayba", parca("kaynak/veri.py", "aylik_akis", [
-              ("ay_sonu = pd.DataFrame", "Her ay sonu için o güne en fazla 3 gün önceki son kayıt alınır (toplam kayıp)."),
-              ("akis = ay_sonu.diff()", "Aylık kayıp = bu ay sonu toplamı - geçen ay sonu toplamı. Eksi çıkarsa 0 yapılır."),
-          ]) + parca("kaynak/veri.py", "genelkurmay_rusya", [
-              ("eski = tablo", "İlk aylarda araçlar iki ayrı alanda tutuluyordu, toplanıp tek kaleme çevrilir."),
-              ("akis = aylik_akis", "Günlük toplamlar aylık kayba çevrilir."),
-              ("duzeltme = pd.DataFrame", "Genelkurmay'ın kendi düzeltme kayıtları ilgili aydan düşülür."),
-          ])), defter="01_veri_kesfi.ipynb")))
-
-    # 3 Özellikler
-    t1 = ozellik_tablosu(panel, 1)
-    ornek = t1[(t1["seri"] == "gs:RU:tank") & (t1["ay"] == "2026-09")].iloc[0]
-    import numpy as np
-    def okunur(c):
-        v = ornek[c]
-        if c.startswith(("kayip", "ort", "karsi", "rus_")):
-            return tr(float(np.expm1(v)), 0) + " adet"
-        if c in ("degisim_1", "degisim_3", "sapma_6"):
-            return ("+" if v >= 0 else "") + yuzde(float(np.expm1(v)), 0)
-        if c == "oynaklik_6":
-            return tr(v, 2)
-        return str(int(v))
-    satirlar = "".join(f"<tr><td><code>{c}</code></td><td>{e(a)}</td><td class='sag'>{okunur(c)}</td></tr>" for c, a in OZELLIKLER.items())
-    out.append(bolum(3, "s3", "Özellikler", "Her seri-ay için 19 girdi hazırlanıyor; model 'son 3 ayın ortalamasına göre ne kadar değişecek?' sorusunu öğreniyor.",
-        f'<div class="iki"><div class="kart"><h4>Örnek satır: Rusya tank, Eylül 2026</h4><div class="tablo-kap uzun"><table><thead><tr><th>Girdi</th><th>Anlamı</th><th>Değer</th></tr></thead><tbody>{satirlar}</tbody></table></div></div>'
-        f'<div><div class="kart"><h4>Hedef</h4><p class="formul">hedef = log(1 + h ay sonraki kayıp) − log(1 + son 3 ay ortalaması)</p>'
-        f'<p>Bu satırda son 3 ay ortalaması <b>{tr(float(ornek["taban"]), 0)}</b> tank. 1 ay sonra gerçekte <b>{tr(float(ornek["gercek"]), 0)}</b> oldu, '
-        f'yani hedef = <b>{tr(float(ornek["hedef"]), 3)}</b>.</p><p class="dipnot">Oran öğrenildiği için personel (ayda ~30 bin) ile uçak (ayda ~5) aynı modelde öğrenilebiliyor.</p></div>'
-        + maddeler("Girdiler yalnızca o aya kadarki veriden hesaplanır: gelecek bilgisi sızmaz.",
-                   "Sayısal girdiler log ölçeğinde: büyük sıçramalar modeli bozmasın diye.",
-                   "Karşı taraf ve Rusya'nın personel/topçu/İHA kaybı, diğer serilere ipucu olarak verilir.")
-        + "</div></div>"
-        + dugmeler("ozellik", kod=("Özellik tablosu", parca("kaynak/ozellikler.py", "seri_ozellikleri", [
-              ("log = np.log1p(deger)", "Kayıplar log ölçeğine çevrilir: log(1 + x)."),
-              ("kayip_{k}", "Bu ay ve 1-5 ay önceki değerler."),
-              ("for n in (3, 6, 12)", "Son 3, 6 ve 12 ayın ortalamaları."),
-              ('o["oynaklik_6"]', "Son 6 aydaki inip çıkma (standart sapma)."),
-              ('o["degisim_1"]', "Değişim: son ay ile önceki ay arasındaki fark."),
-              ('o["taban"]', "Taban: son 3 ayın ortalaması. Hedef buna göre ölçülür."),
-          ]) + parca("kaynak/ozellikler.py", "egitim_satirlari", [
-              ("hedef_ay", "T anında yalnızca hedefi T'de veya önce bilinen satırlarla eğitilir: test ayları sızmaz."),
-          ])), defter="02_ozellikler.ipynb")))
-
-    # 4 Dürüst ölçüm
-    zaman = ('<svg viewBox="0 0 900 150" class="svg"><rect x="20" y="40" width="470" height="44" rx="10" fill="#0071e3" opacity=".18"/>'
-             '<text x="255" y="68" text-anchor="middle" class="g-et">Eğitim (her tahmin anında o güne kadarki tüm aylar)</text>'
-             '<rect x="490" y="40" width="200" height="44" rx="10" fill="#34c759" opacity=".3"/><text x="590" y="60" text-anchor="middle" class="g-et">Ayar seçimi</text>'
-             '<text x="590" y="76" text-anchor="middle" class="g-not">2024-05 → 2025-10</text>'
-             '<rect x="690" y="40" width="190" height="44" rx="10" fill="#ff7a00" opacity=".3"/><text x="785" y="60" text-anchor="middle" class="g-et">Test</text>'
-             '<text x="785" y="76" text-anchor="middle" class="g-not">2025-10 → 2026-10</text>'
-             '<text x="20" y="110" class="g-not">2022-03</text><text x="880" y="110" text-anchor="end" class="g-not">2026-10</text>'
-             '<text x="450" y="135" text-anchor="middle" class="g-not">Her tahmin anında model yeniden eğitilir; 1, 2, 3, 4 ve 5 ay sonrası tahmin edilir.</text></svg>')
-    out.append(bolum(4, "s4", "Dürüst ölçüm", "Test ayları hiçbir aşamada öğrenmeye ya da ayar seçimine karışmadı.",
-        f'<div class="kart">{zaman}</div>'
-        + maddeler("Test: son 12 ayın her biri bir tahmin anı; model o ana kadarki veriyle eğitilir, 1-5 ay sonrasını tahmin eder (23 seri x 50 tahmin = 1.150 nokta).",
-                   "Ana ölçü <b>dolar hatası</b>: tahmin edilen kayıpların dolar değeri, gerçekleşenden yüzde kaç sapmış? Bütçe dolarla hesaplandığı için bu ölçüyü seçtik.",
-                   "İkinci ölçü <b>seri hatası</b>: her serinin kendi yüzde hatası (seriler arası medyan). Küçük kalemlerdeki başarıyı da gösterir.",
-                   "Nihai model kuralı baştan belli: makine öğrenmesi modelleri içinde doğrulama hatası en düşük olan. ETS yalnızca istatistik kıyas çizgisidir.")
-        + dugmeler("olcum", kod=("Geriye dönük test ve hata ölçüsü", parca("kaynak/degerlendirme.py", "geriye_donuk", [
-              ("for T in donem", "Her tahmin anı T için..."),
-              ("uygun = ", "...en az 24 aylık geçmişi olan seriler tahmin edilir."),
-              ('if model == "ets"', "ETS her seriyi kendi geçmişiyle ayrı ayrı tahmin eder."),
-              ("egitim, hedef = ", "ML modelleri: yalnızca T'ye kadar bilinen satırlarla eğitilir."),
-              ("tah = geri_cevir", "Log oran tahmini adet tahminine çevrilir."),
-          ]) + parca("kaynak/degerlendirme.py", "dolar_hatasi", [
-              ("f = s[\"kalem\"].map(fiyatlar())", "Her kalemin birim fiyatı (milyon $)."),
-              ("hata=(s[\"tahmin\"]", "Hata = |tahmin - gerçek| x fiyat; toplam = gerçek x fiyat."),
-              ('g["oran"]', "Her tahmin anı ve ufuk için oran; sonra ortalaması alınır."),
-          ])), defter="05_karsilastirma.ipynb")))
-
-    # 5 Modeller
-    out.append(bolum(5, "s5", "Modeller", "'Geçen ay ne olduysa bu ay da o olur' (Naive) kıyası çıkarıldı; yerine üç makine öğrenmesi modeli kondu.",
+    # 1 Modeller
+    out.append(bolum(1, "s1", "Modeller", "Bir istatistik yöntemi ve üç makine öğrenmesi modeli aynı koşullarda yarıştı.",
         '<div class="izgara4">'
-        + kart("ETS", "<p>Klasik istatistik. Geçmişin ağırlıklı ortalamasıyla <b>seviye</b> ve <b>eğilim</b> bulur, ileri taşır. Her seriyi tek başına, sadece kendi geçmişiyle tahmin eder.</p><span class='rozet gri'>kıyas çizgisi</span>")
-        + kart("Ridge regresyon", "<p>Doğrusal makine öğrenmesi. Her girdiye bir katsayı öğrenir; aşırı büyük katsayılara ceza verir (alpha). En basit ML modeli.</p><span class='rozet'>ML</span>")
-        + kart("Random Forest", "<p>Yüzlerce karar ağacı, verinin farklı parçalarıyla <b>bağımsız</b> kurulur; tahmin, ağaçların ortalaması.</p><span class='rozet'>ML</span>")
-        + kart("LightGBM", "<p>Karar ağaçları <b>art arda</b> kurulur; her yeni ağaç öncekilerin kalan hatasını düzeltir (gradyan artırma).</p><span class='rozet'>ML</span>")
-        + '</div>' + maddeler("Üç ML modeli aynı 19 girdi ve aynı hedefle, aynı eğitim satırlarında eğitilir.",
-                               "Hepsi tek bir dosyada, aynı arayüzle: kaynak/modeller.py.")
+        + kart("ETS", "<p>Geçmişten seviye ve eğilim bulur, ileri taşır.</p><span class='rozet gri'>istatistik</span>")
+        + kart("Ridge regresyon", "<p>Her girdiye bir katsayı öğrenen doğrusal model.</p><span class='rozet'>ML</span>")
+        + kart("Random Forest", "<p>Bağımsız karar ağaçlarının ortalaması.</p><span class='rozet'>ML</span>")
+        + kart("LightGBM", "<p>Art arda kurulan ağaçlar; her biri öncekinin hatasını düzeltir.</p><span class='rozet'>ML</span>")
+        + '</div>'
         + dugmeler("modeller", kod=("Modeller ve ızgaralar", parca("kaynak/modeller.py", "IZGARALAR", [
               ('"ets"', "ETS: sönümlü trend açık/kapalı, log ölçeği açık/kapalı (4 ayar)."),
               ('"ridge"', "Ridge: ceza katsayısı alpha (4 ayar)."),
@@ -328,79 +232,59 @@ def bolumler():
               ("yedek if", "Uyum bozulursa son 3 ayın ortalaması kullanılır."),
           ])), defter="03_modeller.ipynb")))
 
-    # 6 Hiperparametre
+    # 2 Hiperparametre
     lg = pd.read_csv(S / "ayar" / "lgbm.csv")
-    sat = [(f"{i + 1}.", r["dogrulama_hatasi"], "") for i, r in lg.head(12).iterrows()]
+    sat = [(f"{i + 1}.", r["dogrulama_hatasi"], "") for i, r in lg.head(10).iterrows()]
     ayar_tab = pd.DataFrame([{"Model": TUM_AD[m], "Denenen": int(k.loc[m, "denenen_ayar"]),
-                              "Seçilen ayar": k.loc[m, "secilen_ayar"].strip("{}").replace("'", ""),
-                              "Doğrulama hatası": yuzde(k.loc[m, "dogrulama_hatasi"])} for m in k.index])
-    ayar_tab = pd.concat([ayar_tab, pd.DataFrame([{"Model": TUM_AD[m], "Denenen": 3,
-                          "Seçilen ayar": d.loc[m, "secilen_ayar"].strip("{}").replace("'", ""), "Doğrulama hatası": "-"} for m in d.index])])
-    lg_en, lg_kotu = lg["dogrulama_hatasi"].min(), lg["dogrulama_hatasi"].max()
-    out.append(bolum(6, "s6", "Hiperparametre", f"{int(k['denenen_ayar'].sum()) + 6} ayar denendi; her model için en iyisi test aylarını görmeden seçildi.",
-        '<div class="iki"><div class="kart"><h4>Seçilen ayarlar</h4>' + tablo_html(ayar_tab, ("Denenen", "Doğrulama hatası")) + '</div>'
-        + f'<div class="kart"><h4>LightGBM: en iyi 12 ayar (doğrulama dolar hatası)</h4>' + cubuk(sat, vurgu="1.", en=520)
-        + f'<p class="dipnot">36 ayar arasında en iyi {yuzde(lg_en)}, en kötü {yuzde(lg_kotu)}. Ayar seçimi fark yaratıyor ama modeli tek başına kurtarmıyor.</p></div></div>'
-        + maddeler("Izgara araması: her ayar kombinasyonu doğrulama döneminde (2024-05 → 2025-10) geriye dönük test edilir.",
-                   "Seçim ölçüsü test ölçüsüyle aynı: dolar hatası. En düşük olan ayar seçilir, test o ayarla bir kez yapılır.",
-                   "Derin ağlar için 3'er mimari denendi (katman ve nöron sayısı, dropout).")
+                              "Seçilen ayar": k.loc[m, "secilen_ayar"].strip("{}").replace("'", "")} for m in k.index]
+                            + [{"Model": TUM_AD[m], "Denenen": 3,
+                                "Seçilen ayar": d.loc[m, "secilen_ayar"].strip("{}").replace("'", "")} for m in d.index])
+    out.append(bolum(2, "s2", "Hiperparametre", f"{int(k['denenen_ayar'].sum()) + 6} ayar denendi; en iyisi test aylarını görmeden seçildi.",
+        '<div class="iki"><div class="kart"><h4>Seçilen ayarlar</h4>' + tablo_html(ayar_tab, ("Denenen",)) + '</div>'
+        + '<div class="kart"><h4>LightGBM: en iyi 10 ayar (doğrulama hatası)</h4>' + cubuk(sat, vurgu="1.", en=520) + '</div></div>'
         + dugmeler("ayar", kod=("Hiperparametre seçimi", parca("kaynak/degerlendirme.py", "ayar_sec", [
               ("adaylar = ", "Izgaradaki tüm kombinasyonlar (itertools.product)."),
-              ("hatalar = ", "Her ayar doğrulama döneminde geriye dönük test edilir."),
+              ("hatalar = ", "Her ayar doğrulama döneminde (2024-05 → 2025-10) geriye dönük test edilir."),
               ("en_iyi = ", "Dolar hatası en düşük ayar seçilir."),
           ])), defter="04_hiperparametre.ipynb")))
 
-    # 7 Kıyas
-    hepsi = {**{m: k.loc[m, "test_dolar_hatasi"] for m in k.index}, **{m: d.loc[m, "test_dolar_hatasi"] for m in d.index}}
-    sira = sorted(hepsi, key=hepsi.get)
-    en_iyi = sira[0]
-    sat = [(TUM_AD[m], hepsi[m], "doğrulamayla seçilen nihai model" if m == secilen else "") for m in sira]
+    # 3 Kıyas
+    sat = [(TUM_AD[m], hepsi[m], "seçilen model" if m == secilen else "") for m in sira]
     ufuklar = {TUM_AD[m]: [k.loc[m, f"ufuk_{h}"] for h in range(1, 6)] for m in k.index}
     ufuklar.update({TUM_AD[m]: [d.loc[m, f"ufuk_{h}"] for h in range(1, 6)] for m in d.index})
-    out.append(bolum(7, "s7", "Kıyas", f"Testte en az hatayı {TUM_AD[en_iyi]} yaptı ({yuzde(hepsi[en_iyi])}); "
-                     f"doğrulamaya göre seçilen {TUM_AD[secilen]} {yuzde(hepsi[secilen])} ile yakın.",
+    out.append(bolum(3, "s3", "Kıyas", f"En az hatayı {TUM_AD[en_iyi]} yaptı: {yuzde(hepsi[en_iyi])}.",
         '<div class="kart"><div class="seg" data-hedef="kiyas"><button aria-selected="true" data-s="0">Genel</button><button aria-selected="false" data-s="1">Ufuklara göre</button></div>'
         f'<div class="seg-ic" data-grup="kiyas" data-s="0"><h4>Test dolar hatası (düşük = iyi)</h4>{cubuk(sat, vurgu=TUM_AD[secilen])}</div>'
-        f'<div class="seg-ic" data-grup="kiyas" data-s="1" hidden><h4>Kaç ay sonrası tahmin ediliyor?</h4>{cizgi(ufuklar, ["1 ay", "2 ay", "3 ay", "4 ay", "5 ay"])}</div></div>'
-        + maddeler(f"Doğrulama döneminde en iyi ETS'ydi ({yuzde(k.loc['ets', 'dogrulama_hatasi'])}); testte ağaç modelleri öne geçti. Kazanan döneme göre değişiyor.",
-                   f"Nihai modeli test sonucuna bakarak değil, ML modelleri içinde doğrulama hatasına göre seçtik: {TUM_AD[secilen]}.",
-                   f"Uzak ufukta hata büyüyor: 1 ay sonrası için LightGBM {yuzde(k.loc['lgbm', 'ufuk_1'])}, 5 ay sonrası {yuzde(k.loc['lgbm', 'ufuk_5'])}.")
-        + dugmeler("kiyas", ayrinti=("Tüm sonuçlar", tablo_html(pd.DataFrame([{
+        f'<div class="seg-ic" data-grup="kiyas" data-s="1" hidden><h4>Kaç ay sonrası tahmin ediliyor?</h4>{cizgi(ufuklar, ["1 ay", "2 ay", "3 ay", "4 ay", "5 ay"])}</div>'
+        '<p class="dipnot">Dolar hatası: tahmin edilen kayıpların dolar değeri gerçekleşenden yüzde kaç sapmış. Test: son 12 ay, 1-5 ay sonrası.</p></div>'
+        + dugmeler("kiyas", kod=("Hata ölçüsü", parca("kaynak/degerlendirme.py", "dolar_hatasi", [
+              ("f = s[\"kalem\"].map(fiyatlar())", "Her kalemin birim fiyatı (milyon $)."),
+              ("hata=(s[\"tahmin\"]", "Hata = |tahmin - gerçek| x fiyat; toplam = gerçek x fiyat."),
+              ('g["oran"]', "Her tahmin anı ve ufuk için oran; sonra ortalaması alınır."),
+          ])), ayrinti=("Tüm sonuçlar", tablo_html(pd.DataFrame([{
               "Model": TUM_AD[m], "Test dolar hatası": yuzde(hepsi[m]),
-              "Seri hatası (medyan)": yuzde(k.loc[m, "test_seri_hatasi_medyan"]) if m in k.index else "-",
               **{f"{h} ay": yuzde(ufuklar[TUM_AD[m]][h - 1]) for h in range(1, 6)}} for m in sira]))), defter="05_karsilastirma.ipynb")))
 
-    # 8 Derin öğrenme
-    from kaynak.ozellikler import egitim_satirlari
-    satir_sayisi = len(egitim_satirlari(t1, "2025-10"))
-    tohum_ozet = tohum.groupby("model")["test_dolar_hatasi"].agg(["min", "max"])
-    eg = egri.copy()
-    eg["gecmis_ay"] = eg["gecmis_ay"].astype(str)
-    sira_eg = ["12", "24", "36", "tümü"]
-    egri_ser = {TUM_AD[m]: [float(eg[(eg.model == m) & (eg.gecmis_ay == g)]["test_dolar_hatasi"].iloc[0]) for g in sira_eg]
+    # 4 Derin öğrenme
+    satir_sayisi = len(egitim_satirlari(ozellik_tablosu(panel, 1), "2025-10"))
+    eg = egri.assign(gecmis_ay=egri["gecmis_ay"].astype(str))
+    egri_ser = {TUM_AD[m]: [float(eg[(eg.model == m) & (eg.gecmis_ay == g)]["test_dolar_hatasi"].iloc[0]) for g in ("12", "24", "36", "tümü")]
                 for m in ("lgbm", "rf", "mlp", "lstm")}
-    en_agac = min(("lgbm", "rf"), key=lambda m: k.loc[m, "test_dolar_hatasi"])
-    en_ag = min(("mlp", "lstm"), key=lambda m: d.loc[m, "test_dolar_hatasi"])
-    bozulma = {m: v[0] - v[-1] for m, v in zip(("lgbm", "rf", "mlp", "lstm"), egri_ser.values())}
-    daha_cok = min(bozulma["mlp"], bozulma["lstm"]) > max(bozulma["lgbm"], bozulma["rf"])
-    iddia8 = (f"Sinir ağları en iyi ağaç modelini ({TUM_AD[en_agac]} {yuzde(k.loc[en_agac, 'test_dolar_hatasi'])}) geçemedi"
-              if d.loc[en_ag, "test_dolar_hatasi"] > k.loc[en_agac, "test_dolar_hatasi"] else "Sinir ağları ağaç modelleriyle başa baş")
-    iddia8 += "; veri azaldıkça ağaç modellerinden daha fazla bozuldular." if daha_cok else "."
-    out.append(bolum(8, "s8", "Derin öğrenme", iddia8,
+    en_agac = min(("lgbm", "rf"), key=lambda m: hepsi[m])
+    en_ag = min(("mlp", "lstm"), key=lambda m: hepsi[m])
+    kisa = {"mlp": "MLP", "lstm": "LSTM"}
+    iddia = (f"Sinir ağları en iyi ağaç modelini geçemedi: {kisa[en_ag]} {yuzde(hepsi[en_ag])}, {TUM_AD[en_agac]} {yuzde(hepsi[en_agac])}."
+             if hepsi[en_ag] > hepsi[en_agac] else "Sinir ağları ağaç modelleriyle başa baş.")
+    out.append(bolum(4, "s4", "Derin öğrenme", iddia,
         '<div class="iki"><div class="kart"><div class="seg" data-hedef="derin"><button aria-selected="true" data-s="0">Öğrenme eğrisi</button><button aria-selected="false" data-s="1">Tohum</button></div>'
-        f'<div class="seg-ic" data-grup="derin" data-s="0"><h4>Eğitime verilen geçmiş (ay) arttıkça test hatası</h4>{cizgi(egri_ser, ["12 ay", "24 ay", "36 ay", "tümü"])}</div>'
-        f'<div class="seg-ic" data-grup="derin" data-s="1" hidden><h4>Aynı ayar, 3 farklı başlangıç tohumu</h4>'
+        f'<div class="seg-ic" data-grup="derin" data-s="0"><h4>Eğitime verilen geçmiş arttıkça test hatası</h4>{cizgi(egri_ser, ["12 ay", "24 ay", "36 ay", "tümü"])}</div>'
+        '<div class="seg-ic" data-grup="derin" data-s="1" hidden><h4>Aynı ayar, 3 farklı başlangıç tohumu</h4>'
         + cubuk([(f"{TUM_AD[r.model]} / {r.tohum}", r.test_dolar_hatasi, "") for r in tohum.itertuples()], en=560)
-        + f'<p class="dipnot">Yalnızca başlangıç tohumu değişince MLP %{tr(tohum_ozet.loc["mlp", "min"] * 100)} ile %{tr(tohum_ozet.loc["mlp", "max"] * 100)} arasında oynadı.</p></div></div><div class="sayilar">'
-        + sayi(tr(d.loc["mlp", "parametre"], 0), "MLP'deki öğrenilen sayı (parametre)")
-        + sayi(tr(d.loc["lstm", "parametre"], 0), "LSTM'deki parametre")
-        + sayi(tr(satir_sayisi, 0), "eğitim satırı (ilk test anında)")
-        + sayi(yuzde(d.loc[en_ag, "test_dolar_hatasi"]), f"en iyi sinir ağı ({TUM_AD[en_ag]}) test hatası")
+        + '</div></div><div class="sayilar">'
+        + sayi(tr(d.loc["mlp", "parametre"], 0), "MLP'nin öğrendiği sayı")
+        + sayi(tr(d.loc["lstm", "parametre"], 0), "LSTM'in öğrendiği sayı")
+        + sayi(tr(satir_sayisi, 0), "eğitim satırı")
         + "</div></div>"
-        + maddeler(f"Seçilen MLP {tr(d.loc['mlp', 'parametre'], 0)} sayı öğreniyor; ilk test anında {tr(satir_sayisi, 0)} eğitim satırı var (ağ bunun son 6 ayını erken durdurmaya ayırıyor). Öğrenilecek sayı, örnek sayısının ~{tr(d.loc['mlp', 'parametre'] / satir_sayisi, 0)} katı.",
-                   f"Öğrenme eğrisi (12 ay → tüm geçmiş): MLP {yuzde(egri_ser[TUM_AD['mlp']][0])} → {yuzde(egri_ser[TUM_AD['mlp']][-1])}, LSTM {yuzde(egri_ser[TUM_AD['lstm']][0])} → {yuzde(egri_ser[TUM_AD['lstm']][-1])}; "
-                   f"LightGBM {yuzde(egri_ser[TUM_AD['lgbm']][0])} → {yuzde(egri_ser[TUM_AD['lgbm']][-1])}, Random Forest {yuzde(egri_ser[TUM_AD['rf']][0])} → {yuzde(egri_ser[TUM_AD['rf']][-1])}.",
-                   "LSTM her serinin son 12 ayını dizi olarak okur; MLP ağaç modelleriyle aynı girdileri kullanır. İkisi de erken durdurma ile eğitildi.")
         + dugmeler("derin", kod=("Derin öğrenme modelleri (Keras)", parca("kaynak/derin.py", "model_kur", [
               ('if tur == "mlp"', "MLP: tam bağlı katmanlar (ReLU) ve dropout."),
               ("keras.layers.LSTM", "LSTM: son 12 ayı sırayla okuyan tekrarlayan katman."),
@@ -408,61 +292,37 @@ def bolumler():
               ("keras.layers.Dense(len(UFUKLAR))", "Tek seferde 5 çıkış: 1-5 ay sonrası."),
           ]) + parca("kaynak/derin.py", "egit_tahmin", [
               ("bilinen = ", "Her satırın her ufku için: hedef ayı T'de veya önce mi? Değilse hedef NaN yapılır."),
-              ("sinir = ", "Erken durdurma için en son 6 ayın satırları (tüm serilerden) ayrılır."),
+              ("sinir = ", "Erken durdurma için en son 6 ayın satırları ayrılır."),
               ("keras.utils.set_random_seed", "Sabit başlangıç tohumu: aynı ayarla aynı sonuç."),
               ("model.fit(", "En fazla 200 tur; ayrılan 6 ayda hata 15 tur düşmezse durur."),
-          ]) + parca("kaynak/derin.py", "maskeli_mae", [
-              ("tf.math.is_nan", "Henüz bilinmeyen ufuklar kayba katılmaz (gelecek bilgisi sızmasın)."),
           ])), defter="06_derin_ogrenme.ipynb")))
 
-    # 9 Bütçe
+    # 5 Bütçe
     toplam = butce.groupby("pencere")["ihtiyac"].sum()
     b1 = butce[butce["pencere"] == 1].sort_values("ihtiyac", ascending=False)
     b1 = b1[b1["ihtiyac"] > 0.5]
     tehdit_pay = b1["tehdit"].sum() / b1["ihtiyac"].sum()
-    out.append(bolum(9, "s9", "Bütçe", f"{TUM_AD[secilen]} tahminiyle gelecek ay için ~{tr(toplam[1] / 1000, 1)} milyar $ çıkıyor; "
-                     f"bunun içinde varsayıma dayalı tehdit payı {yuzde(tehdit_pay, 0)}.",
+    out.append(bolum(5, "s5", "Bütçe", f"{TUM_AD[secilen]} tahminiyle gelecek ay için ~{tr(toplam[1] / 1000, 1)} milyar $ gerekiyor.",
         '<div class="iki"><div class="kart"><h4>Gelecek 1 ay, kalem kalem (milyon $)</h4>'
-        + cubuk([(r.ad, r.ihtiyac, f"yerine koyma {tr(r.yerine_koyma, 0)} + tehdit {tr(r.tehdit, 0)}") for r in b1.itertuples()],
-                bicim=lambda v: tr(v, 0), renk="#34c759", en=560)
-        + '</div><div class="sayilar">' + "".join(sayi(f"{tr(toplam[p] / 1000, 1)} mr $", f"gelecek {p} ay") for p in (1, 3, 5))
-        + sayi(tr(kappa(), 3), "κ = Ukrayna / Rusya askerî harcaması (SIPRI 2025)") + "</div></div>"
-        + maddeler("İhtiyaç = <b>yerine koyma</b> (Ukrayna'nın tahmini kayıp değeri) + <b>tehdit karşılığı</b> (Rusya'nın tahmini kayıp değeri x eşleştirme payı x κ).",
-                   f"Yapay zekâ kayıp tahmininde kullanılıyor. Tutarda tehdit payı {yuzde(tehdit_pay, 0)}: eşleştirme tablosu ve κ bizim varsayımımız, değiştirilebilir. En büyük kalem Rus İHA kayıpları, onların birim fiyatı da en belirsiz olanı.",
-                   "Birim fiyatlar index.minfin.com.ua'daki Forbes Ukraine maliyetlerinden, personel için Re:Russia'dan. Ukrayna'nın kayıplarına da Rus ortalama fiyatları uygulanır (Batı sistemleri daha pahalı, yani alt sınır).")
+        + cubuk([(r.ad, r.ihtiyac, "") for r in b1.itertuples()], bicim=lambda v: tr(v, 0), renk="#34c759", en=560)
+        + '<p class="formul">İhtiyaç = yerine koyma + tehdit × κ</p>'
+        + f'<p class="dipnot">Tutarın {yuzde(tehdit_pay, 0)} kadarı tehdit payı; eşleştirme ve κ varsayımdır.</p></div><div class="sayilar">'
+        + "".join(sayi(f"{tr(toplam[p] / 1000, 1)} mr $", f"gelecek {p} ay") for p in (1, 3, 5))
+        + sayi(tr(kappa(), 2), "κ (SIPRI 2025)") + "</div></div>"
         + dugmeler("butce", kod=("Bütçe hesabı", parca("kaynak/butce.py", "butce_ihtiyaci", [
               ('t["deger"] = ', "Tahmini adet x birim fiyat = dolar değeri."),
-              ('if r["taraf"] == "UA"', "Ukrayna'nın kaybı: ilgili bütçe kalemine yerine koyma maliyeti olarak eklenir."),
-              ('if r["taraf"] == "RU"', "Rusya'nın kaybı: eşleştirme payı ve κ ile tehdit karşılığına eklenir."),
+              ('if r["taraf"] == "UA"', "Ukrayna'nın kaybı: yerine koyma maliyeti."),
+              ('if r["taraf"] == "RU"', "Rusya'nın kaybı: eşleştirme payı ve κ ile tehdit karşılığı."),
           ])), defter="07_butce.ipynb")))
 
-    # 10 Sonuç
-    out.append(bolum(10, "s10", "Sonuç", "Ağaç modelleri en iyi sonucu verdi; derin öğrenme için veri yetersiz.",
+    # 6 Sonuç
+    out.append(bolum(6, "s6", "Sonuç", "Ağaç modelleri en iyi sonucu verdi; derin öğrenme için veri yetersiz.",
         '<div class="izgara3">'
-        + kart("Hangi model?", f"<p>Testte {TUM_AD[en_iyi]} önde ({yuzde(hepsi[en_iyi])}). Doğrulamaya göre seçilen {TUM_AD[secilen]} {yuzde(hepsi[secilen])}. ETS {yuzde(hepsi['ets'])}, Ridge {yuzde(hepsi['ridge'])}.</p>")
-        + kart("Ayar seçimi", "<p>Her model için ızgara araması, test aylarını görmeden. Seçilen ayarlar sabitlendi.</p>")
-        + kart("Derin öğrenme", f"<p>MLP {yuzde(hepsi['mlp'])}, LSTM {yuzde(hepsi['lstm'])}. En iyi ağaç modelinin gerisinde kaldılar; veri azaldıkça da daha fazla bozuldular.</p>")
-        + '</div>' + maddeler("Sınırlar: Genelkurmay rakamları iddiadır; Oryx alt sınırdır; savaşın gidişatı değiştikçe geçmiş kalıplar bozulabilir.",
-                              "Uzak ufuk (4-5 ay) tahminleri belirgin şekilde daha belirsiz.",
-                              "Bütçe sonucu varsayımlara (κ, eşleştirme, birim fiyat) duyarlıdır."), "orta"))
+        + kart("En iyi model", f"<p>{TUM_AD[en_iyi]}: {yuzde(hepsi[en_iyi])}</p>")
+        + kart("Ayar seçimi", "<p>Izgara araması, test aylarını görmeden.</p>")
+        + kart("Derin öğrenme", f"<p>{TUM_AD[en_ag]}: {yuzde(hepsi[en_ag])}</p>")
+        + '</div>', "orta"))
     return out
-
-
-def kod_bolumu():
-    dosyalar = sorted(p for p in (KOK / "kaynak").glob("*.py") if p.name != "__init__.py")
-    parcalar = []
-    for p in dosyalar:
-        rel = p.relative_to(KOK).as_posix()
-        renkli = renklendir(p.read_text(encoding="utf-8"))
-        kod = "".join(f'<div class="sat"><span class="no">{i}</span><code>{s or " "}</code></div>' for i, s in enumerate(renkli, 1))
-        parcalar.append(f'<details class="kart dosya"><summary><code>{rel}</code><span>{len(p.read_text(encoding="utf-8").splitlines())} satır</span>'
-                        f'<a href="{GITHUB}{rel}" target="_blank" rel="noopener">GitHub</a></summary><div class="kod tam">{kod}</div></details>')
-    defterler = sorted((KOK / "defterler").glob("*.ipynb"))
-    dl = "".join(f'<li><a href="{GITHUB}defterler/{p.name}" target="_blank" rel="noopener">{p.name}</a></li>' for p in defterler)
-    toplam = sum(len(p.read_text(encoding="utf-8").splitlines()) for p in dosyalar)
-    return (f'<section class="bolum" id="kod" data-ad="Kaynak"><div class="kapsayici"><div class="etiket"><i>K</i>Kaynak kod</div>'
-            f'<h2 class="iddia">Tüm proje {len(dosyalar)} dosya, {tr(toplam, 0)} satır Türkçe Python.</h2>{"".join(parcalar)}'
-            f'<div class="kart"><h4>Jupyter defterleri (adım adım değer analizi)</h4><ul class="maddeler">{dl}</ul></div></div></section>')
 
 
 CSS = """
@@ -562,7 +422,7 @@ document.querySelectorAll('[data-pen]').forEach(b=>b.onclick=()=>{const k=docume
 
 
 def olustur():
-    govde = "".join(bolumler()) + kod_bolumu()
+    govde = "".join(bolumler())
     sayfa = f"""<!DOCTYPE html><html lang="tr" data-tema="acik"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Savaş verisinden bütçe ihtiyacı: yapay zekâ ile kayıp tahmini</title>
 <style>{CSS}</style></head><body><nav class="nav"><div class="ic"><button class="tema" title="Tema (T)">Tema</button></div><div class="ilerleme"></div></nav>
