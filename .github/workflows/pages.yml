@@ -27,6 +27,7 @@ jobs:
         run: |
           mkdir -p _site
           cp sunum/index.html _site/index.html
+          cp -r sunum/defterler _site/defterler
       - name: Pages ayarlarini yap
         uses: actions/configure-pages@v5
       - name: Paketi yukle

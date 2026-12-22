@@ -172,7 +172,7 @@ def dugmeler(bolum, kod=None, defter=None, ayrinti=None):
     if ayrinti:
         d.append(f'<button class="dugme" data-pen="a-{bolum}">Ayrıntı</button>')
     for df in ([defter] if isinstance(defter, str) else defter or []):
-        d.append(f'<a class="dugme" href="{GITHUB}defterler/{df}" target="_blank" rel="noopener">Defteri aç ({df[:2]})</a>')
+        d.append(f'<button class="dugme" data-defter="defterler/{df[:-6]}.html" data-baslik="Defter: {df}">Defteri aç ({df[:2]})</button>')
     pen = ""
     if kod:
         pen += f'<div class="pen-ic" id="k-{bolum}" data-baslik="{e(kod[0])}" hidden>{kod[1]}</div>'
@@ -361,6 +361,7 @@ h2.iddia{font-size:36px;font-weight:600;letter-spacing:-.02em;line-height:1.15;m
 th{color:var(--soluk);font-weight:500}td.sag,th.sag{text-align:right}
 .pencere{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.35);display:none;align-items:flex-start;justify-content:center;padding:60px 20px;overflow:auto}
 .pencere.acik{display:flex}.pencere .ic{background:var(--yuzey);border-radius:20px;max-width:1200px;width:100%;padding:24px 28px;box-shadow:var(--golge)}
+iframe.defter{width:100%;height:78vh;border:1px solid var(--cizgi);border-radius:12px;background:#fff}
 .pencere .bas{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.pencere h3{margin:0}
 .parca{margin:0 0 22px}.parca figcaption{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;font-size:14px}
 .parca .araclar{margin-left:auto;display:flex;gap:8px}
@@ -405,6 +406,8 @@ function kapat(){P.classList.remove('acik');clearInterval(zaman);PI.innerHTML=''
 P.querySelector('.kapat').onclick=kapat;P.onclick=ev=>{if(ev.target===P)kapat()};
 function yak(f,i){f.querySelectorAll('[data-i]').forEach(x=>x.classList.toggle('yanik',+x.dataset.i===i));
  const s=f.querySelector('.sat[data-i="'+i+'"]');if(s)s.scrollIntoView({block:'nearest'})}
+document.querySelectorAll('[data-defter]').forEach(b=>b.onclick=()=>{P.querySelector('h3').textContent=b.dataset.baslik;
+ PI.innerHTML='<p class="dipnot"><a href="'+b.dataset.defter+'" target="_blank" rel="noopener">Yeni sekmede aç</a></p><iframe class="defter" src="'+b.dataset.defter+'"></iframe>';P.classList.add('acik')});
 document.querySelectorAll('[data-pen]').forEach(b=>b.onclick=()=>{const k=document.getElementById(b.dataset.pen);
  P.querySelector('h3').textContent=k.dataset.baslik;PI.innerHTML=k.innerHTML;P.classList.add('acik');
  PI.querySelectorAll('.parca').forEach(f=>{f.querySelectorAll('.adimlar li').forEach(li=>li.onmouseenter=li.onclick=()=>yak(f,+li.dataset.i));
@@ -414,7 +417,20 @@ document.querySelectorAll('[data-pen]').forEach(b=>b.onclick=()=>{const k=docume
 """
 
 
+def defterleri_cevir():
+    """Jupyter defterlerini siteye HTML olarak koyar (sunum/defterler/), site içinden açılsın diye."""
+    from nbconvert import HTMLExporter
+    hedef = KOK / "sunum" / "defterler"
+    hedef.mkdir(exist_ok=True)
+    cevirici = HTMLExporter(template_name="lab")
+    for p in sorted((KOK / "defterler").glob("*.ipynb")):
+        govde, _ = cevirici.from_filename(str(p))
+        (hedef / f"{p.stem}.html").write_text(govde, encoding="utf-8")
+    print("defterler HTML'e çevrildi:", len(list(hedef.glob("*.html"))))
+
+
 def olustur():
+    defterleri_cevir()
     govde = "".join(bolumler())
     sayfa = f"""<!DOCTYPE html><html lang="tr" data-tema="acik"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Savaş verisinden bütçe ihtiyacı: yapay zekâ ile kayıp tahmini</title>
