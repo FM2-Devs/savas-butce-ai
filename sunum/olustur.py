@@ -17,7 +17,6 @@ KOK = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(KOK))
 from kaynak.butce import kappa  # noqa: E402
 from kaynak.modeller import MODEL_ADLARI  # noqa: E402
-from kaynak.ozellikler import ozellik_tablosu  # noqa: E402
 from kaynak.veri import panel_oku  # noqa: E402
 
 GITHUB = "https://github.com/FM2-Devs/savas-butce-ai/blob/main/"
@@ -196,13 +195,10 @@ def bolum(no, kimlik, ad, iddia, icerik, sinif=""):
 
 # ---------------------------------------------------------------- bölümler
 def bolumler():
-    """Sadeleştirilmiş site: 7 bölüm (Veri seti, Modeller, Hiperparametre, Kıyas, Derin öğrenme, Bütçe, Sonuç)."""
-    from kaynak.ozellikler import egitim_satirlari
+    """Sadeleştirilmiş site: 6 bölüm (Veri seti, Modeller, Hiperparametre, Kıyas, Bütçe, Sonuç)."""
     panel = panel_oku()
     k = pd.read_csv(S / "model_karsilastirma.csv").set_index("model")
     d = pd.read_csv(S / "derin" / "ozet.csv").set_index("model")
-    tohum = pd.read_csv(S / "derin" / "tohum.csv")
-    egri = pd.read_csv(S / "derin" / "ogrenme_egrisi.csv")
     butce = pd.read_csv(S / "butce_ihtiyaci.csv")
     secilen = butce["model"].iloc[0]
     hepsi = {**{m: k.loc[m, "test_dolar_hatasi"] for m in k.index}, **{m: d.loc[m, "test_dolar_hatasi"] for m in d.index}}
@@ -261,7 +257,7 @@ def bolumler():
               ("yedek if", "Uyum bozulursa son 3 ayın ortalaması kullanılır."),
           ])), defter="03_modeller.ipynb")))
 
-    # 2 Hiperparametre
+    # 3 Hiperparametre
     lg = pd.read_csv(S / "ayar" / "lgbm.csv")
     sat = [(f"{i + 1}.", r["dogrulama_hatasi"], "") for i, r in lg.head(10).iterrows()]
     ayar_tab = pd.DataFrame([{"Model": TUM_AD[m], "Denenen": int(k.loc[m, "denenen_ayar"]),
@@ -277,7 +273,7 @@ def bolumler():
               ("en_iyi = ", "Dolar hatası en düşük ayar seçilir."),
           ])), defter="04_hiperparametre.ipynb")))
 
-    # 3 Kıyas
+    # 4 Kıyas
     sat = [(TUM_AD[m], hepsi[m], "seçilen model" if m == secilen else "") for m in sira]
     ufuklar = {TUM_AD[m]: [k.loc[m, f"ufuk_{h}"] for h in range(1, 6)] for m in k.index}
     ufuklar.update({TUM_AD[m]: [d.loc[m, f"ufuk_{h}"] for h in range(1, 6)] for m in d.index})
@@ -292,46 +288,14 @@ def bolumler():
               ('g["oran"]', "Her tahmin anı ve ufuk için oran; sonra ortalaması alınır."),
           ])), ayrinti=("Tüm sonuçlar", tablo_html(pd.DataFrame([{
               "Model": TUM_AD[m], "Test dolar hatası": yuzde(hepsi[m]),
-              **{f"{h} ay": yuzde(ufuklar[TUM_AD[m]][h - 1]) for h in range(1, 6)}} for m in sira]))), defter="05_karsilastirma.ipynb")))
-
-    # 4 Derin öğrenme
-    satir_sayisi = len(egitim_satirlari(ozellik_tablosu(panel, 1), "2025-10"))
-    eg = egri.assign(gecmis_ay=egri["gecmis_ay"].astype(str))
-    egri_ser = {TUM_AD[m]: [float(eg[(eg.model == m) & (eg.gecmis_ay == g)]["test_dolar_hatasi"].iloc[0]) for g in ("12", "24", "36", "tümü")]
-                for m in ("lgbm", "rf", "mlp", "lstm")}
-    en_agac = min(("lgbm", "rf"), key=lambda m: hepsi[m])
-    en_ag = min(("mlp", "lstm"), key=lambda m: hepsi[m])
-    kisa = {"mlp": "MLP", "lstm": "LSTM"}
-    iddia = (f"Sinir ağları en iyi ağaç modelini geçemedi: {kisa[en_ag]} {yuzde(hepsi[en_ag])}, {TUM_AD[en_agac]} {yuzde(hepsi[en_agac])}."
-             if hepsi[en_ag] > hepsi[en_agac] else "Sinir ağları ağaç modelleriyle başa baş.")
-    out.append(bolum(5, "s5", "Derin öğrenme", iddia,
-        '<div class="iki"><div class="kart"><div class="seg" data-hedef="derin"><button aria-selected="true" data-s="0">Öğrenme eğrisi</button><button aria-selected="false" data-s="1">Tohum</button></div>'
-        f'<div class="seg-ic" data-grup="derin" data-s="0"><h4>Eğitime verilen geçmiş arttıkça test hatası</h4>{cizgi(egri_ser, ["12 ay", "24 ay", "36 ay", "tümü"])}</div>'
-        '<div class="seg-ic" data-grup="derin" data-s="1" hidden><h4>Aynı ayar, 3 farklı başlangıç tohumu</h4>'
-        + cubuk([(f"{TUM_AD[r.model]} / {r.tohum}", r.test_dolar_hatasi, "") for r in tohum.itertuples()], en=560)
-        + '</div></div><div class="sayilar">'
-        + sayi(tr(d.loc["mlp", "parametre"], 0), "MLP'nin öğrendiği sayı")
-        + sayi(tr(d.loc["lstm", "parametre"], 0), "LSTM'in öğrendiği sayı")
-        + sayi(tr(satir_sayisi, 0), "eğitim satırı")
-        + "</div></div>"
-        + dugmeler("derin", kod=("Derin öğrenme modelleri (Keras)", parca("kaynak/derin.py", "model_kur", [
-              ('if tur == "mlp"', "MLP: tam bağlı katmanlar (ReLU) ve dropout."),
-              ("keras.layers.LSTM", "LSTM: son 12 ayı sırayla okuyan tekrarlayan katman."),
-              ("Concatenate", "LSTM çıktısı, kalem ve taraf bilgisiyle birleştirilir."),
-              ("keras.layers.Dense(len(UFUKLAR))", "Tek seferde 5 çıkış: 1-5 ay sonrası."),
-          ]) + parca("kaynak/derin.py", "egit_tahmin", [
-              ("bilinen = ", "Her satırın her ufku için: hedef ayı T'de veya önce mi? Değilse hedef NaN yapılır."),
-              ("sinir = ", "Erken durdurma için en son 6 ayın satırları ayrılır."),
-              ("keras.utils.set_random_seed", "Sabit başlangıç tohumu: aynı ayarla aynı sonuç."),
-              ("model.fit(", "En fazla 200 tur; ayrılan 6 ayda hata 15 tur düşmezse durur."),
-          ])), defter="06_derin_ogrenme.ipynb")))
+              **{f"{h} ay": yuzde(ufuklar[TUM_AD[m]][h - 1]) for h in range(1, 6)}} for m in sira]))), defter=("05_karsilastirma.ipynb", "06_derin_ogrenme.ipynb"))))
 
     # 5 Bütçe
     toplam = butce.groupby("pencere")["ihtiyac"].sum()
     b1 = butce[butce["pencere"] == 1].sort_values("ihtiyac", ascending=False)
     b1 = b1[b1["ihtiyac"] > 0.5]
     tehdit_pay = b1["tehdit"].sum() / b1["ihtiyac"].sum()
-    out.append(bolum(6, "s6", "Bütçe", f"{TUM_AD[secilen]} tahminiyle gelecek ay için ~{tr(toplam[1] / 1000, 1)} milyar $ gerekiyor.",
+    out.append(bolum(5, "s5", "Bütçe", f"{TUM_AD[secilen]} tahminiyle gelecek ay için ~{tr(toplam[1] / 1000, 1)} milyar $ gerekiyor.",
         '<div class="iki"><div class="kart"><h4>Gelecek 1 ay, kalem kalem (milyon $)</h4>'
         + cubuk([(r.ad, r.ihtiyac, "") for r in b1.itertuples()], bicim=lambda v: tr(v, 0), renk="#34c759", en=560)
         + '<p class="formul">İhtiyaç = yerine koyma + tehdit × κ</p>'
@@ -345,11 +309,11 @@ def bolumler():
           ])), defter="07_butce.ipynb")))
 
     # 6 Sonuç
-    out.append(bolum(7, "s7", "Sonuç", "Ağaç modelleri en iyi sonucu verdi; derin öğrenme için veri yetersiz.",
+    out.append(bolum(6, "s6", "Sonuç", "Ağaç modelleri en iyi sonucu verdi; derin öğrenme için veri yetersiz.",
         '<div class="izgara3">'
         + kart("En iyi model", f"<p>{TUM_AD[en_iyi]}: {yuzde(hepsi[en_iyi])}</p>")
         + kart("Ayar seçimi", "<p>Izgara araması, test aylarını görmeden.</p>")
-        + kart("Derin öğrenme", f"<p>{TUM_AD[en_ag]}: {yuzde(hepsi[en_ag])}</p>")
+        + kart("Derin öğrenme", f"<p>{TUM_AD[min(('mlp', 'lstm'), key=hepsi.get)]}: {yuzde(min(hepsi['mlp'], hepsi['lstm']))}</p>")
         + '</div>', "orta"))
     return out
 
