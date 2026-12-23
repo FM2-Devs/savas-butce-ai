@@ -297,16 +297,14 @@ def bolumler():
 
     # 4 Kıyas
     sat = [(TUM_AD[m], hepsi[m], "bütçede kullanılan model" if m == secilen else "") for m in sira]
-    secim_notu = (f"Turuncu: bütçede kullanılan model ({TUM_AD[secilen]}), testte en düşük hatayı veren makine öğrenmesi modeli. "
-                  "Her modelin kendi ayarları ise test aylarından önce seçildi.")
     ufuklar = {TUM_AD[m]: [k.loc[m, f"ufuk_{h}"] for h in range(1, 6)] for m in k.index}
     ufuklar.update({TUM_AD[m]: [d.loc[m, f"ufuk_{h}"] for h in range(1, 6)] for m in d.index})
     out.append(bolum(4, "s4", "Kıyas", f"En az hatayı {TUM_AD[en_iyi]} yaptı: {yuzde(hepsi[en_iyi])}.",
         '<div class="kart"><div class="seg" data-hedef="kiyas"><button aria-selected="true" data-s="0">Genel</button><button aria-selected="false" data-s="1">Ufuklara göre</button></div>'
-        f'<div class="seg-ic" data-grup="kiyas" data-s="0"><h4>Test dolar hatası (düşük = iyi)</h4>{cubuk(sat, vurgu=TUM_AD[secilen])}</div>'
+        f'<div class="seg-ic" data-grup="kiyas" data-s="0">{cubuk(sat, vurgu=TUM_AD[secilen])}</div>'
         f'<div class="seg-ic" data-grup="kiyas" data-s="1" hidden><h4>Kaç ay sonrası tahmin ediliyor?</h4>{cizgi(ufuklar, ["1 ay", "2 ay", "3 ay", "4 ay", "5 ay"])}</div>'
         '<p class="dipnot">Dolar hatası: tahmin edilen kayıpların dolar değeri gerçekleşenden yüzde kaç sapmış. Test: son 12 ay, 1-5 ay sonrası.</p>'
-        f'<p class="dipnot">{secim_notu}</p></div>'
+        '</div>'
         + dugmeler("kiyas", kod=("Hata ölçüsü", parca("kaynak/degerlendirme.py", "dolar_hatasi_hesapla", [
               ("birim_fiyat = ", "Her kalemin birim fiyatı (milyon $)."),
               ("hata_dolar=", "Hata = |tahmin - gerçek| x fiyat; toplam = gerçek x fiyat."),
