@@ -280,12 +280,14 @@ def bolumler():
           ])), defter=("01_veri_kesfi.ipynb", "02_ozellikler.ipynb"))))
 
     # 2 Modeller
-    out.append(bolum(2, "s2", "Modeller", "Bir istatistik yöntemi ve üç makine öğrenmesi modeli aynı koşullarda yarıştı.",
-        '<div class="izgara4">'
+    out.append(bolum(2, "s2", "Modeller", "Bir istatistik yöntemi, üç makine öğrenmesi ve iki derin öğrenme modeli aynı koşullarda yarıştı.",
+        '<div class="izgara3">'
         + kart("ETS", "<p>Geçmişten seviye ve eğilim bulur, ileri taşır.</p><span class='rozet gri'>istatistik</span>")
         + kart("Ridge regresyon", "<p>Her girdiye bir katsayı öğrenen doğrusal model.</p><span class='rozet'>ML</span>")
         + kart("Random Forest", "<p>Bağımsız karar ağaçlarının ortalaması.</p><span class='rozet'>ML</span>")
         + kart("LightGBM", "<p>Art arda kurulan ağaçlar; her biri öncekinin hatasını düzeltir.</p><span class='rozet'>ML</span>")
+        + kart("MLP", "<p>Girdileri art arda nöron katmanlarından geçiren sinir ağı.</p><span class='rozet derin'>derin öğrenme</span>")
+        + kart("LSTM", "<p>Son 12 ayı sırayla okuyup aklında tutan sinir ağı.</p><span class='rozet derin'>derin öğrenme</span>")
         + '</div>'
         + dugmeler("modeller", kod=("Modeller ve ızgaralar", parca("kaynak/modeller.py", "HIPERPARAMETRE_IZGARALARI", [
               ('"ets"', "ETS: sönümlü trend açık/kapalı, log ölçeği açık/kapalı (4 ayar)."),
@@ -299,7 +301,12 @@ def bolumler():
           ]) + parca("kaynak/modeller.py", "ets_ile_tahmin_et", [
               ("model = ExponentialSmoothing", "Seviye ve eğilim katsayılarını kendisi bulan üstel düzleştirme."),
               ("sonuc[ufuk] = ", "Uçuk bir sonuç çıkarsa son 3 ayın ortalaması kullanılır."),
-          ])), defter="03_modeller.ipynb")))
+          ]) + parca("kaynak/derin.py", "sinir_agi_kur", [
+              ('if ag_turu == "mlp"', "MLP: art arda tam bağlı katmanlar."),
+              ("dropout_katmani = ", "Dropout: eğitimde nöronların bir kısmı rastgele kapatılır, ezberi azaltır."),
+              ("keras.layers.LSTM", "LSTM: son 12 ayı sırayla okur."),
+              ("keras.layers.Dense(len(UFUKLAR))", "Çıkışta 5 sayı: 1-5 ay sonrası için birer tahmin."),
+          ])), defter=("03_modeller.ipynb", "06_derin_ogrenme.ipynb"))))
 
     # 3 Hiperparametre
     lg = pd.read_csv(S / "ayar" / "lgbm.csv")
@@ -397,7 +404,7 @@ h2.iddia{font-size:36px;font-weight:600;letter-spacing:-.02em;line-height:1.15;m
 .sayi b{display:block;font-size:34px;font-weight:600;color:var(--vurgu);letter-spacing:-.02em}.sayi span{color:var(--soluk);font-size:14px}
 .maddeler{margin:8px 0 18px;padding-left:22px}.maddeler li{margin:6px 0}.maddeler li::marker{color:var(--vurgu)}
 .dipnot{color:var(--soluk);font-size:14px}.formul{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--iz);padding:10px 12px;border-radius:10px;font-size:14px}
-.rozet{display:inline-block;margin-top:8px;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--vurgu);color:#fff}.rozet.gri{background:#8e8e93}
+.rozet{display:inline-block;margin-top:8px;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--vurgu);color:#fff}.rozet.gri{background:#8e8e93}.rozet.derin{background:#af52de}
 .dugmeler{display:flex;gap:10px;flex-wrap:wrap}
 .dugme{border:1px solid var(--cizgi);background:var(--yuzey);color:var(--yazi);border-radius:999px;padding:8px 16px;font-size:14px;cursor:pointer;text-decoration:none;display:inline-block}
 .dugme:hover{border-color:var(--vurgu);color:var(--vurgu)}
