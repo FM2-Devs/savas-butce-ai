@@ -239,7 +239,7 @@ def bolum(no, kimlik, ad, iddia, icerik, sinif=""):
 
 # ---------------------------------------------------------------- bölümler
 def bolumler():
-    """Sadeleştirilmiş site: 6 bölüm (Veri seti, Modeller, Hiperparametre, Kıyas, Bütçe, Sonuç)."""
+    """Sadeleştirilmiş site: 5 bölüm (Veri seti, Modeller, Hiperparametre, Kıyas, Bütçe)."""
     panel = aylik_kayip_tablosunu_oku()
     k = pd.read_csv(S / "model_karsilastirma.csv").set_index("model")
     d = pd.read_csv(S / "derin" / "ozet.csv").set_index("model")
@@ -364,14 +364,6 @@ def bolumler():
               ('if satir["taraf"] == "UA"', "Ukrayna'nın kaybı: yerine koyma maliyeti."),
               ('if satir["taraf"] == "RU"', "Rusya'nın kaybı: eşleştirme payı ve κ ile tehdit karşılığı."),
           ])), defter="07_butce.ipynb")))
-
-    # 6 Sonuç
-    out.append(bolum(6, "s6", "Sonuç", "Ağaç modelleri en iyi sonucu verdi; derin öğrenme için veri yetersiz.",
-        '<div class="izgara3">'
-        + kart("En iyi model", f"<p>{TUM_AD[en_iyi]}: {yuzde(hepsi[en_iyi])}</p>")
-        + kart("Ayar seçimi", "<p>Izgara araması, test aylarını görmeden.</p>")
-        + kart("Derin öğrenme", f"<p>{TUM_AD[min(('mlp', 'lstm'), key=hepsi.get)]}: {yuzde(min(hepsi['mlp'], hepsi['lstm']))}</p>")
-        + '</div>', "orta"))
     return out
 
 
