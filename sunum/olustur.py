@@ -129,10 +129,10 @@ def parca(dosya, ad, adimlar):
 
 
 # ---------------------------------------------------------------- grafikler (SVG)
-def cubuk(satirlar, vurgu=None, bicim=yuzde, en=640, renk="#0071e3", ust=None):
+def cubuk(satirlar, vurgu=None, bicim=yuzde, en=640, renk="#0071e3", ust=None, sol=190):
     """Yatay çubuk grafik. satirlar: [(etiket, değer, alt_not)]"""
     ust = ust or max(v for _, v, _ in satirlar) * 1.12
-    sol, h, ara = 190, 26, 12
+    h, ara = 26, 12
     y = 8
     parcalar = []
     for et, v, alt in satirlar:
@@ -278,14 +278,18 @@ def bolumler():
 
     # 3 Hiperparametre
     lg = pd.read_csv(S / "ayar" / "lgbm.csv")
-    sat = [(f"{i + 1}.", r["dogrulama_hatasi"], "") for i, r in lg.head(10).iterrows()]
+    def ayar_etiketi(r):
+        return f"{int(r.n_estimators)} ağaç · hız {tr(r.learning_rate, 2)} · {int(r.num_leaves)} yaprak · en az {int(r.min_child_samples)}"
+    sat = [(ayar_etiketi(r), r.dogrulama_hatasi, "") for r in lg.head(10).itertuples()]
     ayar_tab = pd.DataFrame([{"Model": TUM_AD[m], "Denenen": int(k.loc[m, "denenen_ayar"]),
                               "Seçilen ayar": k.loc[m, "secilen_ayar"].strip("{}").replace("'", "")} for m in k.index]
                             + [{"Model": TUM_AD[m], "Denenen": 3,
                                 "Seçilen ayar": d.loc[m, "secilen_ayar"].strip("{}").replace("'", "")} for m in d.index])
     out.append(bolum(3, "s3", "Hiperparametre", f"{int(k['denenen_ayar'].sum()) + 6} ayar denendi; en iyisi test aylarını görmeden seçildi.",
-        '<div class="iki"><div class="kart"><h4>Seçilen ayarlar</h4>' + tablo_html(ayar_tab, ("Denenen",)) + '</div>'
-        + '<div class="kart"><h4>LightGBM: en iyi 10 ayar (doğrulama hatası)</h4>' + cubuk(sat, vurgu="1.", en=520) + '</div></div>'
+        '<div class="kart"><h4>Seçilen ayarlar</h4>' + tablo_html(ayar_tab, ("Denenen",)) + '</div>'
+        + '<div class="kart"><h4>LightGBM: denenen 36 ayarın en iyi 10\'u</h4>' + cubuk(sat, vurgu=sat[0][0], en=900, sol=340)
+        + f'<p class="dipnot">Her çubuk bir ayar kombinasyonu; değer, ayar seçimi dönemindeki (2024-05 → 2025-10) dolar hatası. '
+          f'Turuncu: seçilen ayar. 36 ayarın en iyisi {yuzde(lg.dogrulama_hatasi.min())}, en kötüsü {yuzde(lg.dogrulama_hatasi.max())}.</p></div>'
         + dugmeler("ayar", kod=("Hiperparametre seçimi", parca("kaynak/degerlendirme.py", "en_iyi_ayari_sec", [
               ("aday_ayarlar = ", "Izgaradaki tüm ayar kombinasyonları."),
               ("hatalar = ", "Her ayar, ayar seçimi döneminde (2024-05 → 2025-10) test edilir."),
@@ -293,14 +297,20 @@ def bolumler():
           ])), defter="04_hiperparametre.ipynb")))
 
     # 4 Kıyas
-    sat = [(TUM_AD[m], hepsi[m], "seçilen model" if m == secilen else "") for m in sira]
+    sat = [(TUM_AD[m], hepsi[m], "bütçede kullanılan model" if m == secilen else "") for m in sira]
+    ml_modelleri = [m for m in k.index if m != "ets"]
+    secim_notu = ("Turuncu: bütçede kullanılan model. Model test sonucuna bakılmadan, ayar seçimi döneminde "
+                  "(2024-05 → 2025-10) en düşük hatayı veren makine öğrenmesi modeli olarak seçildi: "
+                  + ", ".join(f"{TUM_AD[m]} {yuzde(k.loc[m, 'dogrulama_hatasi'])}" for m in sorted(ml_modelleri, key=lambda m: k.loc[m, "dogrulama_hatasi"]))
+                  + ". Testte ise LightGBM öne geçti.")
     ufuklar = {TUM_AD[m]: [k.loc[m, f"ufuk_{h}"] for h in range(1, 6)] for m in k.index}
     ufuklar.update({TUM_AD[m]: [d.loc[m, f"ufuk_{h}"] for h in range(1, 6)] for m in d.index})
     out.append(bolum(4, "s4", "Kıyas", f"En az hatayı {TUM_AD[en_iyi]} yaptı: {yuzde(hepsi[en_iyi])}.",
         '<div class="kart"><div class="seg" data-hedef="kiyas"><button aria-selected="true" data-s="0">Genel</button><button aria-selected="false" data-s="1">Ufuklara göre</button></div>'
         f'<div class="seg-ic" data-grup="kiyas" data-s="0"><h4>Test dolar hatası (düşük = iyi)</h4>{cubuk(sat, vurgu=TUM_AD[secilen])}</div>'
         f'<div class="seg-ic" data-grup="kiyas" data-s="1" hidden><h4>Kaç ay sonrası tahmin ediliyor?</h4>{cizgi(ufuklar, ["1 ay", "2 ay", "3 ay", "4 ay", "5 ay"])}</div>'
-        '<p class="dipnot">Dolar hatası: tahmin edilen kayıpların dolar değeri gerçekleşenden yüzde kaç sapmış. Test: son 12 ay, 1-5 ay sonrası.</p></div>'
+        '<p class="dipnot">Dolar hatası: tahmin edilen kayıpların dolar değeri gerçekleşenden yüzde kaç sapmış. Test: son 12 ay, 1-5 ay sonrası.</p>'
+        f'<p class="dipnot">{secim_notu}</p></div>'
         + dugmeler("kiyas", kod=("Hata ölçüsü", parca("kaynak/degerlendirme.py", "dolar_hatasi_hesapla", [
               ("birim_fiyat = ", "Her kalemin birim fiyatı (milyon $)."),
               ("hata_dolar=", "Hata = |tahmin - gerçek| x fiyat; toplam = gerçek x fiyat."),
