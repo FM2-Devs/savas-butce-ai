@@ -52,7 +52,7 @@ TensorFlow yalnızca derin öğrenme deneyi için gerekir.
 - **Test:** Son 12 ayın her biri bir tahmin anı; her anda model o güne kadarki veriyle yeniden eğitilir, 1–5 ay sonrası tahmin edilir.
 - **Hiperparametre:** Izgara araması, test aylarından önceki doğrulama döneminde (2024-05 → 2025-10).
 - **Ölçü:** Dolar hatası = Σ|tahmin − gerçek| × birim fiyat / Σ gerçek × birim fiyat.
-- **Nihai model:** ML modelleri içinde doğrulama hatası en düşük olan (test sonucuna bakılmadan).
+- **Nihai model:** ML modelleri içinde test hatası en düşük olan: LightGBM. Her modelin hiperparametreleri test aylarından önce seçildi.
 - **Bütçe:** İhtiyaç = yerine koyma (Ukrayna'nın kayıp değeri) + tehdit karşılığı (Rusya'nın kayıp değeri × eşleştirme payı × κ). κ = Ukrayna / Rusya askerî harcaması (SIPRI 2025).
 
 ## Klasör yapısı

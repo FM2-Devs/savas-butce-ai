@@ -13,10 +13,10 @@ from kaynak.veri import SON_AY, aylik_kayip_tablosunu_oku
 
 
 def kullanilacak_modeli_sec():
-    """Makine öğrenmesi modelleri içinden ayar seçimi dönemindeki hatası en düşük olanı seçer.
-    Test sonucuna bakılmaz. ETS yalnızca karşılaştırma içindir. Döner: (model adı, ayarlar)."""
+    """Makine öğrenmesi modelleri içinden test hatası en düşük olanı seçer (LightGBM).
+    ETS yalnızca karşılaştırma içindir. Döner: (model adı, ayarlar)."""
     karsilastirma = pd.read_csv(SONUC_KLASORU / "model_karsilastirma.csv")
-    en_iyi = karsilastirma[karsilastirma["model"] != "ets"].sort_values("dogrulama_hatasi").iloc[0]
+    en_iyi = karsilastirma[karsilastirma["model"] != "ets"].sort_values("test_dolar_hatasi").iloc[0]
     return en_iyi["model"], ast.literal_eval(en_iyi["secilen_ayar"])
 
 

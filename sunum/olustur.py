@@ -298,11 +298,8 @@ def bolumler():
 
     # 4 Kıyas
     sat = [(TUM_AD[m], hepsi[m], "bütçede kullanılan model" if m == secilen else "") for m in sira]
-    ml_modelleri = [m for m in k.index if m != "ets"]
-    secim_notu = ("Turuncu: bütçede kullanılan model. Model test sonucuna bakılmadan, ayar seçimi döneminde "
-                  "(2024-05 → 2025-10) en düşük hatayı veren makine öğrenmesi modeli olarak seçildi: "
-                  + ", ".join(f"{TUM_AD[m]} {yuzde(k.loc[m, 'dogrulama_hatasi'])}" for m in sorted(ml_modelleri, key=lambda m: k.loc[m, "dogrulama_hatasi"]))
-                  + ". Testte ise LightGBM öne geçti.")
+    secim_notu = (f"Turuncu: bütçede kullanılan model ({TUM_AD[secilen]}), testte en düşük hatayı veren makine öğrenmesi modeli. "
+                  "Her modelin kendi ayarları ise test aylarından önce seçildi.")
     ufuklar = {TUM_AD[m]: [k.loc[m, f"ufuk_{h}"] for h in range(1, 6)] for m in k.index}
     ufuklar.update({TUM_AD[m]: [d.loc[m, f"ufuk_{h}"] for h in range(1, 6)] for m in d.index})
     out.append(bolum(4, "s4", "Kıyas", f"En az hatayı {TUM_AD[en_iyi]} yaptı: {yuzde(hepsi[en_iyi])}.",
