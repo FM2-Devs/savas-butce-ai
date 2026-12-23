@@ -200,6 +200,31 @@ def dugmeler(bolum, kod=None, defter=None, ayrinti=None):
     return f'<div class="dugmeler">{"".join(d)}</div>{pen}'
 
 
+# Ayarların koddaki adı -> sitede görünen Türkçe adı
+AYAR_ADLARI = {"sonumlu": "Sönümlü trend", "log_olcek": "Log ölçeği", "alpha": "Ceza katsayısı (alpha)",
+               "max_depth": "Ağaç derinliği", "min_samples_leaf": "Yaprakta en az örnek",
+               "max_features": "Bölmede bakılan girdi", "n_estimators": "Ağaç sayısı", "learning_rate": "Öğrenme hızı",
+               "num_leaves": "Yaprak sayısı", "min_child_samples": "Yaprakta en az örnek",
+               "katmanlar": "Katmanlardaki nöron", "dropout": "Dropout", "birim": "LSTM birimi"}
+
+
+def ayar_kutulari(ayar_metni):
+    """Seçilen ayarı ("{'alpha': 1}" gibi metin) her parametre ayrı kutuda olacak şekilde yazar."""
+    def deger_yaz(ad, v):
+        if isinstance(v, bool):
+            return "Açık" if v else "Kapalı"
+        if v is None:
+            return "Sınırsız"
+        if isinstance(v, tuple):
+            return " → ".join(map(str, v))
+        if ad in ("max_features", "dropout"):
+            return yuzde(v, 0)
+        return str(v).replace(".", ",")
+    return '<div class="ayar-kutulari">' + "".join(
+        f'<span class="ayar-kutu"><small>{e(AYAR_ADLARI[ad])}</small><b>{e(deger_yaz(ad, v))}</b></span>'
+        for ad, v in ast.literal_eval(ayar_metni).items()) + "</div>"
+
+
 def tablo_html(df, sayisal=()):
     bas = "".join(f"<th>{e(str(c))}</th>" for c in df.columns)
     gov = "".join("<tr>" + "".join(f'<td class="{"sag" if c in sayisal else ""}">{e(str(v))}</td>' for c, v in r.items()) + "</tr>"
@@ -282,12 +307,14 @@ def bolumler():
         return (f"{int(r.n_estimators)} ağaç · öğrenme hızı {tr(r.learning_rate, 2)} · {int(r.num_leaves)} yaprak · "
                 f"yaprakta en az {int(r.min_child_samples)} örnek")
     sat = [(ayar_etiketi(r), r.dogrulama_hatasi, "") for r in lg.head(10).itertuples()]
-    ayar_tab = pd.DataFrame([{"Model": TUM_AD[m], "Denenen": int(k.loc[m, "denenen_ayar"]),
-                              "Seçilen ayar": k.loc[m, "secilen_ayar"].strip("{}").replace("'", "")} for m in k.index]
-                            + [{"Model": TUM_AD[m], "Denenen": 3,
-                                "Seçilen ayar": d.loc[m, "secilen_ayar"].strip("{}").replace("'", "")} for m in d.index])
+    ayar_satirlari = [(m, int(k.loc[m, "denenen_ayar"]), k.loc[m, "secilen_ayar"]) for m in k.index]
+    ayar_satirlari += [(m, 3, d.loc[m, "secilen_ayar"]) for m in d.index]
+    ayar_tablosu = "".join(f'<tr><td><b>{e(TUM_AD[m])}</b></td><td>{sayi_} kombinasyon</td><td>{ayar_kutulari(ayar)}</td></tr>'
+                           for m, sayi_, ayar in ayar_satirlari)
+    ayar_tablosu = ('<div class="tablo-kap"><table class="ayarlar"><thead><tr><th>Model</th><th>Kaç ayar denendi</th>'
+                    f'<th>Seçilen ayar</th></tr></thead><tbody>{ayar_tablosu}</tbody></table></div>')
     out.append(bolum(3, "s3", "Hiperparametre", f"{int(k['denenen_ayar'].sum()) + 6} ayar denendi; en iyisi test aylarını görmeden seçildi.",
-        '<div class="kart"><h4>Seçilen ayarlar</h4>' + tablo_html(ayar_tab, ("Denenen",)) + '</div>'
+        '<div class="kart"><h4>Seçilen ayarlar</h4>' + ayar_tablosu + '</div>'
         + '<div class="kart"><h4>LightGBM: denenen 36 ayarın en iyi 10\'u</h4>' + cubuk(sat, vurgu=sat[0][0], en=1000, sol=480) + '</div>'
         + dugmeler("ayar", kod=("Hiperparametre seçimi", parca("kaynak/degerlendirme.py", "en_iyi_ayari_sec", [
               ("aday_ayarlar = ", "Izgaradaki tüm ayar kombinasyonları."),
@@ -400,6 +427,9 @@ iframe.defter{width:100%;height:78vh;border:1px solid var(--cizgi);border-radius
 .adimlar li.yanik{background:color-mix(in srgb,var(--vurgu) 12%,transparent)}.adimlar li.yanik b{background:var(--vurgu);color:#fff}
 .kod.yorumsuz .yorum-sat,.kod.yorumsuz .c{display:none}
 .dugme.yorum-dugme[aria-pressed=true]{border-color:var(--vurgu);color:var(--vurgu)}
+.ayarlar td{vertical-align:middle;padding:10px}.ayarlar td:nth-child(-n+2){white-space:nowrap}
+.ayar-kutulari{display:flex;flex-wrap:wrap;gap:8px}.ayar-kutu{background:var(--iz);border-radius:10px;padding:6px 12px;display:inline-flex;flex-direction:column}
+.ayar-kutu small{font-size:12px;color:var(--soluk)}.ayar-kutu b{font-size:16px;color:var(--vurgu)}
 .k{color:var(--kk)}.s{color:var(--ks)}.n{color:var(--kn)}.c{color:var(--kc);font-style:italic}.f{color:var(--kf);font-weight:600}
 details.dosya summary{cursor:pointer;display:flex;gap:14px;align-items:center}details.dosya summary span{color:var(--soluk);font-size:13px}
 details.dosya summary a{margin-left:auto;font-size:13px}details.dosya .kod{margin-top:12px}
