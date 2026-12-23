@@ -294,6 +294,9 @@ def bolumler():
               ('"ridge"', "Ridge: ceza katsayısı alpha (4 ayar)."),
               ('"rf"', "Random Forest: ağaç derinliği, yaprakta en az örnek, girdi oranı (12 ayar)."),
               ('"lgbm"', "LightGBM: ağaç sayısı, öğrenme hızı, yaprak sayısı, yaprakta en az örnek (36 ayar)."),
+          ]) + parca("kaynak/derin.py", "SINIR_AGI_IZGARALARI", [
+              ('"mlp": [', "MLP: katmanlardaki nöron sayısı ve dropout oranı (3 ayar)."),
+              ('"lstm": [', "LSTM: hafıza büyüklüğü (birim) ve dropout oranı (3 ayar)."),
           ]) + parca("kaynak/modeller.py", "makine_ogrenmesi_modeli_kur", [
               ('if model_adi == "ridge"', "Ridge: sayılar ölçeklenir, kalem kodu 0/1 sütunlarına açılır."),
               ('if model_adi == "rf"', "Random Forest: 300 ağaç, eksik değerler medyanla doldurulur."),
@@ -409,7 +412,7 @@ h2.iddia{font-size:36px;font-weight:600;letter-spacing:-.02em;line-height:1.15;m
 .tablo-kap{overflow-x:auto}.kart .tablo-kap.uzun{max-height:430px;overflow-y:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:7px 10px;border-bottom:1px solid var(--cizgi);text-align:left}
 th{color:var(--soluk);font-weight:500}td.sag,th.sag{text-align:right}
 .pencere{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.35);display:none;align-items:flex-start;justify-content:center;padding:60px 20px;overflow:auto}
-.pencere.acik{display:flex}.pencere .ic{background:var(--yuzey);border-radius:20px;max-width:1200px;width:100%;padding:24px 28px;box-shadow:var(--golge)}
+.pencere.acik{display:flex}body:has(.pencere.acik){overflow:hidden}.pencere{height:100dvh;overscroll-behavior:contain}.pencere .ic{background:var(--yuzey);border-radius:20px;max-width:1200px;width:100%;padding:24px 28px;box-shadow:var(--golge)}
 iframe.defter{width:100%;height:78vh;border:1px solid var(--cizgi);border-radius:12px;background:#fff}
 .pencere .bas{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.pencere h3{margin:0}
 .parca{margin:0 0 22px}.parca figcaption{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;font-size:14px}
