@@ -7796,7 +7796,7 @@ a.anchor-link {
 <!-- End of mermaid configuration --></head>
 <body class="jp-Notebook" data-jp-theme-light="true" data-jp-theme-name="JupyterLab Light">
 <main>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=3a468734">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=ccf6acf4">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7806,7 +7806,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=ea4ac13b">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=79fd974a">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7826,7 +7826,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=235bd44a">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=c2db4676">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7835,12 +7835,12 @@ a.anchor-link {
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">ast</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">kaynak.veri</span><span class="w"> </span><span class="kn">import</span> <span class="n">panel_oku</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">kaynak.ozellikler</span><span class="w"> </span><span class="kn">import</span> <span class="n">ozellik_tablosu</span><span class="p">,</span> <span class="n">egitim_satirlari</span><span class="p">,</span> <span class="n">tahmin_satirlari</span><span class="p">,</span> <span class="n">geri_cevir</span><span class="p">,</span> <span class="n">GIRDILER</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">kaynak.modeller</span><span class="w"> </span><span class="kn">import</span> <span class="n">ml_modeli</span><span class="p">,</span> <span class="n">ets_tahmin</span>
-<span class="n">panel</span> <span class="o">=</span> <span class="n">panel_oku</span><span class="p">();</span> <span class="n">tablo</span> <span class="o">=</span> <span class="n">ozellik_tablosu</span><span class="p">(</span><span class="n">panel</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">kaynak.veri</span><span class="w"> </span><span class="kn">import</span> <span class="n">aylik_kayip_tablosunu_oku</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">kaynak.ozellikler</span><span class="w"> </span><span class="kn">import</span> <span class="n">egitim_tablosu_olustur</span><span class="p">,</span> <span class="n">egitimde_kullanilabilecek_satirlar</span><span class="p">,</span> <span class="n">tahmin_edilecek_satirlar</span><span class="p">,</span> <span class="n">log_orani_adede_cevir</span><span class="p">,</span> <span class="n">GIRDI_SUTUNLARI</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">kaynak.modeller</span><span class="w"> </span><span class="kn">import</span> <span class="n">makine_ogrenmesi_modeli_kur</span><span class="p">,</span> <span class="n">ets_ile_tahmin_et</span>
+<span class="n">panel</span> <span class="o">=</span> <span class="n">aylik_kayip_tablosunu_oku</span><span class="p">();</span> <span class="n">tablo</span> <span class="o">=</span> <span class="n">egitim_tablosu_olustur</span><span class="p">(</span><span class="n">panel</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
 <span class="n">ayar</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s1">'../sonuclar/model_karsilastirma.csv'</span><span class="p">)</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s1">'model'</span><span class="p">)[</span><span class="s1">'secilen_ayar'</span><span class="p">]</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">ast</span><span class="o">.</span><span class="n">literal_eval</span><span class="p">)</span>
-<span class="n">egitim</span> <span class="o">=</span> <span class="n">egitim_satirlari</span><span class="p">(</span><span class="n">tablo</span><span class="p">,</span> <span class="s1">'2025-10'</span><span class="p">);</span> <span class="n">hedef</span> <span class="o">=</span> <span class="n">tahmin_satirlari</span><span class="p">(</span><span class="n">tablo</span><span class="p">,</span> <span class="s1">'2025-10'</span><span class="p">,</span> <span class="n">tablo</span><span class="o">.</span><span class="n">seri</span><span class="o">.</span><span class="n">unique</span><span class="p">())</span>
+<span class="n">egitim</span> <span class="o">=</span> <span class="n">egitimde_kullanilabilecek_satirlar</span><span class="p">(</span><span class="n">tablo</span><span class="p">,</span> <span class="s1">'2025-10'</span><span class="p">);</span> <span class="n">hedef</span> <span class="o">=</span> <span class="n">tahmin_edilecek_satirlar</span><span class="p">(</span><span class="n">tablo</span><span class="p">,</span> <span class="s1">'2025-10'</span><span class="p">,</span> <span class="n">tablo</span><span class="o">.</span><span class="n">seri</span><span class="o">.</span><span class="n">unique</span><span class="p">())</span>
 <span class="nb">print</span><span class="p">(</span><span class="s1">'Eğitim satırı:'</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">egitim</span><span class="p">),</span> <span class="s1">'| tahmin edilecek seri:'</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">hedef</span><span class="p">))</span>
 <span class="n">ayar</span>
 </pre></div>
@@ -7873,7 +7873,7 @@ Name: secilen_ayar, dtype: object</pre>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=4fce95e0">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=1c6966f7">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7883,7 +7883,7 @@ Name: secilen_ayar, dtype: object</pre>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=d7b4fffa">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=f4707842">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7896,7 +7896,7 @@ Name: secilen_ayar, dtype: object</pre>
 <span class="n">uyum</span> <span class="o">=</span> <span class="n">ExponentialSmoothing</span><span class="p">(</span><span class="n">iha</span><span class="o">.</span><span class="n">values</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">),</span> <span class="n">trend</span><span class="o">=</span><span class="s1">'add'</span><span class="p">,</span> <span class="n">damped_trend</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">initialization_method</span><span class="o">=</span><span class="s1">'estimated'</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">()</span>
 <span class="nb">print</span><span class="p">(</span><span class="s1">'alfa (seviye):'</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">uyum</span><span class="o">.</span><span class="n">params</span><span class="p">[</span><span class="s1">'smoothing_level'</span><span class="p">],</span> <span class="mi">3</span><span class="p">),</span> <span class="s1">'| beta (eğilim):'</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">uyum</span><span class="o">.</span><span class="n">params</span><span class="p">[</span><span class="s1">'smoothing_trend'</span><span class="p">],</span> <span class="mi">3</span><span class="p">))</span>
 <span class="nb">print</span><span class="p">(</span><span class="s1">'Son seviye:'</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">uyum</span><span class="o">.</span><span class="n">level</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]),</span> <span class="s1">'| son eğilim (aylık artış):'</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">uyum</span><span class="o">.</span><span class="n">trend</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]))</span>
-<span class="nb">print</span><span class="p">(</span><span class="s1">'1-5 ay tahmini:'</span><span class="p">,</span> <span class="p">{</span><span class="n">h</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">h</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">ets_tahmin</span><span class="p">(</span><span class="n">iha</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">],</span> <span class="o">**</span><span class="n">ayar</span><span class="p">[</span><span class="s1">'ets'</span><span class="p">])</span><span class="o">.</span><span class="n">items</span><span class="p">()})</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'1-5 ay tahmini:'</span><span class="p">,</span> <span class="p">{</span><span class="n">h</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">h</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">ets_ile_tahmin_et</span><span class="p">(</span><span class="n">iha</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">],</span> <span class="o">**</span><span class="n">ayar</span><span class="p">[</span><span class="s1">'ets'</span><span class="p">])</span><span class="o">.</span><span class="n">items</span><span class="p">()})</span>
 </pre></div>
 </div>
 </div>
@@ -7918,7 +7918,7 @@ Son seviye: 10995 | son eğilim (aylık artış): 1625
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=63a9f82f">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=e14319d4">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7928,7 +7928,7 @@ Son seviye: 10995 | son eğilim (aylık artış): 1625
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=f4668c8c">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=f61f32a9">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7936,7 +7936,7 @@ Son seviye: 10995 | son eğilim (aylık artış): 1625
 <div class="jp-InputPrompt jp-InputArea-prompt">In [4]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">ridge</span> <span class="o">=</span> <span class="n">ml_modeli</span><span class="p">(</span><span class="s1">'ridge'</span><span class="p">,</span> <span class="n">ayar</span><span class="p">[</span><span class="s1">'ridge'</span><span class="p">])</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">egitim</span><span class="p">[</span><span class="n">GIRDILER</span><span class="p">],</span> <span class="n">egitim</span><span class="o">.</span><span class="n">hedef</span><span class="p">)</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">ridge</span> <span class="o">=</span> <span class="n">makine_ogrenmesi_modeli_kur</span><span class="p">(</span><span class="s1">'ridge'</span><span class="p">,</span> <span class="n">ayar</span><span class="p">[</span><span class="s1">'ridge'</span><span class="p">])</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">egitim</span><span class="p">[</span><span class="n">GIRDI_SUTUNLARI</span><span class="p">],</span> <span class="n">egitim</span><span class="o">.</span><span class="n">hedef</span><span class="p">)</span>
 <span class="n">kalemler</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">panel</span><span class="o">.</span><span class="n">kalem</span><span class="o">.</span><span class="n">unique</span><span class="p">())</span>
 <span class="n">adlar</span> <span class="o">=</span> <span class="p">[</span><span class="n">a</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s1">'sayi__'</span><span class="p">,</span> <span class="s1">''</span><span class="p">)</span> <span class="k">if</span> <span class="s1">'kalem_kodu'</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">a</span> <span class="k">else</span> <span class="s1">'kalem='</span> <span class="o">+</span> <span class="n">kalemler</span><span class="p">[</span><span class="nb">int</span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">rsplit</span><span class="p">(</span><span class="s1">'_'</span><span class="p">,</span> <span class="mi">1</span><span class="p">)[</span><span class="mi">1</span><span class="p">])]</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">ridge</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">get_feature_names_out</span><span class="p">()]</span>
 <span class="n">katsayi</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">ridge</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">coef_</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">adlar</span><span class="p">)</span><span class="o">.</span><span class="n">sort_values</span><span class="p">()</span>
@@ -8023,7 +8023,7 @@ Son seviye: 10995 | son eğilim (aylık artış): 1625
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=dc901c63">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=48bed6a3">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8033,7 +8033,7 @@ Son seviye: 10995 | son eğilim (aylık artış): 1625
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=5ddae94d">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=fef8bc96">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8041,8 +8041,8 @@ Son seviye: 10995 | son eğilim (aylık artış): 1625
 <div class="jp-InputPrompt jp-InputArea-prompt">In [5]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">rf</span> <span class="o">=</span> <span class="n">ml_modeli</span><span class="p">(</span><span class="s1">'rf'</span><span class="p">,</span> <span class="n">ayar</span><span class="p">[</span><span class="s1">'rf'</span><span class="p">])</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">egitim</span><span class="p">[</span><span class="n">GIRDILER</span><span class="p">],</span> <span class="n">egitim</span><span class="o">.</span><span class="n">hedef</span><span class="p">)</span>
-<span class="n">onem</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">rf</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">feature_importances_</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">GIRDILER</span><span class="p">)</span><span class="o">.</span><span class="n">sort_values</span><span class="p">()</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">rf</span> <span class="o">=</span> <span class="n">makine_ogrenmesi_modeli_kur</span><span class="p">(</span><span class="s1">'rf'</span><span class="p">,</span> <span class="n">ayar</span><span class="p">[</span><span class="s1">'rf'</span><span class="p">])</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">egitim</span><span class="p">[</span><span class="n">GIRDI_SUTUNLARI</span><span class="p">],</span> <span class="n">egitim</span><span class="o">.</span><span class="n">hedef</span><span class="p">)</span>
+<span class="n">onem</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">rf</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">feature_importances_</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="n">GIRDI_SUTUNLARI</span><span class="p">)</span><span class="o">.</span><span class="n">sort_values</span><span class="p">()</span>
 <span class="n">onem</span><span class="o">.</span><span class="n">plot</span><span class="o">.</span><span class="n">barh</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span> <span class="n">title</span><span class="o">=</span><span class="s1">'Random Forest: girdi önemi'</span><span class="p">);</span> <span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
 </pre></div>
 </div>
@@ -8062,7 +8062,7 @@ Son seviye: 10995 | son eğilim (aylık artış): 1625
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=12aea503">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=70c1fb87">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8072,7 +8072,7 @@ Son seviye: 10995 | son eğilim (aylık artış): 1625
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=1962d80e">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=a634b473">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8080,7 +8080,7 @@ Son seviye: 10995 | son eğilim (aylık artış): 1625
 <div class="jp-InputPrompt jp-InputArea-prompt">In [6]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">lg</span> <span class="o">=</span> <span class="n">ml_modeli</span><span class="p">(</span><span class="s1">'lgbm'</span><span class="p">,</span> <span class="n">ayar</span><span class="p">[</span><span class="s1">'lgbm'</span><span class="p">])</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">egitim</span><span class="p">[</span><span class="n">GIRDILER</span><span class="p">],</span> <span class="n">egitim</span><span class="o">.</span><span class="n">hedef</span><span class="p">)</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">lg</span> <span class="o">=</span> <span class="n">makine_ogrenmesi_modeli_kur</span><span class="p">(</span><span class="s1">'lgbm'</span><span class="p">,</span> <span class="n">ayar</span><span class="p">[</span><span class="s1">'lgbm'</span><span class="p">])</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">egitim</span><span class="p">[</span><span class="n">GIRDI_SUTUNLARI</span><span class="p">],</span> <span class="n">egitim</span><span class="o">.</span><span class="n">hedef</span><span class="p">)</span>
 <span class="n">agaclar</span> <span class="o">=</span> <span class="n">lg</span><span class="o">.</span><span class="n">booster_</span><span class="o">.</span><span class="n">trees_to_dataframe</span><span class="p">()</span>
 <span class="nb">print</span><span class="p">(</span><span class="s1">'Toplam ağaç:'</span><span class="p">,</span> <span class="n">agaclar</span><span class="o">.</span><span class="n">tree_index</span><span class="o">.</span><span class="n">nunique</span><span class="p">())</span>
 <span class="n">agaclar</span><span class="p">[</span><span class="n">agaclar</span><span class="o">.</span><span class="n">tree_index</span> <span class="o">==</span> <span class="mi">0</span><span class="p">][[</span><span class="s1">'node_depth'</span><span class="p">,</span> <span class="s1">'split_feature'</span><span class="p">,</span> <span class="s1">'threshold'</span><span class="p">,</span> <span class="s1">'decision_type'</span><span class="p">,</span> <span class="s1">'count'</span><span class="p">,</span> <span class="s1">'value'</span><span class="p">]]</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">15</span><span class="p">)</span>
@@ -8255,7 +8255,7 @@ Son seviye: 10995 | son eğilim (aylık artış): 1625
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=47930ea8">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=a127dc30">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8265,7 +8265,7 @@ Son seviye: 10995 | son eğilim (aylık artış): 1625
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=e9d7433e">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=67017e68">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8276,10 +8276,10 @@ Son seviye: 10995 | son eğilim (aylık artış): 1625
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">sat</span> <span class="o">=</span> <span class="n">hedef</span><span class="p">[</span><span class="n">hedef</span><span class="o">.</span><span class="n">seri</span> <span class="o">==</span> <span class="s1">'gs:RU:tank'</span><span class="p">]</span>
 <span class="n">gercek</span> <span class="o">=</span> <span class="n">tablo</span><span class="p">[(</span><span class="n">tablo</span><span class="o">.</span><span class="n">seri</span> <span class="o">==</span> <span class="s1">'gs:RU:tank'</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">tablo</span><span class="o">.</span><span class="n">ay</span> <span class="o">==</span> <span class="s1">'2025-10'</span><span class="p">)]</span><span class="o">.</span><span class="n">gercek</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
 <span class="n">tank</span> <span class="o">=</span> <span class="n">panel</span><span class="p">[</span><span class="n">panel</span><span class="o">.</span><span class="n">seri</span> <span class="o">==</span> <span class="s1">'gs:RU:tank'</span><span class="p">]</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s1">'ay'</span><span class="p">)[</span><span class="s1">'deger'</span><span class="p">]</span><span class="o">.</span><span class="n">loc</span><span class="p">[:</span><span class="s1">'2025-10'</span><span class="p">]</span><span class="o">.</span><span class="n">values</span>
-<span class="n">sonuc</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'ETS'</span><span class="p">:</span> <span class="n">ets_tahmin</span><span class="p">(</span><span class="n">tank</span><span class="p">,</span> <span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="o">**</span><span class="n">ayar</span><span class="p">[</span><span class="s1">'ets'</span><span class="p">])[</span><span class="mi">1</span><span class="p">]}</span>
+<span class="n">sonuc</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'ETS'</span><span class="p">:</span> <span class="n">ets_ile_tahmin_et</span><span class="p">(</span><span class="n">tank</span><span class="p">,</span> <span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="o">**</span><span class="n">ayar</span><span class="p">[</span><span class="s1">'ets'</span><span class="p">])[</span><span class="mi">1</span><span class="p">]}</span>
 <span class="k">for</span> <span class="n">ad</span><span class="p">,</span> <span class="n">m</span> <span class="ow">in</span> <span class="p">((</span><span class="s1">'Ridge'</span><span class="p">,</span> <span class="n">ridge</span><span class="p">),</span> <span class="p">(</span><span class="s1">'Random Forest'</span><span class="p">,</span> <span class="n">rf</span><span class="p">),</span> <span class="p">(</span><span class="s1">'LightGBM'</span><span class="p">,</span> <span class="n">lg</span><span class="p">)):</span>
-    <span class="n">sonuc</span><span class="p">[</span><span class="n">ad</span><span class="p">]</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">geri_cevir</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">sat</span><span class="p">[</span><span class="n">GIRDILER</span><span class="p">]),</span> <span class="n">sat</span><span class="o">.</span><span class="n">taban</span><span class="o">.</span><span class="n">values</span><span class="p">)[</span><span class="mi">0</span><span class="p">])</span>
-<span class="nb">print</span><span class="p">(</span><span class="s1">'Son 3 ay ortalaması (taban):'</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">sat</span><span class="o">.</span><span class="n">taban</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="mi">1</span><span class="p">),</span> <span class="s1">'| gerçekleşen:'</span><span class="p">,</span> <span class="n">gercek</span><span class="p">)</span>
+    <span class="n">sonuc</span><span class="p">[</span><span class="n">ad</span><span class="p">]</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">log_orani_adede_cevir</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">sat</span><span class="p">[</span><span class="n">GIRDI_SUTUNLARI</span><span class="p">]),</span> <span class="n">sat</span><span class="o">.</span><span class="n">son3_ortalama</span><span class="o">.</span><span class="n">values</span><span class="p">)[</span><span class="mi">0</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'Son 3 ay ortalaması (taban):'</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">sat</span><span class="o">.</span><span class="n">son3_ortalama</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="mi">1</span><span class="p">),</span> <span class="s1">'| gerçekleşen:'</span><span class="p">,</span> <span class="n">gercek</span><span class="p">)</span>
 <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">sonuc</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">to_frame</span><span class="p">(</span><span class="s1">'tahmin (adet)'</span><span class="p">)</span>
 </pre></div>
 </div>

@@ -1,13 +1,18 @@
-"""Değerlendirme: geriye dönük test, hata ölçüleri ve hiperparametre seçimi.
+"""DEĞERLENDİRME: Modelleri geçmişe dönük test eder, hatayı ölçer ve en iyi ayarları seçer.
 
-Zaman çizelgesi (hiçbir aşamada test ayları öğrenmeye karışmaz):
-- Ayar seçimi (doğrulama): 2024-05 ... 2025-09 arasındaki tahmin anları, hedefi en geç 2025-10 olan tahminler.
-- Test: 2025-10 ... 2026-09 arasındaki 12 tahmin anı, 1-5 ay sonrası, hedefi en geç 2026-10.
-Her tahmin anında (T) model yalnızca T'ye kadar bilinen verilerle yeniden eğitilir.
+Nasıl test ediliyor?
+  Geçmişte bir "tahmin ayı" seçilir (ör. 2025-10). Model yalnızca o aya kadar bilinen verilerle eğitilir
+  ve 1, 2, 3, 4, 5 ay sonrasını tahmin eder. Sonra tahmin gerçekleşen değerle karşılaştırılır.
 
-Ana ölçü - dolar hatası: tahmin edilen kayıpların dolar değeri gerçekte ne kadar sapmış?
-  sum(|tahmin - gerçek| x birim fiyat) / sum(gerçek x birim fiyat)   (her tahmin anı ve ufuk için, sonra ortalama)
-İkinci ölçü - seri hatası: her serinin kendi yüzde hatası, seriler arası medyan.
+İki dönem kullanılır:
+  - Ayar seçimi dönemi: 2024-05 ... 2025-09 (iki ayda bir), hedefi en geç 2025-10 olan tahminler.
+    Bu dönemdeki hata, tablolarda "dogrulama_hatasi" sütunudur.
+  - Test dönemi: 2025-10 ... 2026-09 (her ay), hedefi en geç 2026-10 olan tahminler.
+Test ayları ayar seçimine hiç karışmaz. Test sırasında model her ay, o aya kadar gerçekleşmiş
+verilerle (önceki test ayları dahil) yeniden eğitilir; gerçek hayatta da böyle olurdu.
+
+Hata ölçüsü (dolar hatası): tahmin edilen kayıpların dolar değeri, gerçekleşenden yüzde kaç sapmış?
+  toplam(|tahmin - gerçek| x birim fiyat) / toplam(gerçek x birim fiyat)
 
 Çalıştırma:  python -m kaynak.degerlendirme
 """
@@ -18,95 +23,120 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from kaynak.butce import fiyatlar
-from kaynak.modeller import IZGARALAR, MODEL_ADLARI, ets_tahmin, ml_tahmin
-from kaynak.ozellikler import egitim_satirlari, geri_cevir, ozellik_tablosu, tahmin_satirlari
-from kaynak.veri import panel_oku
+from kaynak.butce import birim_fiyatlari_oku
+from kaynak.modeller import (HIPERPARAMETRE_IZGARALARI, MODEL_ADLARI, ets_ile_tahmin_et,
+                             makine_ogrenmesi_ile_tahmin_et)
+from kaynak.ozellikler import (egitim_tablosu_olustur, egitimde_kullanilabilecek_satirlar, log_orani_adede_cevir,
+                               tahmin_edilecek_satirlar)
+from kaynak.veri import aylik_kayip_tablosunu_oku
 
-KOK = Path(__file__).resolve().parent.parent
-SONUC = KOK / "sonuclar"
-UFUKLAR = [1, 2, 3, 4, 5]
-EN_AZ_GECMIS = 24                                    # bir seri en az 24 aylık geçmişi varsa tahmin edilir
-DOGRULAMA = dict(anlar=[str(p) for p in pd.period_range("2024-05", "2025-09", freq="2M")], son="2025-10")
-TEST = dict(anlar=[str(p) for p in pd.period_range("2025-10", "2026-09", freq="M")], son="2026-10")
+PROJE_KLASORU = Path(__file__).resolve().parent.parent
+SONUC_KLASORU = PROJE_KLASORU / "sonuclar"
+UFUKLAR = [1, 2, 3, 4, 5]          # kaç ay sonrası tahmin ediliyor
+EN_AZ_GECMIS_AY = 24               # bir serinin en az 24 aylık geçmişi varsa tahmin edilir
+
+AYAR_SECIM_DONEMI = {"tahmin_aylari": [str(ay) for ay in pd.period_range("2024-05", "2025-09", freq="2M")],
+                     "son_hedef_ayi": "2025-10"}
+TEST_DONEMI = {"tahmin_aylari": [str(ay) for ay in pd.period_range("2025-10", "2026-09", freq="M")],
+               "son_hedef_ayi": "2026-10"}
 
 
-def tablolar(panel):
-    return {h: ozellik_tablosu(panel, h) for h in UFUKLAR}
+def her_ufuk_icin_egitim_tablosu(aylik_tablo):
+    """1, 2, 3, 4 ve 5 ay sonrası için ayrı ayrı eğitim tablosu kurar. Döner: {ufuk: tablo}."""
+    return {ufuk: egitim_tablosu_olustur(aylik_tablo, ufuk) for ufuk in UFUKLAR}
 
 
-def geriye_donuk(panel, tablo, model, ayar, donem):
-    """Her tahmin anı T ve ufuk h için tahmin üretir. Döner: seri, kalem, taraf, T, h, hedef_ay, tahmin, gercek."""
-    seriler = panel.groupby("seri")["ay"].min()
-    genis = panel.pivot(index="ay", columns="seri", values="deger")
-    satirlar = []
-    for T in donem["anlar"]:
-        uygun = [s for s, ilk in seriler.items() if (pd.Period(T, "M") - pd.Period(ilk, "M")).n + 1 >= EN_AZ_GECMIS]
-        hs = [h for h in UFUKLAR if str(pd.Period(T, "M") + h) <= donem["son"]]
-        if model == "ets":
-            for s in uygun:
-                gecmis = genis[s].loc[:T].dropna().to_numpy(float)
-                for h, v in ets_tahmin(gecmis, hs, **ayar).items():
-                    satirlar.append((s, T, h, v))
+def gecmise_donuk_test(aylik_tablo, egitim_tablolari, model_adi, ayarlar, donem):
+    """Dönemdeki her tahmin ayı ve her ufuk için tahmin üretir, gerçek değerle yan yana koyar.
+    Döner sütunlar: seri, tahmin_ayi, ufuk, tahmin, hedef_ay, gercek, kaynak, taraf, kalem."""
+    serinin_ilk_ayi = aylik_tablo.groupby("seri")["ay"].min()
+    genis_tablo = aylik_tablo.pivot(index="ay", columns="seri", values="deger")
+    sonuclar = []
+    for tahmin_ayi in donem["tahmin_aylari"]:
+        # Yalnızca yeterince uzun geçmişi olan seriler tahmin edilir
+        tahmin_edilecek_seriler = [seri for seri, ilk_ay in serinin_ilk_ayi.items()
+                                   if (pd.Period(tahmin_ayi, "M") - pd.Period(ilk_ay, "M")).n + 1 >= EN_AZ_GECMIS_AY]
+        # Hedef ayı dönemin son ayını geçmeyen ufuklar
+        ufuklar = [ufuk for ufuk in UFUKLAR if str(pd.Period(tahmin_ayi, "M") + ufuk) <= donem["son_hedef_ayi"]]
+
+        if model_adi == "ets":
+            # ETS: her seri kendi geçmişiyle ayrı ayrı tahmin edilir
+            for seri in tahmin_edilecek_seriler:
+                gecmis_kayiplar = genis_tablo[seri].loc[:tahmin_ayi].dropna().to_numpy(float)
+                for ufuk, tahmin in ets_ile_tahmin_et(gecmis_kayiplar, ufuklar, **ayarlar).items():
+                    sonuclar.append((seri, tahmin_ayi, ufuk, tahmin))
             continue
-        for h in hs:
-            t = tablo[h]
-            egitim, hedef = egitim_satirlari(t, T), tahmin_satirlari(t, T, uygun)
-            tah = geri_cevir(ml_tahmin(model, ayar, egitim, hedef), hedef["taban"].to_numpy())
-            satirlar += list(zip(hedef["seri"], [T] * len(hedef), [h] * len(hedef), tah))
-    s = pd.DataFrame(satirlar, columns=["seri", "T", "h", "tahmin"])
-    s["hedef_ay"] = [str(pd.Period(T, "M") + h) for T, h in zip(s["T"], s["h"])]
-    s["gercek"] = [genis[k].get(a, np.nan) for a, k in zip(s["hedef_ay"], s["seri"])]
-    s[["kaynak", "taraf", "kalem"]] = s["seri"].str.split(":", expand=True)
-    return s
+
+        # Makine öğrenmesi: her ufuk için model, tahmin ayına kadar bilinen satırlarla yeniden eğitilir
+        for ufuk in ufuklar:
+            tablo = egitim_tablolari[ufuk]
+            egitim_satirlari = egitimde_kullanilabilecek_satirlar(tablo, tahmin_ayi)
+            tahmin_satirlari = tahmin_edilecek_satirlar(tablo, tahmin_ayi, tahmin_edilecek_seriler)
+            tahmin_log_oran = makine_ogrenmesi_ile_tahmin_et(model_adi, ayarlar, egitim_satirlari, tahmin_satirlari)
+            tahmin_adet = log_orani_adede_cevir(tahmin_log_oran, tahmin_satirlari["son3_ortalama"].to_numpy())
+            sonuclar += [(seri, tahmin_ayi, ufuk, adet) for seri, adet in zip(tahmin_satirlari["seri"], tahmin_adet)]
+
+    sonuc_tablosu = pd.DataFrame(sonuclar, columns=["seri", "tahmin_ayi", "ufuk", "tahmin"])
+    sonuc_tablosu["hedef_ay"] = [str(pd.Period(ay, "M") + ufuk) for ay, ufuk in zip(sonuc_tablosu["tahmin_ayi"], sonuc_tablosu["ufuk"])]
+    sonuc_tablosu["gercek"] = [genis_tablo[seri].get(ay, np.nan) for ay, seri in zip(sonuc_tablosu["hedef_ay"], sonuc_tablosu["seri"])]
+    sonuc_tablosu[["kaynak", "taraf", "kalem"]] = sonuc_tablosu["seri"].str.split(":", expand=True)
+    return sonuc_tablosu
 
 
-def dolar_hatasi(s):
-    """Her (T, h) için dolar ağırlıklı yüzde hata; döner: ortalama ve ufuk bazında tablo."""
-    f = s["kalem"].map(fiyatlar())
-    d = s.assign(hata=(s["tahmin"] - s["gercek"]).abs() * f, toplam=s["gercek"] * f).dropna(subset=["hata"])
-    g = d.groupby(["T", "h"])[["hata", "toplam"]].sum()
-    g["oran"] = g["hata"] / g["toplam"]
-    return g["oran"].mean(), g.groupby("h")["oran"].mean()
+def dolar_hatasi_hesapla(sonuc_tablosu):
+    """Dolar hatası: her (tahmin ayı, ufuk) için ayrı hesaplanır, sonra ortalaması alınır.
+    Döner: (genel ortalama, ufuk bazında ortalama)."""
+    birim_fiyat = sonuc_tablosu["kalem"].map(birim_fiyatlari_oku())
+    tablo = sonuc_tablosu.assign(
+        hata_dolar=(sonuc_tablosu["tahmin"] - sonuc_tablosu["gercek"]).abs() * birim_fiyat,
+        gercek_dolar=sonuc_tablosu["gercek"] * birim_fiyat).dropna(subset=["hata_dolar"])
+    her_tahmin_icin = tablo.groupby(["tahmin_ayi", "ufuk"])[["hata_dolar", "gercek_dolar"]].sum()
+    her_tahmin_icin["oran"] = her_tahmin_icin["hata_dolar"] / her_tahmin_icin["gercek_dolar"]
+    return her_tahmin_icin["oran"].mean(), her_tahmin_icin.groupby("ufuk")["oran"].mean()
 
 
-def seri_hatasi(s):
-    """Her serinin yüzde hatası: sum|tahmin-gerçek| / sum gerçek. Döner: seri bazında tablo."""
-    g = s.assign(m=(s["tahmin"] - s["gercek"]).abs()).groupby("seri")[["m", "gercek"]].sum()
-    return (g["m"] / g["gercek"].replace(0, np.nan)).rename("yuzde_hata")
+def seri_bazinda_yuzde_hata(sonuc_tablosu):
+    """Her serinin kendi yüzde hatası: toplam |tahmin - gerçek| / toplam gerçek."""
+    tablo = sonuc_tablosu.assign(mutlak_hata=(sonuc_tablosu["tahmin"] - sonuc_tablosu["gercek"]).abs())
+    toplamlar = tablo.groupby("seri")[["mutlak_hata", "gercek"]].sum()
+    return (toplamlar["mutlak_hata"] / toplamlar["gercek"].replace(0, np.nan)).rename("yuzde_hata")
 
 
-def ayar_sec(panel, tablo, model):
-    """Izgaradaki her ayarı doğrulama döneminde dener; dolar hatası en düşük olanı seçer."""
-    izgara = IZGARALAR[model]
-    adaylar = [dict(zip(izgara, d)) for d in itertools.product(*izgara.values())]
-    hatalar = [dolar_hatasi(geriye_donuk(panel, tablo, model, a, DOGRULAMA))[0] for a in adaylar]
-    en_iyi = adaylar[int(np.argmin(hatalar))]
-    tablo_ayar = pd.DataFrame(adaylar).assign(dogrulama_hatasi=hatalar).sort_values("dogrulama_hatasi")
-    return en_iyi, tablo_ayar.reset_index(drop=True)
+def en_iyi_ayari_sec(aylik_tablo, egitim_tablolari, model_adi):
+    """Izgaradaki her ayar kombinasyonunu ayar seçimi döneminde test eder, dolar hatası en düşük olanı seçer.
+    Döner: (en iyi ayar, tüm denemelerin tablosu)."""
+    izgara = HIPERPARAMETRE_IZGARALARI[model_adi]
+    aday_ayarlar = [dict(zip(izgara, degerler)) for degerler in itertools.product(*izgara.values())]
+    hatalar = [dolar_hatasi_hesapla(gecmise_donuk_test(aylik_tablo, egitim_tablolari, model_adi, ayar, AYAR_SECIM_DONEMI))[0]
+               for ayar in aday_ayarlar]
+    en_iyi_ayar = aday_ayarlar[int(np.argmin(hatalar))]
+    deneme_tablosu = pd.DataFrame(aday_ayarlar).assign(dogrulama_hatasi=hatalar).sort_values("dogrulama_hatasi")
+    return en_iyi_ayar, deneme_tablosu.reset_index(drop=True)
 
 
-def calistir():
-    """Tüm modeller: ayar seçimi -> test. Sonuçlar sonuclar/ altına yazılır."""
-    (SONUC / "ayar").mkdir(parents=True, exist_ok=True)
-    panel = panel_oku()
-    tablo = tablolar(panel)
-    ozet, tahminler = [], []
-    for model in MODEL_ADLARI:
-        t0 = time.time()
-        ayar, izgara_sonucu = ayar_sec(panel, tablo, model)
-        izgara_sonucu.to_csv(SONUC / "ayar" / f"{model}.csv", index=False)
-        test = geriye_donuk(panel, tablo, model, ayar, TEST)
-        hata, ufuk_hata = dolar_hatasi(test)
-        tahminler.append(test.assign(model=model))
-        ozet.append({"model": model, "ad": MODEL_ADLARI[model], "secilen_ayar": str(ayar),
-                     "denenen_ayar": len(izgara_sonucu), "dogrulama_hatasi": izgara_sonucu["dogrulama_hatasi"].min(),
-                     "test_dolar_hatasi": hata, "test_seri_hatasi_medyan": seri_hatasi(test).median(),
-                     **{f"ufuk_{h}": v for h, v in ufuk_hata.items()}, "sure_sn": round(time.time() - t0, 1)})
-        print(f"{MODEL_ADLARI[model]:18s} ayar={ayar}  test dolar hatası=%{hata * 100:.1f}")
-    pd.DataFrame(ozet).to_csv(SONUC / "model_karsilastirma.csv", index=False)
-    pd.concat(tahminler).to_csv(SONUC / "test_tahminleri.csv", index=False)
+def tum_modelleri_degerlendir():
+    """Her model için: ayar seçimi -> test. Sonuçlar sonuclar/ klasörüne yazılır."""
+    (SONUC_KLASORU / "ayar").mkdir(parents=True, exist_ok=True)
+    aylik_tablo = aylik_kayip_tablosunu_oku()
+    egitim_tablolari = her_ufuk_icin_egitim_tablosu(aylik_tablo)
+    ozet, tum_tahminler = [], []
+    for model_adi in MODEL_ADLARI:
+        baslangic = time.time()
+        en_iyi_ayar, deneme_tablosu = en_iyi_ayari_sec(aylik_tablo, egitim_tablolari, model_adi)
+        deneme_tablosu.to_csv(SONUC_KLASORU / "ayar" / f"{model_adi}.csv", index=False)
+        test_sonucu = gecmise_donuk_test(aylik_tablo, egitim_tablolari, model_adi, en_iyi_ayar, TEST_DONEMI)
+        test_hatasi, ufuk_hatalari = dolar_hatasi_hesapla(test_sonucu)
+        tum_tahminler.append(test_sonucu.assign(model=model_adi))
+        ozet.append({"model": model_adi, "ad": MODEL_ADLARI[model_adi], "secilen_ayar": str(en_iyi_ayar),
+                     "denenen_ayar": len(deneme_tablosu), "dogrulama_hatasi": deneme_tablosu["dogrulama_hatasi"].min(),
+                     "test_dolar_hatasi": test_hatasi,
+                     "test_seri_hatasi_medyan": seri_bazinda_yuzde_hata(test_sonucu).median(),
+                     **{f"ufuk_{ufuk}": hata for ufuk, hata in ufuk_hatalari.items()},
+                     "sure_sn": round(time.time() - baslangic, 1)})
+        print(f"{MODEL_ADLARI[model_adi]:18s} ayar={en_iyi_ayar}  test dolar hatası=%{test_hatasi * 100:.1f}")
+    pd.DataFrame(ozet).to_csv(SONUC_KLASORU / "model_karsilastirma.csv", index=False)
+    pd.concat(tum_tahminler).to_csv(SONUC_KLASORU / "test_tahminleri.csv", index=False)
 
 
 if __name__ == "__main__":
-    calistir()
+    tum_modelleri_degerlendir()

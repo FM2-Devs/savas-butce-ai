@@ -7796,7 +7796,7 @@ a.anchor-link {
 <!-- End of mermaid configuration --></head>
 <body class="jp-Notebook" data-jp-theme-light="true" data-jp-theme-name="JupyterLab Light">
 <main>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=80d82a33">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=8bb1da8a">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7812,7 +7812,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=7cea793d">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=181b4ddb">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7832,7 +7832,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=12cbcbdd">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=6185f98e">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7840,9 +7840,9 @@ a.anchor-link {
 <div class="jp-InputPrompt jp-InputArea-prompt">In [2]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">kaynak.butce</span><span class="w"> </span><span class="kn">import</span> <span class="n">fiyatlar</span><span class="p">,</span> <span class="n">kappa</span><span class="p">,</span> <span class="n">TEHDIT</span><span class="p">,</span> <span class="n">YERINE_KOYMA</span>
-<span class="nb">print</span><span class="p">(</span><span class="s1">'κ ='</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">kappa</span><span class="p">(),</span> <span class="mi">4</span><span class="p">),</span> <span class="s1">'(SIPRI 2025: Ukrayna 84,1 / Rusya 190 milyar $)'</span><span class="p">)</span>
-<span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">fiyatlar</span><span class="p">(),</span> <span class="n">name</span><span class="o">=</span><span class="s1">'birim fiyat (milyon $)'</span><span class="p">)</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="n">ascending</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">to_frame</span><span class="p">()</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">kaynak.butce</span><span class="w"> </span><span class="kn">import</span> <span class="n">birim_fiyatlari_oku</span><span class="p">,</span> <span class="n">kappa_hesapla</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'κ ='</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">kappa_hesapla</span><span class="p">(),</span> <span class="mi">4</span><span class="p">),</span> <span class="s1">'(SIPRI 2025: Ukrayna 84,1 / Rusya 190 milyar $)'</span><span class="p">)</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">birim_fiyatlari_oku</span><span class="p">(),</span> <span class="n">name</span><span class="o">=</span><span class="s1">'birim fiyat (milyon $)'</span><span class="p">)</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="n">ascending</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">to_frame</span><span class="p">()</span>
 </pre></div>
 </div>
 </div>
@@ -7939,7 +7939,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=63af9173">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=ddc31048">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7948,7 +7948,7 @@ a.anchor-link {
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">tah</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s1">'../sonuclar/gelecek_tahmini.csv'</span><span class="p">)</span>
-<span class="n">tah</span><span class="p">[</span><span class="s1">'fiyat'</span><span class="p">]</span> <span class="o">=</span> <span class="n">tah</span><span class="o">.</span><span class="n">kalem</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">fiyatlar</span><span class="p">())</span>
+<span class="n">tah</span><span class="p">[</span><span class="s1">'fiyat'</span><span class="p">]</span> <span class="o">=</span> <span class="n">tah</span><span class="o">.</span><span class="n">kalem</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="n">birim_fiyatlari_oku</span><span class="p">())</span>
 <span class="n">tah</span><span class="p">[</span><span class="s1">'deger_milyon_$'</span><span class="p">]</span> <span class="o">=</span> <span class="n">tah</span><span class="o">.</span><span class="n">adet</span> <span class="o">*</span> <span class="n">tah</span><span class="o">.</span><span class="n">fiyat</span>
 <span class="n">tah</span><span class="p">[</span><span class="n">tah</span><span class="o">.</span><span class="n">pencere</span> <span class="o">==</span> <span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s1">'deger_milyon_$'</span><span class="p">,</span> <span class="n">ascending</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">({</span><span class="s1">'adet'</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s1">'fiyat'</span><span class="p">:</span> <span class="mi">4</span><span class="p">,</span> <span class="s1">'deger_milyon_$'</span><span class="p">:</span> <span class="mi">1</span><span class="p">})</span>
 </pre></div>
@@ -8229,7 +8229,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=7dbe455e">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=1a204bef">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8239,7 +8239,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=655f6e40">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=7e20c4f2">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8249,7 +8249,7 @@ a.anchor-link {
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">p1</span> <span class="o">=</span> <span class="n">tah</span><span class="p">[</span><span class="n">tah</span><span class="o">.</span><span class="n">pencere</span> <span class="o">==</span> <span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s1">'seri'</span><span class="p">)</span>
 <span class="n">yk</span> <span class="o">=</span> <span class="n">p1</span><span class="o">.</span><span class="n">loc</span><span class="p">[[</span><span class="s1">'oryx:UA:tank'</span><span class="p">,</span> <span class="s1">'oryx:UA:zirhli'</span><span class="p">],</span> <span class="s1">'deger_milyon_$'</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
-<span class="n">tehdit</span> <span class="o">=</span> <span class="n">kappa</span><span class="p">()</span> <span class="o">*</span> <span class="n">p1</span><span class="o">.</span><span class="n">loc</span><span class="p">[[</span><span class="s1">'gs:RU:tank'</span><span class="p">,</span> <span class="s1">'gs:RU:zirhli'</span><span class="p">],</span> <span class="s1">'deger_milyon_$'</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+<span class="n">tehdit</span> <span class="o">=</span> <span class="n">kappa_hesapla</span><span class="p">()</span> <span class="o">*</span> <span class="n">p1</span><span class="o">.</span><span class="n">loc</span><span class="p">[[</span><span class="s1">'gs:RU:tank'</span><span class="p">,</span> <span class="s1">'gs:RU:zirhli'</span><span class="p">],</span> <span class="s1">'deger_milyon_$'</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Yerine koyma: </span><span class="si">{</span><span class="n">yk</span><span class="si">:</span><span class="s1">.1f</span><span class="si">}</span><span class="s1">  Tehdit: </span><span class="si">{</span><span class="n">tehdit</span><span class="si">:</span><span class="s1">.1f</span><span class="si">}</span><span class="s1">  İhtiyaç: </span><span class="si">{</span><span class="n">yk</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">tehdit</span><span class="si">:</span><span class="s1">.1f</span><span class="si">}</span><span class="s1"> milyon $'</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -8269,7 +8269,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=47703974">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=dc550e21">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8429,7 +8429,7 @@ Name: toplam (milyar $), dtype: float64
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=927c521b">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=74857e48">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>

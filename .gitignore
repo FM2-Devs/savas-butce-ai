@@ -3,3 +3,5 @@ __pycache__/
 .venv/
 veri/ham/gs/
 veri/ham/oryx/
+veri/ham/gs
+veri/ham/oryx

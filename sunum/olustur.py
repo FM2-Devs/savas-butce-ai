@@ -15,9 +15,9 @@ import pandas as pd
 
 KOK = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(KOK))
-from kaynak.butce import kappa  # noqa: E402
+from kaynak.butce import kappa_hesapla  # noqa: E402
 from kaynak.modeller import MODEL_ADLARI  # noqa: E402
-from kaynak.veri import panel_oku  # noqa: E402
+from kaynak.veri import aylik_kayip_tablosunu_oku  # noqa: E402
 
 GITHUB = "https://github.com/FM2-Devs/savas-butce-ai/blob/main/"
 S = KOK / "sonuclar"
@@ -87,26 +87,45 @@ def islev_araligi(dosya, ad):
     raise KeyError(f"{dosya}: {ad}")
 
 
+def yorum_satirlari(dosya):
+    """Dosyadaki yalnızca yorumdan (#) ya da açıklama metninden (docstring) oluşan satır numaraları."""
+    metin = (KOK / dosya).read_text(encoding="utf-8")
+    satirlar = metin.split("\n")
+    yorumlar = {n for n, s in enumerate(satirlar, 1) if s.strip().startswith("#")}
+    for dugum in ast.walk(ast.parse(metin)):
+        if isinstance(dugum, (ast.Module, ast.FunctionDef, ast.ClassDef)) and dugum.body:
+            ilk = dugum.body[0]
+            if isinstance(ilk, ast.Expr) and isinstance(getattr(ilk, "value", None), ast.Constant) and isinstance(ilk.value.value, str):
+                yorumlar.update(range(ilk.lineno, ilk.end_lineno + 1))
+    return yorumlar
+
+
 def parca(dosya, ad, adimlar):
-    """Bir işlevin kodu + adım adım açıklamalar. adimlar: [(satırda geçen metin, açıklama), ...]"""
+    """Bir işlevin kodu + adım adım açıklamalar. adimlar: [(satırda geçen metin, açıklama), ...]
+    Yorum satırları işaretlenir; sitede "Yorumları göster" düğmesiyle açılıp kapanır (başta kapalı)."""
     bas, son = islev_araligi(dosya, ad)
     satirlar = (KOK / dosya).read_text(encoding="utf-8").split("\n")
     renkli = renklendir("\n".join(satirlar))
+    yorum = yorum_satirlari(dosya)
     isaret = {}
     for i, (metin, _) in enumerate(adimlar):
-        bul = [n for n in range(bas, son + 1) if metin in satirlar[n - 1]]
+        bul = [n for n in range(bas, son + 1) if metin in satirlar[n - 1] and n not in yorum]
         if not bul:
             raise KeyError(f"{dosya}:{ad}: '{metin}' bulunamadı")
         isaret.setdefault(bul[0], i)
+
+    def sinif(n):
+        return "sat" + (" ac" if n in isaret else "") + (" yorum-sat" if n in yorum else "")
     kod = "".join(
-        f'<div class="sat{" ac" if n in isaret else ""}"{f" data-i={isaret[n]}" if n in isaret else ""}>'
+        f'<div class="{sinif(n)}"{f" data-i={isaret[n]}" if n in isaret else ""}>'
         f'<span class="im">{f"<b>{isaret[n] + 1}</b>" if n in isaret else ""}</span><span class="no">{n}</span>'
         f'<code>{renkli[n - 1] or " "}</code></div>' for n in range(bas, son + 1))
     aciklama = "".join(f'<li data-i="{i}"><b>{i + 1}</b><span>{e(a)}</span></li>' for i, (_, a) in enumerate(adimlar))
     return (f'<figure class="parca"><figcaption><a href="{GITHUB}{dosya}#L{bas}-L{son}" target="_blank" rel="noopener">'
-            f'{dosya}:{bas}-{son}</a><span class="araclar"><button class="dugme adim">Adım adım çalıştır</button>'
+            f'{dosya}:{bas}-{son}</a><span class="araclar"><button class="dugme yorum-dugme" aria-pressed="false">Yorumları göster</button>'
+            f'<button class="dugme adim">Adım adım çalıştır</button>'
             f'<a class="dugme" href="{GITHUB}{dosya}#L{bas}-L{son}" target="_blank" rel="noopener">GitHub\'da aç</a></span>'
-            f'</figcaption><div class="parca-govde"><div class="kod">{kod}</div><ol class="adimlar">{aciklama}</ol></div></figure>')
+            f'</figcaption><div class="parca-govde"><div class="kod yorumsuz">{kod}</div><ol class="adimlar">{aciklama}</ol></div></figure>')
 
 
 # ---------------------------------------------------------------- grafikler (SVG)
@@ -196,7 +215,7 @@ def bolum(no, kimlik, ad, iddia, icerik, sinif=""):
 # ---------------------------------------------------------------- bölümler
 def bolumler():
     """Sadeleştirilmiş site: 6 bölüm (Veri seti, Modeller, Hiperparametre, Kıyas, Bütçe, Sonuç)."""
-    panel = panel_oku()
+    panel = aylik_kayip_tablosunu_oku()
     k = pd.read_csv(S / "model_karsilastirma.csv").set_index("model")
     d = pd.read_csv(S / "derin" / "ozet.csv").set_index("model")
     butce = pd.read_csv(S / "butce_ihtiyaci.csv")
@@ -224,15 +243,15 @@ def bolumler():
         + sayi(ru, "Rusya serisi") + sayi(ua, "Ukrayna serisi")
         + sayi(panel["ay"].nunique(), f"ay ({panel['ay'].min()} - {panel['ay'].max()})")
         + sayi(tr(len(panel), 0), "satır (seri x ay)") + "</div>"
-        + dugmeler("veri", kod=("Veri setinin oluşturulması", parca("kaynak/veri.py", "aylik_akis", [
-              ("ay_sonu = pd.DataFrame", "Her ay sonundaki toplam kayıp alınır."),
-              ("akis = ay_sonu.diff()", "Aylık kayıp = bu ay sonu toplamı - geçen ay sonu toplamı."),
-          ]) + parca("kaynak/ozellikler.py", "seri_ozellikleri", [
-              ("log = np.log1p(deger)", "Kayıplar log ölçeğine çevrilir: log(1 + x)."),
-              ("kayip_{k}", "Bu ay ve 1-5 ay önceki değerler."),
-              ("for n in (3, 6, 12)", "Son 3, 6 ve 12 ayın ortalamaları."),
-              ('o["degisim_1"]', "Değişim: son ay ile önceki ay arasındaki fark."),
-              ('o["taban"]', "Son 3 ayın ortalaması: hedef buna göre ölçülür."),
+        + dugmeler("veri", kod=("Veri setinin oluşturulması", parca("kaynak/veri.py", "toplamdan_aylik_kayba", [
+              ("ay_sonu_toplami = ", "Her ayın son günündeki toplam kayıp alınır."),
+              ("aylik_kayip = ay_sonu_toplami.diff()", "Aylık kayıp = bu ay sonu toplamı - geçen ay sonu toplamı."),
+          ]) + parca("kaynak/ozellikler.py", "tek_serinin_girdileri", [
+              ("log_kayip = np.log1p", "Kayıplar log ölçeğine çevrilir: log(1 + x)."),
+              ('f"kayip_{kac_ay_once}"', "Bu ay ve 1-5 ay önceki kayıplar."),
+              ("for ay_sayisi in (3, 6, 12)", "Son 3, 6 ve 12 ayın ortalamaları."),
+              ('girdiler["degisim_1"]', "Değişim: bu ay ile geçen ay arasındaki fark."),
+              ('girdiler["son3_ortalama"]', "Son 3 ayın ortalaması: hedef buna göre ölçülür."),
           ])), defter=("01_veri_kesfi.ipynb", "02_ozellikler.ipynb"))))
 
     # 2 Modeller
@@ -243,18 +262,18 @@ def bolumler():
         + kart("Random Forest", "<p>Bağımsız karar ağaçlarının ortalaması.</p><span class='rozet'>ML</span>")
         + kart("LightGBM", "<p>Art arda kurulan ağaçlar; her biri öncekinin hatasını düzeltir.</p><span class='rozet'>ML</span>")
         + '</div>'
-        + dugmeler("modeller", kod=("Modeller ve ızgaralar", parca("kaynak/modeller.py", "IZGARALAR", [
+        + dugmeler("modeller", kod=("Modeller ve ızgaralar", parca("kaynak/modeller.py", "HIPERPARAMETRE_IZGARALARI", [
               ('"ets"', "ETS: sönümlü trend açık/kapalı, log ölçeği açık/kapalı (4 ayar)."),
               ('"ridge"', "Ridge: ceza katsayısı alpha (4 ayar)."),
               ('"rf"', "Random Forest: ağaç derinliği, yaprakta en az örnek, girdi oranı (12 ayar)."),
               ('"lgbm"', "LightGBM: ağaç sayısı, öğrenme hızı, yaprak sayısı, yaprakta en az örnek (36 ayar)."),
-          ]) + parca("kaynak/modeller.py", "ml_modeli", [
-              ('if ad == "ridge"', "Ridge: sayılar ölçeklenir, kalem kodu 0/1 sütunlarına açılır."),
-              ('if ad == "rf"', "Random Forest: 300 ağaç, eksik değerler medyanla doldurulur."),
-              ('if ad == "lgbm"', "LightGBM: medyan hedefi (L1), her ağaç verinin ve girdilerin %80'ini görür."),
-          ]) + parca("kaynak/modeller.py", "ets_tahmin", [
-              ("ExponentialSmoothing", "Toplamsal trendli üstel düzleştirme; katsayılar otomatik bulunur."),
-              ("yedek if", "Uyum bozulursa son 3 ayın ortalaması kullanılır."),
+          ]) + parca("kaynak/modeller.py", "makine_ogrenmesi_modeli_kur", [
+              ('if model_adi == "ridge"', "Ridge: sayılar ölçeklenir, kalem kodu 0/1 sütunlarına açılır."),
+              ('if model_adi == "rf"', "Random Forest: 300 ağaç, eksik değerler medyanla doldurulur."),
+              ('if model_adi == "lgbm"', "LightGBM: medyan hedefi (L1), her ağaç verinin ve girdilerin %80'ini görür."),
+          ]) + parca("kaynak/modeller.py", "ets_ile_tahmin_et", [
+              ("model = ExponentialSmoothing", "Seviye ve eğilim katsayılarını kendisi bulan üstel düzleştirme."),
+              ("sonuc[ufuk] = ", "Uçuk bir sonuç çıkarsa son 3 ayın ortalaması kullanılır."),
           ])), defter="03_modeller.ipynb")))
 
     # 3 Hiperparametre
@@ -267,10 +286,10 @@ def bolumler():
     out.append(bolum(3, "s3", "Hiperparametre", f"{int(k['denenen_ayar'].sum()) + 6} ayar denendi; en iyisi test aylarını görmeden seçildi.",
         '<div class="iki"><div class="kart"><h4>Seçilen ayarlar</h4>' + tablo_html(ayar_tab, ("Denenen",)) + '</div>'
         + '<div class="kart"><h4>LightGBM: en iyi 10 ayar (doğrulama hatası)</h4>' + cubuk(sat, vurgu="1.", en=520) + '</div></div>'
-        + dugmeler("ayar", kod=("Hiperparametre seçimi", parca("kaynak/degerlendirme.py", "ayar_sec", [
-              ("adaylar = ", "Izgaradaki tüm kombinasyonlar (itertools.product)."),
-              ("hatalar = ", "Her ayar doğrulama döneminde (2024-05 → 2025-10) geriye dönük test edilir."),
-              ("en_iyi = ", "Dolar hatası en düşük ayar seçilir."),
+        + dugmeler("ayar", kod=("Hiperparametre seçimi", parca("kaynak/degerlendirme.py", "en_iyi_ayari_sec", [
+              ("aday_ayarlar = ", "Izgaradaki tüm ayar kombinasyonları."),
+              ("hatalar = ", "Her ayar, ayar seçimi döneminde (2024-05 → 2025-10) test edilir."),
+              ("en_iyi_ayar = ", "Dolar hatası en düşük ayar seçilir."),
           ])), defter="04_hiperparametre.ipynb")))
 
     # 4 Kıyas
@@ -282,10 +301,10 @@ def bolumler():
         f'<div class="seg-ic" data-grup="kiyas" data-s="0"><h4>Test dolar hatası (düşük = iyi)</h4>{cubuk(sat, vurgu=TUM_AD[secilen])}</div>'
         f'<div class="seg-ic" data-grup="kiyas" data-s="1" hidden><h4>Kaç ay sonrası tahmin ediliyor?</h4>{cizgi(ufuklar, ["1 ay", "2 ay", "3 ay", "4 ay", "5 ay"])}</div>'
         '<p class="dipnot">Dolar hatası: tahmin edilen kayıpların dolar değeri gerçekleşenden yüzde kaç sapmış. Test: son 12 ay, 1-5 ay sonrası.</p></div>'
-        + dugmeler("kiyas", kod=("Hata ölçüsü", parca("kaynak/degerlendirme.py", "dolar_hatasi", [
-              ("f = s[\"kalem\"].map(fiyatlar())", "Her kalemin birim fiyatı (milyon $)."),
-              ("hata=(s[\"tahmin\"]", "Hata = |tahmin - gerçek| x fiyat; toplam = gerçek x fiyat."),
-              ('g["oran"]', "Her tahmin anı ve ufuk için oran; sonra ortalaması alınır."),
+        + dugmeler("kiyas", kod=("Hata ölçüsü", parca("kaynak/degerlendirme.py", "dolar_hatasi_hesapla", [
+              ("birim_fiyat = ", "Her kalemin birim fiyatı (milyon $)."),
+              ("hata_dolar=", "Hata = |tahmin - gerçek| x fiyat; toplam = gerçek x fiyat."),
+              ('her_tahmin_icin["oran"]', "Her tahmin ayı ve ufuk için oran; sonra ortalaması alınır."),
           ])), ayrinti=("Tüm sonuçlar", tablo_html(pd.DataFrame([{
               "Model": TUM_AD[m], "Test dolar hatası": yuzde(hepsi[m]),
               **{f"{h} ay": yuzde(ufuklar[TUM_AD[m]][h - 1]) for h in range(1, 6)}} for m in sira]))), defter=("05_karsilastirma.ipynb", "06_derin_ogrenme.ipynb"))))
@@ -301,11 +320,11 @@ def bolumler():
         + '<p class="formul">İhtiyaç = yerine koyma + tehdit × κ</p>'
         + f'<p class="dipnot">Tutarın {yuzde(tehdit_pay, 0)} kadarı tehdit payı; eşleştirme ve κ varsayımdır.</p></div><div class="sayilar">'
         + "".join(sayi(f"{tr(toplam[p] / 1000, 1)} mr $", f"gelecek {p} ay") for p in (1, 3, 5))
-        + sayi(tr(kappa(), 2), "κ (SIPRI 2025)") + "</div></div>"
-        + dugmeler("butce", kod=("Bütçe hesabı", parca("kaynak/butce.py", "butce_ihtiyaci", [
-              ('t["deger"] = ', "Tahmini adet x birim fiyat = dolar değeri."),
-              ('if r["taraf"] == "UA"', "Ukrayna'nın kaybı: yerine koyma maliyeti."),
-              ('if r["taraf"] == "RU"', "Rusya'nın kaybı: eşleştirme payı ve κ ile tehdit karşılığı."),
+        + sayi(tr(kappa_hesapla(), 2), "κ (SIPRI 2025)") + "</div></div>"
+        + dugmeler("butce", kod=("Bütçe hesabı", parca("kaynak/butce.py", "butce_ihtiyacini_hesapla", [
+              ('tablo["deger"] = ', "Tahmini adet x birim fiyat = dolar değeri."),
+              ('if satir["taraf"] == "UA"', "Ukrayna'nın kaybı: yerine koyma maliyeti."),
+              ('if satir["taraf"] == "RU"', "Rusya'nın kaybı: eşleştirme payı ve κ ile tehdit karşılığı."),
           ])), defter="07_butce.ipynb")))
 
     # 6 Sonuç
@@ -375,6 +394,8 @@ iframe.defter{width:100%;height:78vh;border:1px solid var(--cizgi);border-radius
 .adimlar{list-style:none;padding:0;margin:0}.adimlar li{display:flex;gap:10px;padding:8px 10px;border-radius:10px;font-size:14px;cursor:pointer}
 .adimlar li b{flex:none;width:22px;height:22px;border-radius:999px;background:var(--iz);display:inline-flex;align-items:center;justify-content:center;font-size:12px}
 .adimlar li.yanik{background:color-mix(in srgb,var(--vurgu) 12%,transparent)}.adimlar li.yanik b{background:var(--vurgu);color:#fff}
+.kod.yorumsuz .yorum-sat,.kod.yorumsuz .c{display:none}
+.dugme.yorum-dugme[aria-pressed=true]{border-color:var(--vurgu);color:var(--vurgu)}
 .k{color:var(--kk)}.s{color:var(--ks)}.n{color:var(--kn)}.c{color:var(--kc);font-style:italic}.f{color:var(--kf);font-weight:600}
 details.dosya summary{cursor:pointer;display:flex;gap:14px;align-items:center}details.dosya summary span{color:var(--soluk);font-size:13px}
 details.dosya summary a{margin-left:auto;font-size:13px}details.dosya .kod{margin-top:12px}
@@ -412,6 +433,8 @@ document.querySelectorAll('[data-pen]').forEach(b=>b.onclick=()=>{const k=docume
  P.querySelector('h3').textContent=k.dataset.baslik;PI.innerHTML=k.innerHTML;P.classList.add('acik');
  PI.querySelectorAll('.parca').forEach(f=>{f.querySelectorAll('.adimlar li').forEach(li=>li.onmouseenter=li.onclick=()=>yak(f,+li.dataset.i));
   f.querySelectorAll('.sat[data-i]').forEach(s=>s.onmouseenter=()=>yak(f,+s.dataset.i));
+  const yd=f.querySelector('.yorum-dugme');if(yd)yd.onclick=()=>{const k=f.querySelector('.kod');const acik=k.classList.toggle('yorumsuz')===false;
+   yd.textContent=acik?'Yorumları gizle':'Yorumları göster';yd.setAttribute('aria-pressed',acik)};
   const ad=f.querySelector('.adim');if(ad)ad.onclick=()=>{clearInterval(zaman);const n=f.querySelectorAll('.adimlar li').length;let i=0;yak(f,0);
    zaman=setInterval(()=>{i++;if(i>=n){clearInterval(zaman);return}yak(f,i)},1600)}})});
 """

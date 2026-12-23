@@ -1,8 +1,10 @@
-"""Veri: ham kaynakları indirir ve aylık kayıp tablosunu (panel) üretir.
+"""VERİ: Ham verileri indirir ve "aylık kayıp tablosu"nu üretir.
 
-Kaynaklar
-- Ukrayna Genelkurmayı (GS): Rusya'nın kayıplarına dair günlük toplam iddialar (PetroIvaniuk veri seti).
-- Oryx: fotoğrafla doğrulanmış kayıplar, günlük anlık görüntüler (leedrake5 veri seti). Yalnızca Ukrayna için.
+İki kaynak kullanılır:
+- Ukrayna Genelkurmayı: Rusya'nın kaybettiği teçhizat ve personel (resmî iddia, günlük toplam).
+- Oryx: Ukrayna'nın fotoğrafla kanıtlanmış teçhizat kayıpları (günlük toplam).
+
+Sonuç tablosunun her satırı: bir kalemin (ör. Rusya tank) bir aydaki kaybı.
 
 Çalıştırma:  python -m kaynak.veri
 """
@@ -12,26 +14,29 @@ from pathlib import Path
 
 import pandas as pd
 
-KOK = Path(__file__).resolve().parent.parent
-HAM = KOK / "veri" / "ham"
-PANEL_DOSYASI = KOK / "veri" / "islenmis" / "aylik_panel.csv"
+PROJE_KLASORU = Path(__file__).resolve().parent.parent
+HAM_VERI_KLASORU = PROJE_KLASORU / "veri" / "ham"
+AYLIK_TABLO_DOSYASI = PROJE_KLASORU / "veri" / "islenmis" / "aylik_panel.csv"
 
-BASLANGIC_AY, BITIS_AY = "2022-03", "2026-10"
+ILK_AY = "2022-03"   # tablonun ilk ayı
+SON_AY = "2026-10"   # tablonun son ayı
 
-GS_DEPO = ("https://github.com/PetroIvaniuk/2022-ukraine-russia-war-dataset",
-           "470f2f77a4369c0e41120977bf853d931e7b1303")
-ORYX_DEPO = ("https://github.com/leedrake5/russia-ukraine", "0156a54741dc097452d2a3037fe05705e3903a85")
+# (depo adresi, sabit sürüm): her indirmede aynı veri gelsin diye sürüm sabitlenir.
+GENELKURMAY_DEPOSU = ("https://github.com/PetroIvaniuk/2022-ukraine-russia-war-dataset",
+                      "470f2f77a4369c0e41120977bf853d931e7b1303")
+ORYX_DEPOSU = ("https://github.com/leedrake5/russia-ukraine", "0156a54741dc097452d2a3037fe05705e3903a85")
 
-# GS alan adı -> bizim kalem adımız
-GS_KALEMLER = {
+# Genelkurmay dosyasındaki alan adı  ->  bizim kalem adımız
+GENELKURMAY_KALEMLERI = {
     "personnel": "personel", "tank": "tank", "APC": "zirhli", "field artillery": "topcu", "MRL": "roketatar",
     "anti-aircraft warfare": "hava_savunma", "aircraft": "ucak", "helicopter": "helikopter", "drone": "iha",
     "cruise missiles": "seyir_fuzesi", "naval ship": "deniz", "submarines": "deniz",
     "vehicles and fuel tanks": "arac", "special equipment": "ozel",
 }
 
-# Oryx tür adı (küçük harf) -> bizim kalem adımız. Listede olmayan türler (İHA'lar, toplam satırları) kullanılmaz.
-ORYX_KALEMLER = {
+# Oryx dosyasındaki teçhizat türü (küçük harf)  ->  bizim kalem adımız.
+# Listede olmayan türler (İHA'lar, toplam satırları) kullanılmaz.
+ORYX_KALEMLERI = {
     "tanks": "tank",
     "armoured fighting vehicles": "zirhli", "infantry fighting vehicles": "zirhli",
     "armoured personnel carriers": "zirhli", "mine-resistant ambush protected": "zirhli",
@@ -54,96 +59,113 @@ ORYX_KALEMLER = {
 }
 
 
-def indir():
-    """İki depoyu sabit sürümüyle veri/ham altına indirir (varsa atlar)."""
-    for ad, (adres, surum), seyrek in (("gs", GS_DEPO, None), ("oryx", ORYX_DEPO, "data/byType")):
-        hedef = HAM / ad
-        if hedef.exists():
+def ham_verileri_indir():
+    """İki veri deposunu sabit sürümleriyle veri/ham klasörüne indirir. Daha önce indirildiyse atlar."""
+    for klasor_adi, (depo_adresi, surum), sadece_bu_klasor in (("gs", GENELKURMAY_DEPOSU, None),
+                                                              ("oryx", ORYX_DEPOSU, "data/byType")):
+        hedef_klasor = HAM_VERI_KLASORU / klasor_adi
+        if hedef_klasor.exists():
             continue
-        komut = ["git", "clone", "-q", adres, str(hedef)]
-        if seyrek:
+        komut = ["git", "clone", "-q", depo_adresi, str(hedef_klasor)]
+        if sadece_bu_klasor:  # Oryx deposu büyük: yalnızca gereken klasör indirilir
             komut[2:2] = ["--filter=blob:none", "--sparse"]
         subprocess.run(komut, check=True)
-        if seyrek:
-            subprocess.run(["git", "-C", str(hedef), "sparse-checkout", "set", seyrek], check=True)
-        subprocess.run(["git", "-C", str(hedef), "checkout", "-q", surum], check=True)
+        if sadece_bu_klasor:
+            subprocess.run(["git", "-C", str(hedef_klasor), "sparse-checkout", "set", sadece_bu_klasor], check=True)
+        subprocess.run(["git", "-C", str(hedef_klasor), "checkout", "-q", surum], check=True)
 
 
-def ay_sonlari():
-    """Ay sonu tarihleri: panelin ilk ayından bir önceki aydan son aya kadar."""
-    ilk = pd.Period(BASLANGIC_AY, "M") - 1
-    return pd.period_range(ilk, BITIS_AY, freq="M").to_timestamp(how="end").normalize()
+def ay_sonu_tarihleri():
+    """İlk aydan bir önceki aydan son aya kadar her ayın son günü (ör. 2022-02-28, 2022-03-31, ...)."""
+    bir_onceki_ay = pd.Period(ILK_AY, "M") - 1
+    return pd.period_range(bir_onceki_ay, SON_AY, freq="M").to_timestamp(how="end").normalize()
 
 
-def aylik_akis(gunluk_toplam):
-    """Günlük toplam (kümülatif) tablodan aylık yeni kayıp: ay sonu değeri - önceki ay sonu değeri.
-    Ay sonuna en fazla 3 gün önceki son kayıt kullanılır. Eksiye düşen aylar 0 yapılır."""
-    gunluk_toplam = gunluk_toplam.sort_index()
-    ay_sonu = pd.DataFrame({t: gunluk_toplam.loc[t - pd.Timedelta(days=3):t].iloc[-1] for t in ay_sonlari()}).T
-    akis = ay_sonu.diff().iloc[1:].clip(lower=0)
-    akis.index = akis.index.to_period("M").astype(str)
-    return akis
+def toplamdan_aylik_kayba(gunluk_toplam_kayip):
+    """Günlük "o güne kadarki toplam kayıp" tablosunu aylık kayba çevirir.
+
+    Aylık kayıp = bu ayın son günündeki toplam - geçen ayın son günündeki toplam.
+    O gün kayıt yoksa en fazla 3 gün önceki son kayıt kullanılır. Eksi çıkan aylar 0 yapılır.
+    """
+    gunluk_toplam_kayip = gunluk_toplam_kayip.sort_index()
+    ay_sonu_toplami = pd.DataFrame({
+        ay_sonu: gunluk_toplam_kayip.loc[ay_sonu - pd.Timedelta(days=3):ay_sonu].iloc[-1]
+        for ay_sonu in ay_sonu_tarihleri()}).T
+    aylik_kayip = ay_sonu_toplami.diff().iloc[1:].clip(lower=0)
+    aylik_kayip.index = aylik_kayip.index.to_period("M").astype(str)   # tarih -> "2024-03" biçimi
+    return aylik_kayip
 
 
-def genelkurmay_rusya():
-    """Rusya'nın aylık kayıpları (GS iddiaları). GS'nin kendi düzeltme kayıtları ilgili aydan düşülür."""
-    d = HAM / "gs" / "data"
-    ekipman = pd.DataFrame(json.loads((d / "russia_losses_equipment.json").read_text()))
-    personel = pd.DataFrame(json.loads((d / "russia_losses_personnel.json").read_text()))[["date", "personnel"]]
-    tablo = ekipman.merge(personel, on="date", how="left")
-    tablo["date"] = pd.to_datetime(tablo["date"])
-    tablo = tablo.set_index("date")
-    # İlk aylarda araçlar iki ayrı alanda tutuluyordu; o günlerde bu ikisinin toplamı kullanılır.
-    eski = tablo[["military auto", "fuel tank"]].sum(axis=1, min_count=1)
-    tablo["vehicles and fuel tanks"] = tablo["vehicles and fuel tanks"].fillna(eski)
-    toplam = pd.DataFrame({k: tablo[[a for a, kk in GS_KALEMLER.items() if kk == k and a in tablo]]
-                           .sum(axis=1, min_count=1) for k in dict.fromkeys(GS_KALEMLER.values())})
-    akis = aylik_akis(toplam.ffill())
-    duzeltme = pd.DataFrame(json.loads((d / "russia_losses_equipment_correction.json").read_text()))
-    duzeltme["ay"] = pd.to_datetime(duzeltme["date"]).dt.to_period("M").astype(str)
-    for alan, kalem in GS_KALEMLER.items():
-        if alan in duzeltme:
-            for ay, deger in duzeltme.groupby("ay")[alan].sum().items():
-                if ay in akis.index:
-                    akis.loc[ay, kalem] = max(akis.loc[ay, kalem] - deger, 0)
-    return akis
+def rusya_aylik_kayiplari():
+    """Rusya'nın aylık kayıpları (Genelkurmay iddiası). Satır = ay, sütun = kalem."""
+    klasor = HAM_VERI_KLASORU / "gs" / "data"
+    ekipman = pd.DataFrame(json.loads((klasor / "russia_losses_equipment.json").read_text()))
+    personel = pd.DataFrame(json.loads((klasor / "russia_losses_personnel.json").read_text()))[["date", "personnel"]]
+    gunluk = ekipman.merge(personel, on="date", how="left")
+    gunluk["date"] = pd.to_datetime(gunluk["date"])
+    gunluk = gunluk.set_index("date")
+
+    # İlk aylarda araçlar iki ayrı alanda tutuluyordu: o günlerde ikisinin toplamı kullanılır.
+    eski_arac_toplami = gunluk[["military auto", "fuel tank"]].sum(axis=1, min_count=1)
+    gunluk["vehicles and fuel tanks"] = gunluk["vehicles and fuel tanks"].fillna(eski_arac_toplami)
+
+    # Aynı kaleme giden alanlar toplanır (ör. gemi + denizaltı = deniz).
+    kalem_bazinda_toplam = pd.DataFrame({
+        kalem: gunluk[[alan for alan, alanin_kalemi in GENELKURMAY_KALEMLERI.items() if alanin_kalemi == kalem and alan in gunluk]]
+        .sum(axis=1, min_count=1)
+        for kalem in dict.fromkeys(GENELKURMAY_KALEMLERI.values())})
+    aylik_kayip = toplamdan_aylik_kayba(kalem_bazinda_toplam.ffill())
+
+    # Genelkurmay sonradan bazı sayıları düzeltmiş: düzeltme o aydan düşülür.
+    duzeltmeler = pd.DataFrame(json.loads((klasor / "russia_losses_equipment_correction.json").read_text()))
+    duzeltmeler["ay"] = pd.to_datetime(duzeltmeler["date"]).dt.to_period("M").astype(str)
+    for alan, kalem in GENELKURMAY_KALEMLERI.items():
+        if alan in duzeltmeler:
+            for ay, duzeltme_miktari in duzeltmeler.groupby("ay")[alan].sum().items():
+                if ay in aylik_kayip.index:
+                    aylik_kayip.loc[ay, kalem] = max(aylik_kayip.loc[ay, kalem] - duzeltme_miktari, 0)
+    return aylik_kayip
 
 
-def oryx_ukrayna():
+def ukrayna_aylik_kayiplari():
     """Ukrayna'nın aylık kayıpları (Oryx). Her günün dosyasından kalem toplamları alınır."""
-    gunler = {}
-    for dosya in sorted((HAM / "oryx" / "data" / "byType").glob("*.csv")):
-        t = pd.read_csv(dosya)
-        t = t[t["country"] == "Ukraine"]
-        tur = t["equipment_type"].astype(str).str.lower().str.split().str.join(" ")
-        kalem = tur.map(ORYX_KALEMLER)
-        gunler[pd.Timestamp(dosya.stem)] = t.assign(k=kalem).dropna(subset=["k"]).groupby("k")["type_total"].sum()
-    return aylik_akis(pd.DataFrame(gunler).T.fillna(0))
+    gunluk_toplamlar = {}
+    for gun_dosyasi in sorted((HAM_VERI_KLASORU / "oryx" / "data" / "byType").glob("*.csv")):
+        satirlar = pd.read_csv(gun_dosyasi)
+        satirlar = satirlar[satirlar["country"] == "Ukraine"]
+        tur_adi = satirlar["equipment_type"].astype(str).str.lower().str.split().str.join(" ")
+        satirlar = satirlar.assign(kalem=tur_adi.map(ORYX_KALEMLERI)).dropna(subset=["kalem"])
+        gunluk_toplamlar[pd.Timestamp(gun_dosyasi.stem)] = satirlar.groupby("kalem")["type_total"].sum()
+    return toplamdan_aylik_kayba(pd.DataFrame(gunluk_toplamlar).T.fillna(0))
 
 
-def panel_uret():
-    """İki kaynağı uzun biçimde tek tabloda birleştirir: seri, kaynak, taraf, kalem, ay, deger."""
+def aylik_kayip_tablosu_olustur():
+    """İki kaynağı tek tabloda birleştirir. Sütunlar: seri, kaynak, taraf, kalem, ay, deger.
+    Seri adı "kaynak:taraf:kalem" biçimindedir, ör. "gs:RU:tank" veya "oryx:UA:zirhli"."""
     parcalar = []
-    for kaynak, taraf, akis in (("gs", "RU", genelkurmay_rusya()), ("oryx", "UA", oryx_ukrayna())):
-        uzun = akis.rename_axis("ay").reset_index().melt(id_vars="ay", var_name="kalem", value_name="deger")
-        uzun["kaynak"], uzun["taraf"] = kaynak, taraf
-        parcalar.append(uzun)
-    panel = pd.concat(parcalar)
-    panel["seri"] = panel["kaynak"] + ":" + panel["taraf"] + ":" + panel["kalem"]
-    panel = panel.dropna(subset=["deger"])
-    # Seri ilk kez kayıp verdiği aydan başlar (öncesi "henüz sayılmıyordu" demektir).
-    ilk = panel[panel["deger"] > 0].groupby("seri")["ay"].min()
-    panel = panel[panel["ay"] >= panel["seri"].map(ilk)]
-    return panel[["seri", "kaynak", "taraf", "kalem", "ay", "deger"]].sort_values(["seri", "ay"]).reset_index(drop=True)
+    for kaynak, taraf, aylik_kayip in (("gs", "RU", rusya_aylik_kayiplari()), ("oryx", "UA", ukrayna_aylik_kayiplari())):
+        uzun_bicim = aylik_kayip.rename_axis("ay").reset_index().melt(id_vars="ay", var_name="kalem", value_name="deger")
+        uzun_bicim["kaynak"], uzun_bicim["taraf"] = kaynak, taraf
+        parcalar.append(uzun_bicim)
+    tablo = pd.concat(parcalar)
+    tablo["seri"] = tablo["kaynak"] + ":" + tablo["taraf"] + ":" + tablo["kalem"]
+    tablo = tablo.dropna(subset=["deger"])
+
+    # Her seri, ilk kez kayıp görülen aydan başlar (öncesi "henüz sayılmıyordu" demektir).
+    ilk_kayip_ayi = tablo[tablo["deger"] > 0].groupby("seri")["ay"].min()
+    tablo = tablo[tablo["ay"] >= tablo["seri"].map(ilk_kayip_ayi)]
+    return tablo[["seri", "kaynak", "taraf", "kalem", "ay", "deger"]].sort_values(["seri", "ay"]).reset_index(drop=True)
 
 
-def panel_oku():
-    return pd.read_csv(PANEL_DOSYASI)
+def aylik_kayip_tablosunu_oku():
+    """Daha önce üretilip kaydedilmiş aylık kayıp tablosunu okur."""
+    return pd.read_csv(AYLIK_TABLO_DOSYASI)
 
 
 if __name__ == "__main__":
-    indir()
-    p = panel_uret()
-    PANEL_DOSYASI.parent.mkdir(parents=True, exist_ok=True)
-    p.to_csv(PANEL_DOSYASI, index=False)
-    print(f"{PANEL_DOSYASI.relative_to(KOK)}: {len(p)} satır, {p['seri'].nunique()} seri, {p['ay'].min()} - {p['ay'].max()}")
+    ham_verileri_indir()
+    tablo = aylik_kayip_tablosu_olustur()
+    AYLIK_TABLO_DOSYASI.parent.mkdir(parents=True, exist_ok=True)
+    tablo.to_csv(AYLIK_TABLO_DOSYASI, index=False)
+    print(f"{AYLIK_TABLO_DOSYASI.relative_to(PROJE_KLASORU)}: {len(tablo)} satır, {tablo['seri'].nunique()} seri, "
+          f"{tablo['ay'].min()} - {tablo['ay'].max()}")

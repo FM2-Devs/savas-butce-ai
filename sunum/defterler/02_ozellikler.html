@@ -7796,7 +7796,7 @@ a.anchor-link {
 <!-- End of mermaid configuration --></head>
 <body class="jp-Notebook" data-jp-theme-light="true" data-jp-theme-name="JupyterLab Light">
 <main>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=9a58be30">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=e551eb53">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7806,7 +7806,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=ee161b6e">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=81411049">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7826,7 +7826,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=d9d2e154">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=e19df700">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7834,12 +7834,12 @@ a.anchor-link {
 <div class="jp-InputPrompt jp-InputArea-prompt">In [2]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">kaynak.veri</span><span class="w"> </span><span class="kn">import</span> <span class="n">panel_oku</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">kaynak.ozellikler</span><span class="w"> </span><span class="kn">import</span> <span class="n">ozellik_tablosu</span><span class="p">,</span> <span class="n">OZELLIKLER</span><span class="p">,</span> <span class="n">GIRDILER</span>
-<span class="n">panel</span> <span class="o">=</span> <span class="n">panel_oku</span><span class="p">()</span>
-<span class="n">tablo</span> <span class="o">=</span> <span class="n">ozellik_tablosu</span><span class="p">(</span><span class="n">panel</span><span class="p">,</span> <span class="n">ufuk</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">kaynak.veri</span><span class="w"> </span><span class="kn">import</span> <span class="n">aylik_kayip_tablosunu_oku</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">kaynak.ozellikler</span><span class="w"> </span><span class="kn">import</span> <span class="n">egitim_tablosu_olustur</span><span class="p">,</span> <span class="n">GIRDI_ACIKLAMALARI</span><span class="p">,</span> <span class="n">GIRDI_SUTUNLARI</span>
+<span class="n">panel</span> <span class="o">=</span> <span class="n">aylik_kayip_tablosunu_oku</span><span class="p">()</span>
+<span class="n">tablo</span> <span class="o">=</span> <span class="n">egitim_tablosu_olustur</span><span class="p">(</span><span class="n">panel</span><span class="p">,</span> <span class="n">kac_ay_sonrasi</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">tablo</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
-<span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">OZELLIKLER</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s1">'açıklama'</span><span class="p">)</span><span class="o">.</span><span class="n">to_frame</span><span class="p">()</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">GIRDI_ACIKLAMALARI</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="s1">'açıklama'</span><span class="p">)</span><span class="o">.</span><span class="n">to_frame</span><span class="p">()</span>
 </pre></div>
 </div>
 </div>
@@ -7931,7 +7931,7 @@ a.anchor-link {
 </tr>
 <tr>
 <th>sapma_6</th>
-<td>Son ayın 6 aylık ortalamadan sapması</td>
+<td>Bu ayın 6 aylık ortalamadan sapması</td>
 </tr>
 <tr>
 <th>kalem_kodu</th>
@@ -7965,7 +7965,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=e1d40214">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=8d926d30">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7975,7 +7975,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=8ee61d3d">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=f888ac67">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7984,7 +7984,7 @@ a.anchor-link {
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">satir</span> <span class="o">=</span> <span class="n">tablo</span><span class="p">[(</span><span class="n">tablo</span><span class="o">.</span><span class="n">seri</span> <span class="o">==</span> <span class="s1">'gs:RU:tank'</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">tablo</span><span class="o">.</span><span class="n">ay</span> <span class="o">==</span> <span class="s1">'2026-09'</span><span class="p">)]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-<span class="n">log_sutunlar</span> <span class="o">=</span> <span class="p">[</span><span class="n">c</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">GIRDILER</span> <span class="k">if</span> <span class="n">c</span><span class="o">.</span><span class="n">startswith</span><span class="p">((</span><span class="s1">'kayip'</span><span class="p">,</span> <span class="s1">'ort'</span><span class="p">,</span> <span class="s1">'karsi'</span><span class="p">,</span> <span class="s1">'rus_'</span><span class="p">))]</span>
+<span class="n">log_sutunlar</span> <span class="o">=</span> <span class="p">[</span><span class="n">c</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">GIRDI_SUTUNLARI</span> <span class="k">if</span> <span class="n">c</span><span class="o">.</span><span class="n">startswith</span><span class="p">((</span><span class="s1">'kayip'</span><span class="p">,</span> <span class="s1">'ort'</span><span class="p">,</span> <span class="s1">'karsi'</span><span class="p">,</span> <span class="s1">'rus_'</span><span class="p">))]</span>
 <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s1">'log değer'</span><span class="p">:</span> <span class="n">satir</span><span class="p">[</span><span class="n">log_sutunlar</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">),</span> <span class="s1">'adet'</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">expm1</span><span class="p">(</span><span class="n">satir</span><span class="p">[</span><span class="n">log_sutunlar</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">))</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">1</span><span class="p">)})</span>
 </pre></div>
 </div>
@@ -8094,7 +8094,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=41112343">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=b689e338">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8104,7 +8104,7 @@ a.anchor-link {
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=b8013f2a">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=9add48ea">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8140,7 +8140,7 @@ degisim_1 (log fark): -0.164 -&gt; tabloda -0.164
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=1107ee31">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=e65dba31">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8151,7 +8151,7 @@ degisim_1 (log fark): -0.164 -&gt; tabloda -0.164
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=a2ee753e">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=b727fb72">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8159,10 +8159,10 @@ degisim_1 (log fark): -0.164 -&gt; tabloda -0.164
 <div class="jp-InputPrompt jp-InputArea-prompt">In [5]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="s1">'Taban (son 3 ay ort.):'</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">satir</span><span class="o">.</span><span class="n">taban</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="s1">'Taban (son 3 ay ort.):'</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">satir</span><span class="o">.</span><span class="n">son3_ortalama</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
 <span class="nb">print</span><span class="p">(</span><span class="s1">'Gerçekleşen (Ekim)    :'</span><span class="p">,</span> <span class="n">satir</span><span class="o">.</span><span class="n">gercek</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s1">'Hedef                 :'</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">satir</span><span class="o">.</span><span class="n">hedef</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
-<span class="nb">print</span><span class="p">(</span><span class="s1">'Elle                  :'</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">log1p</span><span class="p">(</span><span class="n">satir</span><span class="o">.</span><span class="n">gercek</span><span class="p">)</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">log1p</span><span class="p">(</span><span class="n">satir</span><span class="o">.</span><span class="n">taban</span><span class="p">),</span> <span class="mi">3</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">'Elle                  :'</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">log1p</span><span class="p">(</span><span class="n">satir</span><span class="o">.</span><span class="n">gercek</span><span class="p">)</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">log1p</span><span class="p">(</span><span class="n">satir</span><span class="o">.</span><span class="n">son3_ortalama</span><span class="p">),</span> <span class="mi">3</span><span class="p">))</span>
 <span class="nb">print</span><span class="p">(</span><span class="s1">'Oran olarak           : %'</span><span class="p">,</span> <span class="nb">round</span><span class="p">((</span><span class="n">np</span><span class="o">.</span><span class="n">expm1</span><span class="p">(</span><span class="n">satir</span><span class="o">.</span><span class="n">hedef</span><span class="p">))</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="s1">'değişim'</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -8187,7 +8187,7 @@ Oran olarak           : % -41.7 değişim
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=9c7a0f6e">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=0b2eae3e">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8197,7 +8197,7 @@ Oran olarak           : % -41.7 değişim
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=66a3441b">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=a550866a">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8205,7 +8205,7 @@ Oran olarak           : % -41.7 değişim
 <div class="jp-InputPrompt jp-InputArea-prompt">In [6]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">kor</span> <span class="o">=</span> <span class="n">tablo</span><span class="p">[</span><span class="n">GIRDILER</span> <span class="o">+</span> <span class="p">[</span><span class="s1">'hedef'</span><span class="p">]]</span><span class="o">.</span><span class="n">corr</span><span class="p">()[</span><span class="s1">'hedef'</span><span class="p">]</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="s1">'hedef'</span><span class="p">)</span><span class="o">.</span><span class="n">sort_values</span><span class="p">()</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">kor</span> <span class="o">=</span> <span class="n">tablo</span><span class="p">[</span><span class="n">GIRDI_SUTUNLARI</span> <span class="o">+</span> <span class="p">[</span><span class="s1">'hedef'</span><span class="p">]]</span><span class="o">.</span><span class="n">corr</span><span class="p">()[</span><span class="s1">'hedef'</span><span class="p">]</span><span class="o">.</span><span class="n">drop</span><span class="p">(</span><span class="s1">'hedef'</span><span class="p">)</span><span class="o">.</span><span class="n">sort_values</span><span class="p">()</span>
 <span class="n">kor</span><span class="o">.</span><span class="n">plot</span><span class="o">.</span><span class="n">barh</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span> <span class="n">title</span><span class="o">=</span><span class="s1">'Girdilerin hedefle korelasyonu'</span><span class="p">);</span> <span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
 </pre></div>
 </div>
@@ -8225,7 +8225,7 @@ Oran olarak           : % -41.7 değişim
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=9910be68">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=b74bf767">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8236,7 +8236,7 @@ Oran olarak           : % -41.7 değişim
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=17109d07">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c71aa7ba">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8246,7 +8246,7 @@ Oran olarak           : % -41.7 değişim
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=f927f7d7">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=8503a161">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8254,8 +8254,8 @@ Oran olarak           : % -41.7 değişim
 <div class="jp-InputPrompt jp-InputArea-prompt">In [7]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">kaynak.ozellikler</span><span class="w"> </span><span class="kn">import</span> <span class="n">egitim_satirlari</span>
-<span class="n">egitim</span> <span class="o">=</span> <span class="n">egitim_satirlari</span><span class="p">(</span><span class="n">tablo</span><span class="p">,</span> <span class="s1">'2025-10'</span><span class="p">)</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">kaynak.ozellikler</span><span class="w"> </span><span class="kn">import</span> <span class="n">egitimde_kullanilabilecek_satirlar</span>
+<span class="n">egitim</span> <span class="o">=</span> <span class="n">egitimde_kullanilabilecek_satirlar</span><span class="p">(</span><span class="n">tablo</span><span class="p">,</span> <span class="s1">'2025-10'</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s1">'Eğitim satırı:'</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">egitim</span><span class="p">),</span> <span class="s1">'| en geç hedef ayı:'</span><span class="p">,</span> <span class="n">egitim</span><span class="o">.</span><span class="n">hedef_ay</span><span class="o">.</span><span class="n">max</span><span class="p">())</span>
 </pre></div>
 </div>
