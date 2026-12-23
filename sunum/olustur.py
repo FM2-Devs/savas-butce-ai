@@ -427,7 +427,7 @@ iframe.defter{width:100%;height:78vh;border:1px solid var(--cizgi);border-radius
 .adimlar{list-style:none;padding:0;margin:0}.adimlar li{display:flex;gap:10px;padding:8px 10px;border-radius:10px;font-size:14px;cursor:pointer}
 .adimlar li b{flex:none;width:22px;height:22px;border-radius:999px;background:var(--iz);display:inline-flex;align-items:center;justify-content:center;font-size:12px}
 .adimlar li.yanik{background:color-mix(in srgb,var(--vurgu) 12%,transparent)}.adimlar li.yanik b{background:var(--vurgu);color:#fff}
-.kod.yorumsuz .yorum-sat,.kod.yorumsuz .c{display:none}
+.yorum-sat code{white-space:pre-wrap;min-width:0}.kod.yorumsuz .yorum-sat,.kod.yorumsuz .c{display:none}
 .dugme.yorum-dugme[aria-pressed=true]{border-color:var(--vurgu);color:var(--vurgu)}
 .ayarlar td{vertical-align:middle;padding:10px}.ayarlar td:nth-child(-n+2){white-space:nowrap}
 .ayar-kutulari{display:flex;flex-wrap:wrap;gap:8px}.ayar-kutu{background:var(--iz);border-radius:10px;padding:6px 12px;display:inline-flex;flex-direction:column}
