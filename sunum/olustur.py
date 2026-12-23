@@ -279,7 +279,8 @@ def bolumler():
     # 3 Hiperparametre
     lg = pd.read_csv(S / "ayar" / "lgbm.csv")
     def ayar_etiketi(r):
-        return f"{int(r.n_estimators)} ağaç · hız {tr(r.learning_rate, 2)} · {int(r.num_leaves)} yaprak · en az {int(r.min_child_samples)}"
+        return (f"{int(r.n_estimators)} ağaç · öğrenme hızı {tr(r.learning_rate, 2)} · {int(r.num_leaves)} yaprak · "
+                f"yaprakta en az {int(r.min_child_samples)} örnek")
     sat = [(ayar_etiketi(r), r.dogrulama_hatasi, "") for r in lg.head(10).itertuples()]
     ayar_tab = pd.DataFrame([{"Model": TUM_AD[m], "Denenen": int(k.loc[m, "denenen_ayar"]),
                               "Seçilen ayar": k.loc[m, "secilen_ayar"].strip("{}").replace("'", "")} for m in k.index]
@@ -287,9 +288,7 @@ def bolumler():
                                 "Seçilen ayar": d.loc[m, "secilen_ayar"].strip("{}").replace("'", "")} for m in d.index])
     out.append(bolum(3, "s3", "Hiperparametre", f"{int(k['denenen_ayar'].sum()) + 6} ayar denendi; en iyisi test aylarını görmeden seçildi.",
         '<div class="kart"><h4>Seçilen ayarlar</h4>' + tablo_html(ayar_tab, ("Denenen",)) + '</div>'
-        + '<div class="kart"><h4>LightGBM: denenen 36 ayarın en iyi 10\'u</h4>' + cubuk(sat, vurgu=sat[0][0], en=900, sol=340)
-        + f'<p class="dipnot">Her çubuk bir ayar kombinasyonu; değer, ayar seçimi dönemindeki (2024-05 → 2025-10) dolar hatası. '
-          f'Turuncu: seçilen ayar. 36 ayarın en iyisi {yuzde(lg.dogrulama_hatasi.min())}, en kötüsü {yuzde(lg.dogrulama_hatasi.max())}.</p></div>'
+        + '<div class="kart"><h4>LightGBM: denenen 36 ayarın en iyi 10\'u</h4>' + cubuk(sat, vurgu=sat[0][0], en=1000, sol=480) + '</div>'
         + dugmeler("ayar", kod=("Hiperparametre seçimi", parca("kaynak/degerlendirme.py", "en_iyi_ayari_sec", [
               ("aday_ayarlar = ", "Izgaradaki tüm ayar kombinasyonları."),
               ("hatalar = ", "Her ayar, ayar seçimi döneminde (2024-05 → 2025-10) test edilir."),
